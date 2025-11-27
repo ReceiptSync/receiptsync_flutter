@@ -1,10 +1,25 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:receipt_sync/utils/assets.dart';
 
-class HomeScreen extends StatelessWidget {
+import '../../scanner_pages/stitching_screen.dart';
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final DocumentScanner _scanner = DocumentScanner(
+    options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg,pageLimit: 5),
+  );
+
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +67,19 @@ class HomeScreen extends StatelessWidget {
 
                     Row(
                       children: [
-                        Expanded(child: _greenButton("Gallery", CupertinoIcons.photo_fill_on_rectangle_fill)),
-                        const SizedBox(width: 12),
-                        Expanded(child: _greenButton("Camera", CupertinoIcons.camera_fill)),
+                        Expanded(child: InkWell(
+                            onTap: ()async {
+                              DocumentScanningResult result = await _scanner.scanDocument();
+                              // final pdf = result.pdf; // A PDF object.
+                              final images = result.images; // A list with the paths to the images.
+                              if(images.isEmpty){
+                                return;
+                              }
+                              Get.to(()=>StitchingProcessingScreen(images: images));
+                            },
+                            child: _greenButton("Scan Receipt", CupertinoIcons.qrcode_viewfinder))),
+                        // const SizedBox(width: 12),
+                        // Expanded(child: _greenButton("Camera", CupertinoIcons.camera_fill)),
                       ],
                     ),
 
@@ -83,12 +108,12 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               SizedBox(
-                height: Get.height * 0.18,
+                height: Get.height*0.18,
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   scrollDirection: Axis.horizontal,
                   children: const [
-                    _ReceiptCard(store: "Starbucks", amount: "\$8.50 +", time: "Today, 9:15 AM", icon: Icons.local_cafe),
+                    _ReceiptCard(store: "Starbucks", amount: "\$8.50", time: "Today, 9:15 AM", icon: Icons.local_cafe),
                     _ReceiptCard(store: "Whole Foods", amount: "\$124.30", time: "Yesterday, 6:45 PM", icon: Icons.storefront),
                     _ReceiptCard(store: "Starbucks", amount: "\$8.50 +", time: "Today, 9:15 AM", icon: Icons.local_cafe),
                     _ReceiptCard(store: "Whole Foods", amount: "\$124.30", time: "Yesterday, 6:45 PM", icon: Icons.storefront),

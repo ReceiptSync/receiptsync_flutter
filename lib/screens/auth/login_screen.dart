@@ -7,8 +7,8 @@ import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
-import '../bottomNavBar/bottom_nav_screen.dart';
 
+import '../bottomNavBar/bottom_nav_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -19,9 +19,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
-  final DocumentScanner _scanner = DocumentScanner(
-    options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg,pageLimit: 5),
-  );
+
   // You can also add TextEditingControllers here if needed.
 
   @override
@@ -136,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                           onPressed: () {
-                            Get.to(()=>BottomNavScreen());
+                            Get.offAll(()=>BottomNavScreen());
                           },
                           child: const Text('Log In', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
@@ -148,12 +146,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       Center(
                         child: TextButton(
                           onPressed: () async {
-                            DocumentScanningResult result = await _scanner.scanDocument();
-                            // final pdf = result.pdf; // A PDF object.
-                            final images = result.images; // A list with the paths to the images.
-
-                            log(images.first);
-
                           },
                           style: TextButton.styleFrom(foregroundColor: primaryColor),
                           child: const Text('Forgot Password?', style: TextStyle(decoration: TextDecoration.underline)),

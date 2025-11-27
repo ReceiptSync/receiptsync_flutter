@@ -15,4 +15,7 @@ class AppAssets {
   static const String checkListIc = "assets/images/check-list.png";
   static const String imageImg = "assets/images/image.png";
   static const String sheetImg = "assets/images/sheet.png";
+  static const String aiExtractImg= "assets/images/ai_extract.png";
+  static const String joyImg= "assets/images/joy.gif";
+  static const String doneImg= "assets/images/done.gif";
 }

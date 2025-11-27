@@ -2,11 +2,21 @@
 class Assets {
   Assets._();
 
+  static const String fontsSFPRODISPLAYBOLD = 'assets/fonts/SFPRODISPLAYBOLD.OTF';
+  static const String fontsSFPRODISPLAYMEDIUM = 'assets/fonts/SFPRODISPLAYMEDIUM.OTF';
+  static const String fontsSFPRODISPLAYREGULAR = 'assets/fonts/SFPRODISPLAYREGULAR.OTF';
   static const String iconsApple = 'assets/icons/apple.png';
   static const String iconsGoogle = 'assets/icons/google.png';
   static const String images1 = 'assets/images/1.png';
   static const String images2 = 'assets/images/2.png';
   static const String images3 = 'assets/images/3.png';
+  static const String imagesAiExtract = 'assets/images/ai_extract.png';
+  static const String imagesCheckList = 'assets/images/check-list.png';
+  static const String imagesDone = 'assets/images/done.gif';
+  static const String imagesImage = 'assets/images/image.png';
+  static const String imagesJoy = 'assets/images/joy.gif';
+  static const String imagesReceipt = 'assets/images/receipt.png';
+  static const String imagesSheet = 'assets/images/sheet.png';
   static const String imagesSplashLogo = 'assets/images/splash_logo.png';
 
 }
