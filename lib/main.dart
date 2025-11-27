@@ -74,6 +74,7 @@ class _MyAppState extends State<MyApp> {
                 backgroundColor: Colors.transparent,
                 foregroundColor: Colors.black,
                 elevation: 0,
+                titleSpacing: 0,
                 systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: Colors.transparent),
               ),
               cardTheme: CardThemeData(elevation: 2, surfaceTintColor: Colors.white, color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),

@@ -1,15 +1,14 @@
 import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-// import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
 import 'package:get/get.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
-
 import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
+
+import '../bottomNavBar/bottom_nav_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -215,7 +214,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             padding: EdgeInsets.zero,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
-                          onPressed: () {},
+                          onPressed: () {
+                            Get.offAll(()=>BottomNavScreen());
+                          },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [

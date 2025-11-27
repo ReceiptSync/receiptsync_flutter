@@ -134,7 +134,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _handleSkip() {
-    // TODO: Navigate to login/home
+    // TODO: Navigate to login/bottomNavBar
    Get.offAll(()=> LoginScreen());
   }
 

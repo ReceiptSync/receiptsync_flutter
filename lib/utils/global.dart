@@ -36,7 +36,7 @@ Map<int, Color> color = {
 
 MaterialColor customSwatch = MaterialColor(0xFF055E80, color);
 
-const String myFontFamily = "Inter";
+const String myFontFamily = "SFPro";
 
 Future<bool?> isInternetAvailable() async {
   try {
