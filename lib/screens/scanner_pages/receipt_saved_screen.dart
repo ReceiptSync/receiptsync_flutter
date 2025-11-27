@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
+import 'package:receipt_sync/screens/scanner_pages/stitching_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
+import 'package:receipt_sync/utils/global.dart';
 
 class ReceiptSavedScreen extends StatelessWidget {
   final String merchant;
   final String date;
   final String amount;
 
-  const ReceiptSavedScreen({
+   ReceiptSavedScreen({
     Key? key,
     required this.merchant,
     required this.date,
     required this.amount,
   }) : super(key: key);
-
+  final DocumentScanner _scanner = DocumentScanner(
+    options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg,pageLimit: 5),
+  );
   @override
   Widget build(BuildContext context) {
-    const purple = Color(0xFF6C3DF4);
-    const green = Color(0xFF39B54A);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -89,7 +93,7 @@ class ReceiptSavedScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
-                        color: purple,
+                        color: AppColors.primary,
                       ),
                     ),
 
@@ -191,19 +195,20 @@ class ReceiptSavedScreen extends StatelessWidget {
                             height: 50,
                             child: ElevatedButton(
                               onPressed: () {
-                                // TODO: open Google Sheets
+                                Get.back();
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: green,
+                                backgroundColor: Colors.green,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(28),
                                 ),
                               ),
                               child: const Text(
-                                "View in Sheets",
+                                "Back to Home",
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
+                                  color: Colors.white
                                 ),
                               ),
                             ),
@@ -217,11 +222,17 @@ class ReceiptSavedScreen extends StatelessWidget {
                           child: SizedBox(
                             height: 50,
                             child: ElevatedButton(
-                              onPressed: () {
-                                // TODO: go back to scanner
+                              onPressed: ()async  {
+                                DocumentScanningResult result = await _scanner.scanDocument();
+                                // final pdf = result.pdf; // A PDF object.
+                                final images = result.images; // A list with the paths to the images.
+                                if(images.isEmpty){
+                                  return;
+                                }
+                                Get.off(()=>StitchingProcessingScreen(images: images));
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: purple,
+                                backgroundColor: AppColors.primary,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(28),
                                 ),

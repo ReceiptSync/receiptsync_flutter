@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/screens/bottomNavBar/settings/subscriptions.dart';
 import 'package:receipt_sync/utils/global.dart';
 
@@ -220,8 +221,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              // perform sign out logic here
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Signed out (stub)')));
+             Get.offAll(()=>LoginScreen());
             },
             child: const Text('Sign Out', style: TextStyle(color: Colors.red)),
           ),

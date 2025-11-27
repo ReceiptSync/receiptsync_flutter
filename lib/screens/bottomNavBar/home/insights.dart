@@ -43,7 +43,7 @@ class _InsightScreenState extends State<InsightScreen> {
       backgroundColor: bg,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
           child: Column(
             children: [
               _buildHeader(),

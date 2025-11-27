@@ -7,6 +7,7 @@ import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart
 import 'package:receipt_sync/utils/assets.dart';
 
 import '../../scanner_pages/stitching_screen.dart';
+import '../history/receipt_details.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -163,35 +164,52 @@ class _ReceiptCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: Get.width * 0.5,
-      margin: const EdgeInsets.symmetric(vertical: 10,horizontal: 5),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 28, color: Colors.brown),
-              const SizedBox(width: 6),
-              Text(store, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-            ],
+    return InkWell(
+      onTap: (){
+        Get.to(
+              () => ReceiptDetailScreen(
+            receipt: ReceiptDetail(
+              merchant: 'Costco Wholesale',
+              amount: '\$45.23',
+              category: 'Groceries',
+              paymentMethod: 'Cash',
+              date: 'Nov 23, 2025',
+              items: 'Kirkland Paper Towels - \$18.99\nOrganic Eggs - \$6.49\nMilk - \$3.75',
+              imageAsset: AppAssets.imageImg, // or a network url
+            ),
           ),
+        );
+      },
+      child: Container(
+        width: Get.width * 0.5,
+        margin: const EdgeInsets.symmetric(vertical: 10,horizontal: 5),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 28, color: Colors.brown),
+                const SizedBox(width: 6),
+                Text(store, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              ],
+            ),
 
-          const SizedBox(height: 6),
-          Text(
-            amount,
-            style: const TextStyle(fontSize: 22, color: Colors.green, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 4),
-          Text(time, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        ],
+            const SizedBox(height: 6),
+            Text(
+              amount,
+              style: const TextStyle(fontSize: 22, color: Colors.green, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(time, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+          ],
+        ),
       ),
     );
   }

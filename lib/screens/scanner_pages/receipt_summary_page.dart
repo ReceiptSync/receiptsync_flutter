@@ -147,7 +147,7 @@ log(imageAsset.first);
                 height: 54,
                 child: ElevatedButton(
                   onPressed: () {
-                   Get.to(()=> ReceiptSavedScreen(merchant: merchant, date: date, amount: amount));
+                   Get.off(()=> ReceiptSavedScreen(merchant: merchant, date: date, amount: amount));
                     // TODO: save receipt
                   },
                   style: ElevatedButton.styleFrom(
