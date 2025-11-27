@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:receipt_sync/screens/bottomNavBar/home/settings.dart';
 import 'package:receipt_sync/utils/assets.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -42,11 +41,6 @@ class HomeScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        InkWell(
-                            onTap: (){
-                              Get.to(()=>SettingsScreen());
-                            },
-                            child: Icon(Icons.settings_outlined, size: 26, color: Colors.purple.shade700)),
                       ],
                     ),
 
@@ -89,7 +83,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               SizedBox(
-                height: Get.height * 0.16,
+                height: Get.height * 0.18,
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   scrollDirection: Axis.horizontal,

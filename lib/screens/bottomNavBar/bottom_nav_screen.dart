@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:receipt_sync/screens/bottomNavBar/settings/settings.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import 'history/history_screen.dart';
 import 'home/home_screen.dart';
+import 'home/insights.dart';
 
 class BottomNavScreen extends StatefulWidget {
   const BottomNavScreen({super.key});
@@ -20,8 +22,8 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
   final List<Widget> _pages = const [
     HomeScreen(),
     HistoryScreen(),
-    SizedBox(),
-    SizedBox(),
+    InsightScreen(),
+    SettingsScreen(),
   ];
 
   @override

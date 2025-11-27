@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:receipt_sync/screens/bottomNavBar/settings/subscriptions.dart';
+import 'package:receipt_sync/utils/global.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -24,36 +27,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Back + Title
               Row(
                 children: [
-                  InkWell(
-                    onTap: () => Navigator.maybePop(context),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0x0A000000), blurRadius: 6, offset: Offset(0,2))
-                        ],
-                      ),
-                      child: const Icon(Icons.arrow_back, size: 20),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'Settings',
-                      style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
-                    ),
+                  Text(
+                    'Settings',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 18),
-
+              const SizedBox(height: 5),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
+                child: Row(
+                  children: [
+                    Text(
+                      'Account',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                    ),
+                  ],
+                ),
+              ),
               // Account card
               Container(
                 decoration: BoxDecoration(
@@ -66,10 +59,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ListTile(
                       leading: CircleAvatar(
                         radius: 22,
-                        backgroundColor: const Color(0xFFCCE6FF),
+                        backgroundColor: AppColors.primary,
                         child: const Icon(Icons.person, color: Colors.white),
                       ),
-                      title: const Text('Alex Johnson', style: TextStyle(fontWeight: FontWeight.w700)),
+                      title: const Text('Alex Johnson', style: TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: const Text('alex.j@email.com'),
                     ),
                     const Divider(height: 0.5, thickness: 0.5),
@@ -77,15 +70,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: () {
                         // open google sheets connection settings
                       },
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 15),
                       title: const Text('Google Sheets'),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
-                          Text('Connected', style: TextStyle(color: Colors.black54)),
-                          SizedBox(width: 8),
-                          Icon(Icons.check_circle, color: Color(0xFF2ECC71), size: 20),
-                          SizedBox(width: 8),
+                          Text('Connected', style: TextStyle(color: Colors.black87)),
+                          SizedBox(width: 5),
+                          Icon(Icons.check_circle, color: Colors.green, size: 22),
+                          SizedBox(width: 5),
                           Icon(Icons.chevron_right, color: Colors.black38),
                         ],
                       ),
@@ -94,10 +87,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
 
-              const SizedBox(height: 20),
-
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
+                child: Row(
+                  children: [
+                    Text(
+                      'Preferences',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                    ),
+                  ],
+                ),
+              ),
               // Preferences card
               _sectionCard(children: [
+                _settingsTile(
+                  label: 'Subscriptions',
+                  onTap: () {
+                    Get.to(()=>SubcriptionsScreen());
+                  },
+                ),
+                _divider(),
                 _settingsTile(
                   label: 'Default Category',
                   trailingText: 'Groceries',
@@ -121,6 +131,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const Expanded(child: Text('Notifications', style: TextStyle(fontSize: 16))),
                       Switch(
                         value: notificationsOn,
+                        activeTrackColor: AppColors.primary,
+                        inactiveTrackColor: Colors.grey.shade300,
                         onChanged: (v) => setState(() => notificationsOn = v),
                       ),
                     ],
@@ -128,8 +140,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ]),
 
-              const SizedBox(height: 18),
-
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
+                child: Row(
+                  children: [
+                    Text(
+                      'Data',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                    ),
+                  ],
+                ),
+              ),
               // Data card
               _sectionCard(children: [
                 _settingsTile(label: 'Export All Data', onTap: () {}),
@@ -137,8 +159,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _settingsTile(label: 'Clear Cache', onTap: () {}),
               ]),
 
-              const SizedBox(height: 18),
-
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
+                child: Row(
+                  children: [
+                    Text(
+                      'Support',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                    ),
+                  ],
+                ),
+              ),
               // Support card
               _sectionCard(children: [
                 _settingsTile(label: 'Help Center', onTap: () {}),
@@ -158,12 +190,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.red,
-                    elevation: 0,
+                    elevation: 2,
+                    shadowColor: Colors.grey.shade100,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     side: const BorderSide(color: Color(0x00FF0000), width: 0),
                   ),
-                  child: const Text('Sign Out', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.red)),
+                  child: const Text('Sign Out', style: TextStyle(fontSize: 16,fontFamily: myFontFamily, fontWeight: FontWeight.w500, color: Colors.red)),
                 ),
               ),
 
@@ -197,18 +230,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  static Widget _divider() => const Divider(height: 0.5, thickness: 0.5, color: Color(0xFFEAEAEA));
+  static Widget _divider() => const Divider(height: 0.5, thickness: 0.5, color: Color(0xFFDDDDDD));
 
   static Widget _settingsTile({required String label, String? trailingText, VoidCallback? onTap}) {
     return ListTile(
       onTap: onTap,
+      dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(fontSize: 16)),
+      title: Text(label, style: const TextStyle(fontSize: 16,color: Colors.black)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (trailingText != null) Text(trailingText, style: const TextStyle(color: Colors.black54)),
-          const SizedBox(width: 8),
+          if (trailingText != null) Text(trailingText, style: const TextStyle(fontSize: 16,color: Colors.black54)),
+          const SizedBox(width: 5),
           const Icon(Icons.chevron_right, color: Colors.black38),
         ],
       ),

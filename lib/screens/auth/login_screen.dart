@@ -7,8 +7,8 @@ import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
-
 import '../bottomNavBar/bottom_nav_screen.dart';
+
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -135,7 +135,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             backgroundColor: primaryColor,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
-                          onPressed: () {},
+                          onPressed: () {
+                            Get.to(()=>BottomNavScreen());
+                          },
                           child: const Text('Log In', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
                       ),
