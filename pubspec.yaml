@@ -48,6 +48,10 @@ dependencies:
   path_provider:
   package_info_plus: 8.3.1
   carousel_slider:
+  google_mlkit_document_scanner: ^0.4.0
+#  flutter_doc_scanner: ^0.0.16
+
+
 
 dev_dependencies:
   flutter_test:

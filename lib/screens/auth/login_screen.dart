@@ -1,5 +1,12 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+// import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
 import 'package:get/get.dart';
+import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
+
+import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
@@ -13,7 +20,9 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
-
+  final DocumentScanner _scanner = DocumentScanner(
+    options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg,pageLimit: 5),
+  );
   // You can also add TextEditingControllers here if needed.
 
   @override
@@ -39,28 +48,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
-                          BoxShadow(
-                            blurRadius: 8,
-                            spreadRadius: 0,
-                            offset: const Offset(0, 4),
-                            color: Colors.black.withOpacity(0.06),
-                          ),
+                          BoxShadow(blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.06)),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.receipt_long,
-                        size: 24,
-                        color: primaryColor,
-                      ),
+                      child: const Icon(Icons.receipt_long, size: 24, color: primaryColor),
                     ),
                     const SizedBox(width: 8),
                     const Text(
                       'ReceiptSync',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: primaryColor,
-                      ),
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: primaryColor),
                     ),
                   ],
                 ),
@@ -69,31 +65,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // Card container
                 Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
-                      BoxShadow(
-                        blurRadius: 24,
-                        spreadRadius: 0,
-                        offset: const Offset(0, 12),
-                        color: Colors.black.withOpacity(0.06),
-                      ),
+                      BoxShadow(blurRadius: 24, spreadRadius: 0, offset: const Offset(0, 12), color: Colors.black.withOpacity(0.06)),
                     ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                       Center(
+                      Center(
                         child: Text(
                           'Welcome Back',
-                          style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
-                          ),
+                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.primary),
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -105,17 +91,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           prefixIcon: Icon(Icons.mail_outline),
                           hintText: 'Email',
                           enabledBorder: OutlineInputBorder(
-                            borderRadius:
-                            BorderRadius.all(Radius.circular(12)),
-                            borderSide: BorderSide(color: Colors.grey)
+                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                            borderSide: BorderSide(color: Colors.grey),
                           ),
 
                           filled: true,
                           fillColor: Color(0xFFF9F9FB),
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -127,27 +109,19 @@ class _LoginScreenState extends State<LoginScreen> {
                           prefixIcon: const Icon(Icons.lock_outline),
                           hintText: 'Password',
                           enabledBorder: OutlineInputBorder(
-                              borderRadius:
-                              BorderRadius.all(Radius.circular(12)),
-                              borderSide: BorderSide(color: Colors.grey)
+                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                            borderSide: BorderSide(color: Colors.grey),
                           ),
                           filled: true,
                           fillColor: const Color(0xFFF9F9FB),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           suffixIcon: IconButton(
                             onPressed: () {
                               setState(() {
                                 _obscurePassword = !_obscurePassword;
                               });
                             },
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                            ),
+                            icon: Icon(_obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
                           ),
                         ),
                       ),
@@ -160,18 +134,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor: primaryColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(100),
-                            ),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                           onPressed: () {},
-                          child: const Text(
-                            'Log In',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          child: const Text('Log In', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
                       ),
 
@@ -180,16 +146,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Forgot password
                       Center(
                         child: TextButton(
-                          onPressed: () {},
-                          style: TextButton.styleFrom(
-                            foregroundColor: primaryColor,
-                          ),
-                          child: const Text(
-                            'Forgot Password?',
-                            style: TextStyle(
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
+                          onPressed: () async {
+                            DocumentScanningResult result = await _scanner.scanDocument();
+                            // final pdf = result.pdf; // A PDF object.
+                            final images = result.images; // A list with the paths to the images.
+
+                            log(images.first);
+
+                          },
+                          style: TextButton.styleFrom(foregroundColor: primaryColor),
+                          child: const Text('Forgot Password?', style: TextStyle(decoration: TextDecoration.underline)),
                         ),
                       ),
 
@@ -198,26 +164,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Divider with "or"
                       Row(
                         children: [
-                          const Expanded(
-                            child: Divider(
-                              thickness: 1,
-                              height: 1,
-                            ),
-                          ),
+                          const Expanded(child: Divider(thickness: 1, height: 1)),
                           const SizedBox(width: 8),
-                          Text(
-                            'or',
-                            style: TextStyle(
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
+                          Text('or', style: TextStyle(color: Colors.grey.shade600)),
                           const SizedBox(width: 8),
-                          const Expanded(
-                            child: Divider(
-                              thickness: 1,
-                              height: 1,
-                            ),
-                          ),
+                          const Expanded(child: Divider(thickness: 1, height: 1)),
                         ],
                       ),
 
@@ -229,28 +180,23 @@ class _LoginScreenState extends State<LoginScreen> {
                         height: 40,
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            side:  BorderSide(color: Colors.grey.shade300),
+                            side: BorderSide(color: Colors.grey.shade300),
                             padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(100),
-
-                            ),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                             backgroundColor: Colors.white,
                           ),
-                          onPressed: () {},
+                          onPressed: () {
+                            Get.to(() => ConnectGoogleAccountScreen());
+                          },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               // Replace with Image.asset for real Google logo
-                               Image( image: AssetImage(AppAssets.googleIc),height: 25),
+                              Image(image: AssetImage(AppAssets.googleIc), height: 25),
                               const SizedBox(width: 8),
                               const Text(
                                 'Continue with Google',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.black
-                                ),
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black),
                               ),
                             ],
                           ),
@@ -267,23 +213,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.black,
                             padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(100),
-                            ),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                           onPressed: () {},
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
-                              Image( image: AssetImage(AppAssets.appleIc),height: 25,color: Colors.white),
+                              Image(image: AssetImage(AppAssets.appleIc), height: 25, color: Colors.white),
                               SizedBox(width: 8),
                               Text(
                                 'Continue with Apple',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                ),
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
                               ),
                             ],
                           ),
@@ -296,23 +236,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       Center(
                         child: RichText(
                           text: TextSpan(
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF777789),
-                            ),
+                            style: const TextStyle(fontSize: 14, color: Color(0xFF777789)),
                             children: [
                               const TextSpan(text: "Don't have an account? "),
                               WidgetSpan(
-                                child:InkWell(
-                                  onTap: (){
-                                    Get.off(()=> RegisterScreen());
+                                child: InkWell(
+                                  onTap: () {
+                                    Get.off(() => RegisterScreen());
                                   },
-                                  child: Text( 'Sign Up',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: primaryColor,
-                                    decoration: TextDecoration.underline,
-                                  ),
+                                  child: Text(
+                                    'Sign Up',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: primaryColor,
+                                      decoration: TextDecoration.underline,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -331,11 +269,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Text.rich(
                     TextSpan(
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF9A9AAF),
-                        height: 1.4,
-                      ),
+                      style: const TextStyle(fontSize: 11, color: Color(0xFF9A9AAF), height: 1.4),
                       children: const [
                         TextSpan(text: 'By continuing, you agree to our '),
                         TextSpan(
@@ -360,4 +294,16 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
+  // Future<void> scanDocument() async {
+  //   //by default way they fetch pdf for android and png for iOS
+  //   dynamic scannedDocuments;
+  //   try {
+  //     scannedDocuments = await FlutterDocScanner().getScanDocuments(page: 3) ??
+  //         'Unknown platform documents';
+  //   } on PlatformException {
+  //     scannedDocuments = 'Failed to get scanned documents.';
+  //   }
+  //   print(scannedDocuments.toString());
+  // }
 }
