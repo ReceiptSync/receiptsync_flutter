@@ -179,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             backgroundColor: Colors.white,
                           ),
                           onPressed: () {
-                            Get.to(() => ConnectGoogleAccountScreen());
+                            Get.offAll(()=>BottomNavScreen());
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
