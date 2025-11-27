@@ -71,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 const Text(
                   'ReceiptSync',
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: 35,
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
                   ),
