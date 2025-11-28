@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -8,6 +9,7 @@ import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import '../../services/auth_service.dart';
 import '../bottomNavBar/bottom_nav_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -18,10 +20,44 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final AuthService _authService = AuthService();
+  bool _loading = false;
+  String? _error;
   bool _obscurePassword = true;
 
   // You can also add TextEditingControllers here if needed.
+  Future<void> _handleGoogle() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+     UserCredential? user =  await _authService.signInWithGoogle();
+     log("done----------");
+     log(user!.user!.email!.toString());
+     log(user.user!.displayName!.toString());
+    } catch (e) {
+      log(e.toString());
+      setState(() => _error = e.toString());
+    } finally {
+      setState(() => _loading = false);
+    }
+  }
 
+
+  Future<void> _handleApple() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await _authService.signInWithApple();
+    } catch (e) {
+      setState(() => _error = e.toString());
+    } finally {
+      setState(() => _loading = false);
+    }
+  }
   @override
   Widget build(BuildContext context) {
     const primaryColor = AppColors.primary; // Purple
@@ -134,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                           onPressed: () {
-                            Get.offAll(()=>BottomNavScreen());
+                            Get.offAll(()=>ConnectGoogleAccountScreen());
                           },
                           child: const Text('Log In', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
@@ -179,7 +215,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             backgroundColor: Colors.white,
                           ),
                           onPressed: () {
-                            Get.offAll(()=>BottomNavScreen());
+                            // _handleGoogle();
+                            // _authService.connectGoogleSheets();
+                            // Get.offAll(()=>BottomNavScreen());
+                            Get.offAll(()=>ConnectGoogleAccountScreen());
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -209,7 +248,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                           onPressed: () {
-                            Get.offAll(()=>BottomNavScreen());
+                            Get.offAll(()=>ConnectGoogleAccountScreen());
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,

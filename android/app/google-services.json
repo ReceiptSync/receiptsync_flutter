@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "36240854720",
+    "project_id": "receipt-sync-b00c7",
+    "storage_bucket": "receipt-sync-b00c7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:36240854720:android:8c3c3b3114013ef816a725",
+        "android_client_info": {
+          "package_name": "com.app.receipt_sync"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "36240854720-uis13mfsmm4q2t21gdenbj78qbq7mk3i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDB9E4lY-V0JktUb8uYbqDLWyECe0qbV_Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "36240854720-uis13mfsmm4q2t21gdenbj78qbq7mk3i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/constants.dart';
 import 'package:receipt_sync/utils/global.dart';
+
+import '../bottomNavBar/bottom_nav_screen.dart';
 
 class ConnectGoogleAccountScreen extends StatelessWidget {
   const ConnectGoogleAccountScreen({Key? key}) : super(key: key);
@@ -58,7 +61,8 @@ class ConnectGoogleAccountScreen extends StatelessWidget {
 
                     // Continue with Google button
                     _GoogleButton(onPressed: () {
-                      // TODO: trigger Google sign-in
+                      Get.offAll(()=>BottomNavScreen());
+
                     }),
                   ],
                 ),

@@ -177,6 +177,7 @@ class _ReceiptCard extends StatelessWidget {
               items: 'Kirkland Paper Towels - \$18.99\nOrganic Eggs - \$6.49\nMilk - \$3.75',
               imageAsset: AppAssets.imageImg, // or a network url
             ),
+                from: "detail",
           ),
         );
       },

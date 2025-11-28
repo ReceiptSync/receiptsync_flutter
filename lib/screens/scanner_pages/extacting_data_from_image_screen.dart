@@ -6,6 +6,8 @@ import 'package:receipt_sync/screens/scanner_pages/receipt_summary_page.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import '../bottomNavBar/history/receipt_details.dart';
+
 class ExtractingReceiptScreen extends StatefulWidget {
   const ExtractingReceiptScreen({Key? key,required this.images}) : super(key: key);
   final List<String> images;
@@ -22,7 +24,23 @@ class _ExtractingReceiptScreenState extends State<ExtractingReceiptScreen> {
     // Wait 2 seconds → navigate
     Timer(const Duration(seconds: 2), () {
       if (!mounted) return;
-      Get.off(() =>  ReceiptReviewScreen(imageAsset: widget.images,));
+      // Get.off(() =>  ReceiptReviewScreen(imageAsset: widget.images,));
+
+      Get.to(
+            () => ReceiptDetailScreen(
+          receipt: ReceiptDetail(
+            merchant: 'Costco Wholesale',
+            amount: '\$45.23',
+            category: 'Groceries',
+            paymentMethod: 'Cash',
+            date: 'Nov 23, 2025',
+            items: 'Kirkland Paper Towels - \$18.99\nOrganic Eggs - \$6.49\nMilk - \$3.75',
+            imageAsset: AppAssets.imageImg, // or a network url
+          ),
+          from: "detail",
+        ),
+      );
+
     });
   }
 

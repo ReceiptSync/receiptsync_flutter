@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
@@ -14,7 +15,10 @@ class _InsightScreenState extends State<InsightScreen> {
   int _bottomIndex = 2;
 
   final Color purple = AppColors.primary;
+  String formatDate(DateTime d) => DateFormat("d MMM yyyy").format(d);
 
+  DateTime? from;
+  DateTime? to;
   // Sample category data (replace with your real data)
   final List<_CategoryData> _categories = [
     _CategoryData('Food', 38, Colors.orange),
@@ -47,8 +51,9 @@ class _InsightScreenState extends State<InsightScreen> {
           child: Column(
             children: [
               _buildHeader(),
-
               const SizedBox(height: 8),
+              _buildFilters(),
+              const SizedBox(height: 18),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -75,6 +80,122 @@ class _InsightScreenState extends State<InsightScreen> {
         ),
       ),
     );
+  }
+
+
+  Widget _buildFilters(){
+    return   Row(
+      children: [
+        // ---------------- FROM ----------------
+        Expanded(
+          child: GestureDetector(
+            onTap: () => pickDate(context, true),   // your function
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                // color: const Color(0xFFE0E1E5),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                  // border: Border.all(width: 1.5,color: AppColors.primary),
+                boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 6))],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "From",
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF9E9E9E),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    from != null ? formatDate(from!) : "Select date",
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF212121),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        // ---------------- TO ----------------
+        Expanded(
+          child: GestureDetector(
+            onTap: () => pickDate(context, false),  // your function
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                // border: Border.all(width: 1.5,color: AppColors.primary),
+                boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 6))],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "To",
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF9E9E9E),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    to != null ? formatDate(to!) : "Select date",
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF212121),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> pickDate(BuildContext ctx, bool isFrom) async {
+    final DateTime initial = isFrom ? (from ?? DateTime.now()) : (to ?? DateTime.now());
+    final DateTime firstDate = DateTime(2000);
+    final DateTime lastDate = DateTime(2100);
+
+    final picked = await showDatePicker(
+      context: ctx,
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+    if (picked != null) {
+      setState(() {
+        if (isFrom) {
+          from = picked;
+          // ensure 'to' is not earlier than 'from'
+          if (to != null && to!.isBefore(from!)) {
+            to = from;
+          }
+        } else {
+          to = picked;
+          // ensure 'from' is not later than 'to'
+          if (from != null && from!.isAfter(to!)) {
+            from = to;
+          }
+        }
+      });
+    }
   }
 
   // -----------------------------------------------------------

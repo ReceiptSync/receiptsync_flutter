@@ -108,14 +108,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Get.to(()=>SubcriptionsScreen());
                   },
                 ),
-                _divider(),
-                _settingsTile(
-                  label: 'Default Category',
-                  trailingText: 'Groceries',
-                  onTap: () {
-                    // choose default category
-                  },
-                ),
+                // _divider(),
+                // _settingsTile(
+                //   label: 'Default Category',
+                //   trailingText: 'Groceries',
+                //   onTap: () {
+                //     // choose default category
+                //   },
+                // ),
                 _divider(),
                 _settingsTile(
                   label: 'Currency',
@@ -154,11 +154,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               // Data card
-              _sectionCard(children: [
-                _settingsTile(label: 'Export All Data', onTap: () {}),
-                _divider(),
-                _settingsTile(label: 'Clear Cache', onTap: () {}),
-              ]),
+              // _sectionCard(children: [
+              //   _settingsTile(label: 'Export All Data', onTap: () {}),
+              //   _divider(),
+              //   _settingsTile(label: 'Clear Cache', onTap: () {}),
+              // ]),
 
               const SizedBox(height: 10),
               Padding(

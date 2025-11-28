@@ -1,8 +1,10 @@
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import 'edit_receipt_details.dart';
 import 'export_to_sheet.dart';
 
 class ReceiptDetail {
@@ -27,8 +29,9 @@ class ReceiptDetail {
 
 class ReceiptDetailScreen extends StatelessWidget {
   final ReceiptDetail receipt;
+  final String from;
 
-  const ReceiptDetailScreen({super.key, required this.receipt});
+  const ReceiptDetailScreen({super.key, required this.receipt, required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +54,7 @@ class ReceiptDetailScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   // edit
-                  InkWell(
-                    onTap: () {
-                      // open edit
-                    },
-                    borderRadius: BorderRadius.circular(20),
-                    child: Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.edit_outlined, size: 25)),
-                  ),
+
                   const SizedBox(width: 5),
                   // delete
                   InkWell(
@@ -80,32 +77,73 @@ class ReceiptDetailScreen extends StatelessWidget {
                     // Image preview card
                     Container(
                       width: double.infinity,
+                      height: Get.height*0.27,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(radius),
                         boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 12, offset: Offset(0, 6))],
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Card(
-                            elevation: 3,
-                            clipBehavior: Clip.antiAlias,
-                            child: Padding(
-                              padding: const EdgeInsets.all(1.0),
-                              child: Image.asset(receipt.imageAsset, fit: BoxFit.contain, height: Get.height * 0.25),
-                            ),
-                          ),
-                        ],
+                      child:
+                      CarouselSlider.builder(
+                        itemCount: 3,
+                        options: CarouselOptions(
+                          viewportFraction: 0.9,
+                          enableInfiniteScroll: false,
+                          enlargeCenterPage: false,
+                          height: double.infinity,
+                        ),
+                        itemBuilder: (context, index, realIndex) {
+                          return  Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Card(
+                                elevation: 3,
+                                clipBehavior: Clip.antiAlias,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(1.0),
+                                  child: Image.asset(receipt.imageAsset, fit: BoxFit.contain, height: Get.height * 0.25),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
+
+
+
+
                     ),
 
                     const SizedBox(height: 18),
 
                     // Transaction Details title
-                    const Text('Transaction Details', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    Row(
+                      children: [
+                        const Text('Transaction Details', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                        Spacer(),
+                        InkWell(
+                          onTap: () async {
+                            final original = TransactionData(
+                              merchant: 'Costco Wholesale',
+                              amount: 45.23,
+                              category: 'Groceries',
+                              paymentMethod: 'Cash',
+                              date: DateTime(2025, 11, 23),
+                            );
+
+                            final updated = await Navigator.of(context).push<TransactionData>(
+                              MaterialPageRoute(
+                                builder: (_) => EditTransactionScreen(initial: original),
+                              ),
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(20),
+                          child: Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.edit_outlined, size: 20)),
+                        ),
+                      ],
+                    ),
 
                     const SizedBox(height: 10),
 
@@ -139,7 +177,20 @@ class ReceiptDetailScreen extends StatelessWidget {
                     const SizedBox(height: 18),
 
                     // Items Purchased
-                    const Text('Items Purchased', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    Row(
+                      children: [
+
+                        const Text('Items Purchased', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                        Spacer(),
+                        InkWell(
+                          onTap: () {
+                            // open edit
+                          },
+                          borderRadius: BorderRadius.circular(20),
+                          child: Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.edit_outlined, size: 20)),
+                        ),
+                      ],
+                    ),
 
                     const SizedBox(height: 8),
 
@@ -157,20 +208,20 @@ class ReceiptDetailScreen extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     // Export Button
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                         Get.to(()=>ExportToSheetsScreen());
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF23884E),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        child: const Text('Export to Sheets', style: TextStyle(fontSize: 16,color: Colors.white,fontFamily: myFontFamily, fontWeight: FontWeight.w500)),
-                      ),
-                    ),
+                    // SizedBox(
+                    //   width: double.infinity,
+                    //   child: ElevatedButton(
+                    //     onPressed: () {
+                    //      // Get.to(()=>ExportToSheetsScreen());
+                    //     },
+                    //     style: ElevatedButton.styleFrom(
+                    //       backgroundColor: const Color(0xFF23884E),
+                    //       padding: const EdgeInsets.symmetric(vertical: 14),
+                    //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    //     ),
+                    //     child: const Text('Export to Sheets', style: TextStyle(fontSize: 16,color: Colors.white,fontFamily: myFontFamily, fontWeight: FontWeight.w500)),
+                    //   ),
+                    // ),
 
                     const SizedBox(height: 5),
 

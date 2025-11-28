@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:receipt_sync/screens/bottomNavBar/history/receipt_details.dart';
 import 'package:receipt_sync/utils/assets.dart';
+import 'package:receipt_sync/utils/global.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -49,9 +51,30 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: titleColor, letterSpacing: -0.6),
                     ),
                   ),
+
                   InkWell(
-                    onTap: () {
-                      // open filter sheet
+                    onTap: () async {
+                      final categories = ['Groceries', 'Dining', 'Transport', 'Utilities', 'Other'];
+
+                      final result = await showFilterBottomSheet(
+                        context: context,
+                        initialFrom: null,
+                        initialTo: null,
+                        initialCategory: null,
+                        categories: categories,
+                      );
+
+                      if (result != null) {
+                        // result contains 'from' (DateTime?), 'to' (DateTime?), 'category' (String?)
+                        final DateTime? from = result['from'] as DateTime?;
+                        final DateTime? to = result['to'] as DateTime?;
+                        final String? category = result['category'] as String?;
+                        // Apply the filters to your list / update state / call API
+                        print('Applied filter from=$from to=$to category=$category');
+                      } else {
+                        // user cancelled or reset
+                        print('Filter cancelled or reset');
+                      }
                     },
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
@@ -64,7 +87,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                       child: const Icon(Icons.tune, size: 20, color: Colors.black54),
                     ),
-                  ),
+                  )
+
+                  // InkWell(
+                  //   onTap: () {
+                  //
+                  //   },
+                  //   borderRadius: BorderRadius.circular(12),
+                  //   child: Container(
+                  //     padding: const EdgeInsets.all(8),
+                  //     decoration: BoxDecoration(
+                  //       color: Colors.white,
+                  //       shape: BoxShape.rectangle,
+                  //       borderRadius: BorderRadius.circular(10),
+                  //       boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
+                  //     ),
+                  //     child: const Icon(Icons.tune, size: 20, color: Colors.black54),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -89,6 +129,300 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ),
     );
   }
+
+
+  /// Shows a filter bottom sheet and returns a map:
+  /// {'from': DateTime?, 'to': DateTime?, 'category': String?}
+  Future<Map<String, dynamic>?> showFilterBottomSheet({
+    required BuildContext context,
+    DateTime? initialFrom,
+    DateTime? initialTo,
+    String? initialCategory,
+    required List<String> categories,
+  }) {
+    return showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,isDismissible: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        // Use StatefulBuilder to manage local state inside the sheet
+        return StatefulBuilder(builder: (context, setState) {
+          DateTime? from = initialFrom;
+          DateTime? to = initialTo;
+          String? category = initialCategory;
+
+          final TextStyle labelStyle = const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF212121),
+          );
+          final TextStyle valueStyle = const TextStyle(
+            fontSize: 15,
+            color: Color(0xFF424242),
+          );
+
+          Future<void> pickDate(BuildContext ctx, bool isFrom) async {
+            final DateTime initial = isFrom ? (from ?? DateTime.now()) : (to ?? DateTime.now());
+            final DateTime firstDate = DateTime(2000);
+            final DateTime lastDate = DateTime(2100);
+
+            final picked = await showDatePicker(
+              context: ctx,
+              initialDate: initial,
+              firstDate: firstDate,
+              lastDate: lastDate,
+            );
+            if (picked != null) {
+              setState(() {
+                if (isFrom) {
+                  from = picked;
+                  // ensure 'to' is not earlier than 'from'
+                  if (to != null && to!.isBefore(from!)) {
+                    to = from;
+                  }
+                } else {
+                  to = picked;
+                  // ensure 'from' is not later than 'to'
+                  if (from != null && from!.isAfter(to!)) {
+                    from = to;
+                  }
+                }
+              });
+            }
+          }
+
+          void reset() {
+            setState(() {
+              from = null;
+              to = null;
+              category = null;
+            });
+          }
+
+          void apply() {
+            // basic validation: if both set, ensure from <= to
+            if (from != null && to != null && from!.isAfter(to!)) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Start date must be before end date')),
+              );
+              return;
+            }
+            Navigator.of(context).pop({
+              'from': from,
+              'to': to,
+              'category': category,
+            });
+          }
+
+          // sheet content
+          return DraggableScrollableSheet(
+            initialChildSize: 0.48,
+            minChildSize: 0.30,
+            maxChildSize: 0.9,
+            builder: (context, scrollController) => Container(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+              ),
+              child: SingleChildScrollView(
+                controller: scrollController,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // drag handle
+                    Center(
+                      child: Container(
+                        width: 48,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE0E0E0),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Header row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Filters',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF212121),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: reset,
+                          child: const Text(
+                            'Reset',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+
+                    Row(
+                      children: [
+                        // ---------------- FROM ----------------
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => pickDate(context, true),   // your function
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF4F6FA),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "From",
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF9E9E9E),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    from != null ? formatDate(from!) : "Select date",
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF212121),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        // ---------------- TO ----------------
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => pickDate(context, false),  // your function
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF4F6FA),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "To",
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF9E9E9E),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    to != null ? formatDate(to!) : "Select date",
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF212121),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+
+                    const SizedBox(height: 16),
+
+                    // Category dropdown
+                    Text('Category', style: labelStyle),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFECECEC)),
+                        color: Colors.white,
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: category,
+                          hint: const Text('Select category', style: TextStyle(color: Color(0xFF9E9E9E))),
+                          items: [
+                            const DropdownMenuItem<String>(value: null, child: Text('All')),
+                            ...categories.map((c) => DropdownMenuItem(
+                              value: c,
+                              child: Text(c),
+                            )),
+                          ],
+                          onChanged: (v) => setState(() => category = v),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Buttons
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(null),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              side: const BorderSide(color: Color(0xFFE0E0E0)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                            child: const Text(
+                              'Cancel',
+                              style: TextStyle(fontSize: 15, color: Color(0xFF616161)),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: apply,
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              backgroundColor: AppColors.primary,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                            child: const Text('Apply', style: TextStyle(fontSize: 15, color: Colors.white)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        });
+      },
+    );
+  }
+
+  String formatDate(DateTime d) => DateFormat("d MMM yyyy").format(d);
+
+
 }
 
 class _ReceiptItem {
@@ -145,8 +479,10 @@ class _ReceiptCard extends StatelessWidget {
               paymentMethod: 'Cash',
               date: 'Nov 23, 2025',
               items: 'Kirkland Paper Towels - \$18.99\nOrganic Eggs - \$6.49\nMilk - \$3.75',
-              imageAsset: AppAssets.imageImg, // or a network url
+              imageAsset: AppAssets.imageImg, // or a network url,
+
             ),
+            from: "detail",
           ),
         );
       },
