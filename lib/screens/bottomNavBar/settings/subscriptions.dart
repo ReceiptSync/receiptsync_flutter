@@ -5,7 +5,7 @@ import 'package:receipt_sync/utils/global.dart';
 import '../bottom_nav_screen.dart';
 
 class SubcriptionsScreen extends StatefulWidget {
-  const SubcriptionsScreen({super.key, this.from = "login"});
+  const SubcriptionsScreen({super.key, this.from = ""});
  final String from;
   @override
   State<SubcriptionsScreen> createState() => _SubcriptionsScreenState();
@@ -23,6 +23,8 @@ class _SubcriptionsScreenState extends State<SubcriptionsScreen> {
     if(selected){
       if(widget.from=="scan"){
        Get.until((route)=> route.settings.name == "/ReceiptDetailScreen");
+      }else if(widget.from == "login"){
+       Get.offAll(()=>BottomNavScreen());
       }else{
        Get.back();
       }
