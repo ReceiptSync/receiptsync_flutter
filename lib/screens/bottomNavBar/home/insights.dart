@@ -16,7 +16,38 @@ class _InsightScreenState extends State<InsightScreen> {
 
   final Color purple = AppColors.primary;
   String formatDate(DateTime d) => DateFormat("d MMM yyyy").format(d);
+  // DateTime selectedMonthYear = DateTime.now();
+  int? selectedMonthIndex;
+  int? selectedYear;
 
+
+  final List<String> months = const [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+
+// Generate a year list. You can adjust range as needed.
+  List<int> get years {
+    final now = DateTime.now();
+    final end = now.year - 10;
+    final start = now.year;
+    return List<int>.generate(start - end + 1, (i) => start - i);
+  }
+
+
+  String monthLabel() => selectedMonthIndex != null ? months[selectedMonthIndex!] : 'Select month';
+  String yearLabel() => selectedYear != null ? selectedYear!.toString() : 'Select year';
   DateTime? from;
   DateTime? to;
   // Sample category data (replace with your real data)
@@ -38,6 +69,13 @@ class _InsightScreenState extends State<InsightScreen> {
   ];
 
   double get total => _months.fold(0.0, (sum, e) => sum + e.amount);
+
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,23 +119,29 @@ class _InsightScreenState extends State<InsightScreen> {
       ),
     );
   }
-
-
-  Widget _buildFilters(){
-    return   Row(
+  Widget _buildFilters() {
+    return Row(
       children: [
-        // ---------------- FROM ----------------
+// ---------------- MONTH (replaces "From") ----------------
         Expanded(
-          child: GestureDetector(
-            onTap: () => pickDate(context, true),   // your function
+          child: PopupMenuButton<int>(
+            position: PopupMenuPosition.under,
+            onSelected: (index) => setState(() => selectedMonthIndex = index),
+            itemBuilder: (context) => List<PopupMenuEntry<int>>.generate(
+              months.length,
+                  (i) => PopupMenuItem<int>(
+                value: i,
+                child: Text(months[i]),
+              ),
+            ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                // color: const Color(0xFFE0E1E5),
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                  // border: Border.all(width: 1.5,color: AppColors.primary),
-                boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 6))],
+                boxShadow: [
+                  BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: const Offset(0, 6)),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +156,7 @@ class _InsightScreenState extends State<InsightScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    from != null ? formatDate(from!) : "Select date",
+                    monthLabel(),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -125,19 +169,32 @@ class _InsightScreenState extends State<InsightScreen> {
           ),
         ),
 
+
         const SizedBox(width: 12),
 
-        // ---------------- TO ----------------
+
+// ---------------- YEAR (replaces "To") ----------------
         Expanded(
-          child: GestureDetector(
-            onTap: () => pickDate(context, false),  // your function
+          child: PopupMenuButton<int>(
+            onSelected: (year) => setState(() => selectedYear = year),
+            position: PopupMenuPosition.under,
+
+            itemBuilder: (context) => years
+                .map(
+                  (y) => PopupMenuItem<int>(
+                value: y,
+                child: Text(y.toString()),
+              ),
+            )
+                .toList(),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                // border: Border.all(width: 1.5,color: AppColors.primary),
-                boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 6))],
+                boxShadow: [
+                  BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: const Offset(0, 6)),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,7 +209,7 @@ class _InsightScreenState extends State<InsightScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    to != null ? formatDate(to!) : "Select date",
+                    yearLabel(),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -167,6 +224,8 @@ class _InsightScreenState extends State<InsightScreen> {
       ],
     );
   }
+
+
 
   Future<void> pickDate(BuildContext ctx, bool isFrom) async {
     final DateTime initial = isFrom ? (from ?? DateTime.now()) : (to ?? DateTime.now());

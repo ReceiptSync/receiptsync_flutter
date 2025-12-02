@@ -174,10 +174,14 @@ class _ReceiptCard extends StatelessWidget {
               category: 'Groceries',
               paymentMethod: 'Cash',
               date: 'Nov 23, 2025',
-              items: 'Kirkland Paper Towels - \$18.99\nOrganic Eggs - \$6.49\nMilk - \$3.75',
-              imageAsset: AppAssets.imageImg, // or a network url
+              items: [
+                Item(name: 'Kirkland Paper Towels', quantity: 1, price: 18.99),
+                Item(name: 'Organic Eggs', quantity: 1, price: 6.49),
+                Item(name: 'Milk', quantity: 1, price: 3.75),
+              ],
+              imageAsset: 'assets/images/image.png',
             ),
-                from: "detail",
+                from: "edit",
           ),
         );
       },
