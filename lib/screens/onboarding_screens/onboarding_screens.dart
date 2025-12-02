@@ -6,6 +6,7 @@ import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import '../../utils/assets.dart';
+import '../bottomNavBar/bottom_nav_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({Key? key}) : super(key: key);
@@ -135,7 +136,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _handleSkip() {
     // TODO: Navigate to login/bottomNavBar
-   Get.offAll(()=> LoginScreen());
+    Get.offAll(()=>BottomNavScreen());
   }
 
   void _handleContinue() {

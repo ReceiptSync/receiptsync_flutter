@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
+bool isLogin = true;
+
 class AppColors {
   static const Color primary = Colors.deepPurple;
   static const Color primaryLight = Color(0xFFABF6B8);

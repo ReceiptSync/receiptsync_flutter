@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:receipt_sync/utils/global.dart';
 
-class SubcriptionsScreen extends StatefulWidget {
-  const SubcriptionsScreen({super.key});
+import '../bottom_nav_screen.dart';
 
+class SubcriptionsScreen extends StatefulWidget {
+  const SubcriptionsScreen({super.key, this.from = "login"});
+ final String from;
   @override
   State<SubcriptionsScreen> createState() => _SubcriptionsScreenState();
 }
@@ -16,9 +19,15 @@ class _SubcriptionsScreenState extends State<SubcriptionsScreen> {
 
   void _selectPlan(String id) => setState(() => _selectedPlanId = id);
 
-  void _onPrimaryPressed() {
-    // wire your purchase / trial logic here
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Primary action for $_selectedPlanId (stub)')));
+  void _onPrimaryPressed(bool selected) {
+    if(selected){
+      if(widget.from=="scan"){
+       Get.until((route)=> route.settings.name == "/ReceiptDetailScreen");
+      }else{
+       Get.back();
+      }
+    }
+
   }
 
   @override
@@ -66,9 +75,11 @@ class _SubcriptionsScreenState extends State<SubcriptionsScreen> {
                       accent: _purple,
                       selected: _selectedPlanId == 'pro_monthly',
                       perks: const ['Unlimited receipts', 'Google Sheets sync', 'AI extraction', 'Priority support'],
-                      primaryLabel: 'Start Free Trial',
+                      primaryLabel: _selectedPlanId == 'pro_monthly' ? 'Start Free Trial' : 'Select',
                       onTap: () => _selectPlan('pro_monthly'),
-                      onPrimaryPressed: _onPrimaryPressed,
+                      onPrimaryPressed:() {
+                        _onPrimaryPressed(_selectedPlanId == 'pro_monthly');
+                      },
                     ),
 
                     const SizedBox(height: 16),
@@ -78,12 +89,14 @@ class _SubcriptionsScreenState extends State<SubcriptionsScreen> {
                       title: 'Pro Yearly',
                       priceLine: '\$249/year',
                       smallBadge: 'Save \$50',
-                      accent: _mutedGray,
+                      accent: _purple,
                       selected: _selectedPlanId == 'pro_yearly',
                       perks: const ['Unlimited receipts', 'Google Sheets sync', 'AI extraction', 'Priority support'],
-                      primaryLabel: 'Select',
+                      primaryLabel: _selectedPlanId == 'pro_yearly' ? 'Start Free Trial' : 'Select',
                       onTap: () => _selectPlan('pro_yearly'),
-                      onPrimaryPressed: _onPrimaryPressed,
+                      onPrimaryPressed: () {
+                        _onPrimaryPressed(_selectedPlanId == 'pro_yearly');
+                      },
                     ),
 
                     const SizedBox(height: 16),
@@ -92,14 +105,15 @@ class _SubcriptionsScreenState extends State<SubcriptionsScreen> {
                       id: 'basic',
                       title: 'Basic',
                       priceLine: '\$0/month',
-                      accent: _mutedGray,
+                      accent: _purple,
                       selected: _selectedPlanId == 'basic',
                       perks: const ['Unlimited receipts', 'Google Sheets sync', 'AI extraction', 'Priority support'],
-                      primaryLabel: 'Select',
+                      primaryLabel: _selectedPlanId == 'basic' ? 'Start Free Trial' : 'Select',
                       onTap: () => _selectPlan('basic'),
-                      onPrimaryPressed: _onPrimaryPressed,
+                      onPrimaryPressed: () {
+                        _onPrimaryPressed(_selectedPlanId == 'basic');
+                      },
                     ),
-
                     const SizedBox(height: 22),
                   ],
                 ),
@@ -218,7 +232,11 @@ class PlanCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               p,
-                              style: TextStyle(fontSize: 14, color: selected ? Colors.black87 : Colors.grey.shade500, fontWeight: FontWeight.w500),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: selected ? Colors.black87 : Colors.grey.shade500,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
@@ -242,7 +260,12 @@ class PlanCard extends StatelessWidget {
                 ),
                 child: Text(
                   primaryLabel,
-                  style: TextStyle(color: selected ? Colors.white : Colors.grey.shade800,fontFamily: myFontFamily ,fontWeight: FontWeight.w500, fontSize: 16),
+                  style: TextStyle(
+                    color: selected ? Colors.white : Colors.grey.shade800,
+                    fontFamily: myFontFamily,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16,
+                  ),
                 ),
               ),
             ),

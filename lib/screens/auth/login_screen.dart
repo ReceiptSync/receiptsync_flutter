@@ -13,7 +13,8 @@ import '../../services/auth_service.dart';
 import '../bottomNavBar/bottom_nav_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key,this.from = "login"});
+ final  String from;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -58,6 +59,15 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _loading = false);
     }
   }
+
+  handleStaticLogin(){
+    if(widget.from == "scan"){
+      Get.to(()=>ConnectGoogleAccountScreen(from: widget.from));
+    }else{
+      Get.offAll(()=>ConnectGoogleAccountScreen());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const primaryColor = AppColors.primary; // Purple
@@ -170,7 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                           onPressed: () {
-                            Get.offAll(()=>ConnectGoogleAccountScreen());
+                            handleStaticLogin();
                           },
                           child: const Text('Log In', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
@@ -218,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             // _handleGoogle();
                             // _authService.connectGoogleSheets();
                             // Get.offAll(()=>BottomNavScreen());
-                            Get.offAll(()=>ConnectGoogleAccountScreen());
+                            handleStaticLogin();
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -248,7 +258,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                           onPressed: () {
-                            Get.offAll(()=>ConnectGoogleAccountScreen());
+                            handleStaticLogin();
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,

@@ -5,10 +5,11 @@ import 'package:receipt_sync/utils/constants.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import '../bottomNavBar/bottom_nav_screen.dart';
+import '../bottomNavBar/settings/subscriptions.dart';
 
 class ConnectGoogleAccountScreen extends StatelessWidget {
-  const ConnectGoogleAccountScreen({Key? key}) : super(key: key);
-
+  const ConnectGoogleAccountScreen({Key? key, this.from = "login"}) : super(key: key);
+final String from;
   @override
   Widget build(BuildContext context) {
 
@@ -61,7 +62,13 @@ class ConnectGoogleAccountScreen extends StatelessWidget {
 
                     // Continue with Google button
                     _GoogleButton(onPressed: () {
-                      Get.offAll(()=>BottomNavScreen());
+                      // if(from=="scan"){
+                      //  Get.until((route)=> route.settings.name == "/ReceiptDetail");
+                      // }else {
+                      //   Get.offAll(() => BottomNavScreen());
+                      // }
+
+                      Get.to(()=> SubcriptionsScreen(from: from));
 
                     }),
                   ],

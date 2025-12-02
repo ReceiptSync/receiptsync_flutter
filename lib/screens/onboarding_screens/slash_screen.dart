@@ -7,6 +7,7 @@ import '../../utils/constants.dart';
 import '../../utils/global.dart';
 import '../../utils/shared_prefs.dart';
 import '../auth/login_screen.dart';
+import '../bottomNavBar/bottom_nav_screen.dart';
 
 
 class SplashScreen extends StatefulWidget {
@@ -132,7 +133,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     // if (token != null && token.isNotEmpty) {
     //   Get.offAll(() => BottomNavScreen());
     // } else {
-      Get.offAll(() => LoginScreen());
+    Get.offAll(()=>BottomNavScreen());
     // }
   }
 }
