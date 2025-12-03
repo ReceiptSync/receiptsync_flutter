@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/screens/onboarding_screens/onboarding_screens.dart';
 
 import '../../utils/assets.dart';
 import '../../utils/constants.dart';
@@ -133,7 +134,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     // if (token != null && token.isNotEmpty) {
     //   Get.offAll(() => BottomNavScreen());
     // } else {
-    Get.offAll(()=>BottomNavScreen());
+    Get.offAll(()=>OnboardingScreen());
     // }
   }
 }
