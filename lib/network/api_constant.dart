@@ -1,6 +1,6 @@
-const String baseUrl = "http://147.93.155.26/api/"; //  DEVELOPMENT
+const String baseUrl = "http://67.217.247.72/api/"; //  DEVELOPMENT
 // const String baseUrl = "http://147.93.155.26:8050/api/"; //  DEVELOPMENT
-const String mediaBaseUrl = "http://147.93.155.26/"; //  DEVELOPMENT
+const String mediaBaseUrl = "http://67.217.247.72/"; //  DEVELOPMENT
 
 // Dynamic URL generator
 Uri getUrl(String url, Map<String, dynamic>? queryParameters) {
@@ -10,7 +10,7 @@ Uri getUrl(String url, Map<String, dynamic>? queryParameters) {
 }
 
 ///AUTH
-const String urlLogin = "${baseUrl}login";
-const String urlSendOtp = "${baseUrl}send-otp";
-const String urlRegister = "${baseUrl}register-store";
+const String urlLogin = "${baseUrl}login/";
+const String urlSocialLogin = "${baseUrl}social_login/";
+const String urlRegister = "${baseUrl}register/";
 const String urlGetProfile = "${baseUrl}get-profile";

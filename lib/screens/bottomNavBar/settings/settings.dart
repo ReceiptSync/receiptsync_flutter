@@ -1,8 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/screens/bottomNavBar/settings/subscriptions.dart';
 import 'package:receipt_sync/utils/global.dart';
+
+import '../../../models/repsonse/login_responseModel.dart';
+import '../../../utils/constants.dart';
+import '../../../utils/shared_prefs.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -13,7 +19,28 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool notificationsOn = true;
+  RxBool isLogin = true.obs;
 
+  var user = Rxn<UserModel>();
+
+  @override
+  void initState() {
+    // TODO: implement initState
+
+    loadFromPrefs();
+    super.initState();
+  }
+
+  Future<void> loadFromPrefs() async {
+    final t = await MySharedPref.readStringValue(AppConstants.accessToken);
+    final u = await MySharedPref.readStringValue(AppConstants.userData);
+    isLogin.value = t != null;
+    if (u != null) {
+      final jsonData = jsonDecode(u);
+      user.value = UserModel.fromJson(jsonData);
+    }
+
+  }
   @override
   Widget build(BuildContext context) {
     final bg = const Color(0xFFF6F4FA);
@@ -25,184 +52,188 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    'Settings',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 5),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
-                child: Row(
+          child: Obx(
+            ()=> Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
                     Text(
-                      'Account',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                      'Settings',
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
                     ),
                   ],
                 ),
-              ),
-              // Account card
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(cardRadius),
-                  boxShadow: const [ BoxShadow(color: Color(0x0F000000), blurRadius: 10, offset: Offset(0,6)) ],
-                ),
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: CircleAvatar(
-                        radius: 22,
-                        backgroundColor: AppColors.primary,
-                        child: const Icon(Icons.person, color: Colors.white),
-                      ),
-                      title: const Text('Alex Johnson', style: TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: const Text('alex.j@email.com'),
-                    ),
-                    const Divider(height: 0.5, thickness: 0.5),
-                    ListTile(
-                      onTap: () {
-                        // open google sheets connection settings
-                      },
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 15),
-                      title: const Text('Google Sheets'),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Text('Connected', style: TextStyle(color: Colors.black87)),
-                          SizedBox(width: 5),
-                          Icon(Icons.check_circle, color: Colors.green, size: 22),
-                          SizedBox(width: 5),
-                          Icon(Icons.chevron_right, color: Colors.black38),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
-                child: Row(
-                  children: [
-                    Text(
-                      'Preferences',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
-                    ),
-                  ],
-                ),
-              ),
-              // Preferences card
-              _sectionCard(children: [
-                _settingsTile(
-                  label: 'Subscriptions',
-                  onTap: () {
-                    Get.to(()=>SubcriptionsScreen());
-                  },
-                ),
-                // _divider(),
-                // _settingsTile(
-                //   label: 'Default Category',
-                //   trailingText: 'Groceries',
-                //   onTap: () {
-                //     // choose default category
-                //   },
-                // ),
-                _divider(),
-                _settingsTile(
-                  label: 'Currency',
-                  trailingText: 'USD',
-                  onTap: () {
-                    // choose currency
-                  },
-                ),
-                _divider(),
+                const SizedBox(height: 5),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
                   child: Row(
                     children: [
-                      const Expanded(child: Text('Notifications', style: TextStyle(fontSize: 16))),
-                      Switch(
-                        value: notificationsOn,
-                        activeTrackColor: AppColors.primary,
-                        inactiveTrackColor: Colors.grey.shade300,
-                        onChanged: (v) => setState(() => notificationsOn = v),
+                      Text(
+                        'Account',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
                       ),
                     ],
                   ),
                 ),
-              ]),
-
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
-                child: Row(
-                  children: [
-                    Text(
-                      'Data',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
-                    ),
-                  ],
-                ),
-              ),
-              // Data card
-              // _sectionCard(children: [
-              //   _settingsTile(label: 'Export All Data', onTap: () {}),
-              //   _divider(),
-              //   _settingsTile(label: 'Clear Cache', onTap: () {}),
-              // ]),
-
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
-                child: Row(
-                  children: [
-                    Text(
-                      'Support',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
-                    ),
-                  ],
-                ),
-              ),
-              // Support card
-              _sectionCard(children: [
-                _settingsTile(label: 'Help Center', onTap: () {}),
-                _divider(),
-                _settingsTile(label: 'Contact Us', onTap: () {}),
-                _divider(),
-                _settingsTile(label: 'Privacy Policy', onTap: () {}),
-              ]),
-
-              const SizedBox(height: 26),
-
-              // Sign out button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _onSignOut,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.red,
-                    elevation: 2,
-                    shadowColor: Colors.grey.shade100,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    side: const BorderSide(color: Color(0x00FF0000), width: 0),
+                // Account card
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(cardRadius),
+                    boxShadow: const [ BoxShadow(color: Color(0x0F000000), blurRadius: 10, offset: Offset(0,6)) ],
                   ),
-                  child: const Text('Sign Out', style: TextStyle(fontSize: 16,fontFamily: myFontFamily, fontWeight: FontWeight.w500, color: Colors.red)),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: CircleAvatar(
+                          radius: 22,
+                          backgroundColor: AppColors.primary,
+                          child: const Icon(Icons.person, color: Colors.white),
+                        ),
+                        title:  Text(user.value?.fullName??"", style: TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle:  Text(user.value?.email??""),
+                      ),
+                      const Divider(height: 0.5, thickness: 0.5),
+                      ListTile(
+                        onTap: () {
+                          // open google sheets connection settings
+                        },
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 15),
+                        title: const Text('Google Sheets'),
+                        trailing:
+                        user.value==null?SizedBox():
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children:  [
+                            Text(user.value!.isGoogleConnected!?'Connected':'Not Connected', style: TextStyle(color: Colors.black87)),
+                            SizedBox(width: 5),
+                            Icon(user.value!.isGoogleConnected!?Icons.check_circle: Icons.cancel, color: user.value!.isGoogleConnected!?Colors.green:Colors.red, size: 22),
+                            SizedBox(width: 5),
+                            Icon(Icons.chevron_right, color: Colors.black38),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 30),
-            ],
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Preferences',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                      ),
+                    ],
+                  ),
+                ),
+                // Preferences card
+                _sectionCard(children: [
+                  _settingsTile(
+                    label: 'Subscriptions',
+                    onTap: () {
+                      Get.to(()=>SubcriptionsScreen());
+                    },
+                  ),
+                  // _divider(),
+                  // _settingsTile(
+                  //   label: 'Default Category',
+                  //   trailingText: 'Groceries',
+                  //   onTap: () {
+                  //     // choose default category
+                  //   },
+                  // ),
+                  _divider(),
+                  _settingsTile(
+                    label: 'Currency',
+                    trailingText: 'USD',
+                    onTap: () {
+                      // choose currency
+                    },
+                  ),
+                  _divider(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    child: Row(
+                      children: [
+                        const Expanded(child: Text('Notifications', style: TextStyle(fontSize: 16))),
+                        Switch(
+                          value: notificationsOn,
+                          activeTrackColor: AppColors.primary,
+                          inactiveTrackColor: Colors.grey.shade300,
+                          onChanged: (v) => setState(() => notificationsOn = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                ]),
+
+                // const SizedBox(height: 10),
+                // Padding(
+                //   padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
+                //   child: Row(
+                //     children: [
+                //       Text(
+                //         'Data',
+                //         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                //       ),
+                //     ],
+                //   ),
+                // ),
+                // Data card
+                // _sectionCard(children: [
+                //   _settingsTile(label: 'Export All Data', onTap: () {}),
+                //   _divider(),
+                //   _settingsTile(label: 'Clear Cache', onTap: () {}),
+                // ]),
+
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Support',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                      ),
+                    ],
+                  ),
+                ),
+                // Support card
+                _sectionCard(children: [
+                  _settingsTile(label: 'Help Center', onTap: () {}),
+                  _divider(),
+                  _settingsTile(label: 'Contact Us', onTap: () {}),
+                  _divider(),
+                  _settingsTile(label: 'Privacy Policy', onTap: () {}),
+                ]),
+
+                const SizedBox(height: 26),
+
+                // Sign out button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _onSignOut,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.red,
+                      elevation: 2,
+                      shadowColor: Colors.grey.shade100,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      side: const BorderSide(color: Color(0x00FF0000), width: 0),
+                    ),
+                    child: const Text('Sign Out', style: TextStyle(fontSize: 16,fontFamily: myFontFamily, fontWeight: FontWeight.w500, color: Colors.red)),
+                  ),
+                ),
+
+                const SizedBox(height: 30),
+              ],
+            ),
           ),
         ),
       ),

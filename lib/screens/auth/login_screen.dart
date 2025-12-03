@@ -7,7 +7,9 @@ import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
+import 'package:receipt_sync/utils/my_snackbars.dart';
 
+import '../../controllers/login_controller.dart';
 import '../../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -20,36 +22,66 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final AuthService _authService = AuthService();
+  TextEditingController txtEmailController = TextEditingController();
+  TextEditingController txtPasswordController = TextEditingController();
   bool _loading = false;
   String? _error;
   bool _obscurePassword = true;
 
   // You can also add TextEditingControllers here if needed.
+  // top of _LoginScreenState
+  final LoginController _loginController = Get.put(LoginController());
+
+  // replace _handleGoogle() body with:
   Future<void> _handleGoogle() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      UserCredential? user = await _authService.signInWithGoogle();
-      log("done----------");
-      log(user!.user!.email!.toString());
-      log(user.user!.displayName!.toString());
+      // You still call your AuthService to sign-in with Google to get Firebase user info
+      final userCredential = await _authService.signInWithGoogle(context);
+      final email = userCredential?.user?.email;
+      final name = userCredential?.user?.displayName ?? '';
+
+      if (email != null) {
+        await _loginController.loginWithSocial(
+          provider: 'GOOGLE',
+          email: email,
+          fullName: name,
+          context: context,
+          showLoader: true,
+          from: widget.from,
+        );
+      }
     } catch (e) {
-      log(e.toString());
       setState(() => _error = e.toString());
     } finally {
       setState(() => _loading = false);
     }
   }
 
+  // replace _handleApple similarly:
   Future<void> _handleApple() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      await _authService.signInWithApple();
+      final userCredential = await _authService.signInWithApple(context);
+      final email = userCredential.user?.email;
+      final name = userCredential.user?.displayName ?? '';
+
+      if (email != null) {
+        await _loginController.loginWithSocial(
+          provider: 'APPLE',
+          email: email,
+          fullName: name,
+          context: context,
+          showLoader: true,
+          from: widget.from,
+        );
+      }
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -57,11 +89,24 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  handleStaticLogin() {
-    if (widget.from == "scan") {
-      Get.to(() => ConnectGoogleAccountScreen(from: widget.from));
+  handleStaticLogin() async {
+    if (txtEmailController.text.trim().isEmpty) {
+      MySnackBar.warningSnackBar(title: "", message: "Please enter email");
+    } else if (txtPasswordController.text.trim().isEmpty) {
+      MySnackBar.warningSnackBar(title: "", message: "Please enter password");
     } else {
-      Get.offAll(() => ConnectGoogleAccountScreen());
+      await _loginController.loginWithEmail(
+        email: txtEmailController.text.trim(),
+        password: txtPasswordController.text,
+        context: context,
+        showLoader: true,
+        from: widget.from,
+      );
+      // if (widget.from == "scan") {
+      //   Get.to(() => ConnectGoogleAccountScreen(from: widget.from));
+      // } else {
+      //   Get.offAll(() => ConnectGoogleAccountScreen());
+      // }
     }
   }
 
@@ -87,7 +132,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
-                        boxShadow: [BoxShadow(blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.06))],
+                        boxShadow: [
+                          BoxShadow(blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.06)),
+                        ],
                       ),
                       child: const Icon(Icons.receipt_long, size: 24, color: primaryColor),
                     ),
@@ -107,7 +154,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    boxShadow: [BoxShadow(blurRadius: 24, spreadRadius: 0, offset: const Offset(0, 12), color: Colors.black.withOpacity(0.06))],
+                    boxShadow: [
+                      BoxShadow(blurRadius: 24, spreadRadius: 0, offset: const Offset(0, 12), color: Colors.black.withOpacity(0.06)),
+                    ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,9 +170,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 24),
 
                       // Email
-                      const TextField(
+                      TextField(
+                        controller: txtEmailController,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           prefixIcon: Icon(Icons.mail_outline),
                           hintText: 'Email',
                           enabledBorder: OutlineInputBorder(
@@ -140,6 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       // Password
                       TextField(
+                        controller: txtPasswordController,
                         obscureText: _obscurePassword,
                         decoration: InputDecoration(
                           prefixIcon: const Icon(Icons.lock_outline),
@@ -220,7 +271,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             // _handleGoogle();
                             // _authService.connectGoogleSheets();
                             // Get.offAll(()=>BottomNavScreen());
-                            handleStaticLogin();
+                            _handleGoogle();
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -250,7 +301,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                           onPressed: () {
-                            handleStaticLogin();
+                            _handleApple();
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -278,11 +329,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               WidgetSpan(
                                 child: InkWell(
                                   onTap: () {
-                                    Get.off(() => RegisterScreen());
+                                    Get.off(() => RegisterScreen(from: widget.from));
                                   },
                                   child: Text(
                                     'Sign Up',
-                                    style: const TextStyle(fontWeight: FontWeight.w600, color: primaryColor, decoration: TextDecoration.underline),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: primaryColor,
+                                      decoration: TextDecoration.underline,
+                                    ),
                                   ),
                                 ),
                               ),

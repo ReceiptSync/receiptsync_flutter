@@ -1,13 +1,17 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/controllers/login_controller.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
+import 'package:receipt_sync/services/auth_service.dart';
 
 import '../../utils/assets.dart';
 import '../../utils/global.dart';
+import '../../utils/my_snackbars.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({Key? key}) : super(key: key);
+  const RegisterScreen({Key? key, required this.from}) : super(key: key);
+  final String from;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -15,6 +19,66 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   bool agreeToTerms = false;
+  AuthService _authService = AuthService.instance;
+  LoginController _loginController = Get.put( LoginController());
+
+  TextEditingController txtFullNameCtrl = TextEditingController();
+  TextEditingController txtEmailCtrl = TextEditingController();
+  TextEditingController txtPasswordCtrl = TextEditingController();
+  TextEditingController txtConfirmPasswordCtrl = TextEditingController();
+
+
+
+  // replace _handleGoogle() body with:
+  Future<void> _handleGoogle() async {
+
+    try {
+      // You still call your AuthService to sign-in with Google to get Firebase user info
+      final userCredential = await _authService.signInWithGoogle(context);
+      final email = userCredential?.user?.email;
+      final name = userCredential?.user?.displayName ?? '';
+
+      if (email != null) {
+        await _loginController.loginWithSocial(
+          provider: 'GOOGLE',
+          email: email,
+          fullName: name,
+          context: context,
+          showLoader: true,
+          from: widget.from,
+        );
+      }
+    } catch (e) {
+
+    } finally {
+
+    }
+  }
+
+  // replace _handleApple similarly:
+  Future<void> _handleApple() async {
+
+    try {
+      final userCredential = await _authService.signInWithApple(context);
+      final email = userCredential.user?.email;
+      final name = userCredential.user?.displayName ?? '';
+
+      if (email != null) {
+        await _loginController.loginWithSocial(
+          provider: 'APPLE',
+          email: email,
+          fullName: name,
+          context: context,
+          showLoader: true,
+          from: widget.from,
+        );
+      }
+    } catch (e) {
+
+    } finally {
+
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +104,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // Full Name
                 _AppTextField(
+                  textEditingController: txtFullNameCtrl,
                   label: 'Full Name',
                   icon: Icons.person_outline,
                 ),
@@ -47,6 +112,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // Email
                 _AppTextField(
+                  textEditingController: txtEmailCtrl,
                   label: 'Email',
                   icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
@@ -55,6 +121,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // Password
                 _AppTextField(
+                  textEditingController: txtPasswordCtrl,
                   label: 'Password',
                   icon: Icons.lock_outline,
                   obscureText: true,
@@ -64,6 +131,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // Confirm Password
                 _AppTextField(
+                  textEditingController: txtConfirmPasswordCtrl,
                   label: 'Confirm Password',
                   icon: Icons.lock_outline,
                   obscureText: true,
@@ -129,8 +197,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 SizedBox(
                   height: 40,
                   child: ElevatedButton(
-                    onPressed: () {
-                      // TODO: handle create account
+                    onPressed: () async {
+                      if (txtFullNameCtrl.text.trim().isEmpty) {
+                        MySnackBar.warningSnackBar(title: "", message: "Please enter your name");
+                        return;
+                      }
+                      if (txtEmailCtrl.text.trim().isEmpty) {
+                        MySnackBar.warningSnackBar(title: "", message: "Please enter email");
+                        return;
+                      }
+                      if (txtPasswordCtrl.text.isEmpty) {
+                        MySnackBar.warningSnackBar(title: "", message: "Please enter password");
+                        return;
+                      }
+                      if (txtPasswordCtrl.text.length < 8) {
+                        MySnackBar.warningSnackBar(title: "", message: "Password must be minimum 8 characters");
+                        return;
+                      }
+
+                      if (txtPasswordCtrl.text != txtConfirmPasswordCtrl.text) {
+                        MySnackBar.warningSnackBar(title: "", message: "Passwords do not match");
+                        return;
+                      }
+                      if (!agreeToTerms) {
+                        MySnackBar.warningSnackBar(title: "", message: "Please agree to the Terms and Conditions");
+                        return;
+                      }
+
+                      await _loginController.registerUser(
+                        fullName: txtFullNameCtrl.text.trim(),
+                        email: txtEmailCtrl.text.trim(),
+                        password: txtPasswordCtrl.text.trim(),
+                        context: context,
+                        showLoader: true,
+                        from: widget.from,
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(
@@ -183,7 +284,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       backgroundColor: Colors.white,
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      _handleGoogle();
+                    },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -217,7 +320,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       ),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      _handleApple();
+                    },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
@@ -277,6 +382,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 }
 
 class _AppTextField extends StatelessWidget {
+  final TextEditingController textEditingController;
   final String label;
   final IconData icon;
   final bool obscureText;
@@ -285,6 +391,7 @@ class _AppTextField extends StatelessWidget {
 
   const _AppTextField({
     Key? key,
+    required this.textEditingController,
     required this.label,
     required this.icon,
     this.obscureText = false,
@@ -295,6 +402,7 @@ class _AppTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      controller: textEditingController,
       obscureText: obscureText,
       keyboardType: keyboardType,
 

@@ -10,6 +10,9 @@ import '../utils/global.dart';
 import '../utils/shared_prefs.dart';
 
 class ApiClients {
+
+   final errorMessage = "Something went wrong";
+
   Future<Map<String, dynamic>?> requestGet({required Uri url, String? accessToken, context, Map<String, String>? header, bool showLoader = false}) async {
     return _handleRequest(method: 'GET', url: url, accessToken: accessToken, context: context, headers: header, showLoader: showLoader);
   }
@@ -36,7 +39,7 @@ class ApiClients {
   }) async {
     if (showLoader && context != null) LoadingDialog.show(context);
 
-    // try {
+    try {
       bool? connected = await isInternetAvailable();
       if (connected == false) {
         if (showLoader && context != null) LoadingDialog.dismiss(context);
@@ -82,12 +85,12 @@ class ApiClients {
       } else {
         return result;
       }
-    // } catch (e) {
-    //   if (showLoader && context != null && e.toString().contains("ClientException")) LoadingDialog.dismiss(context);
-    //   log("Unexpected Error>>>>>>>>>>> $e");
-    //
-    //   showToast("Unexpected Error Occurred! Please try again later");
-    // }
+    } catch (e) {
+      if (showLoader && context != null && e.toString().contains("ClientException")) LoadingDialog.dismiss(context);
+      log("Unexpected Error>>>>>>>>>>> $e");
+
+      showToast("Unexpected Error Occurred! Please try again later");
+    }
 
     return null;
   }
@@ -190,75 +193,4 @@ class ApiClients {
     return request;
   }
 
-  // Future<Map?> requestGet({required String url, bool showLoader = true, context}) async {
-  //   try {
-  //     if (showLoader && context != null) LoadingDialog.show(context);
-  //
-  //     print(url.toString());
-  //
-  //     bool? flagNet = await isInternetAvailable();
-  //     if (flagNet!) {
-  //       Uri uri = Uri.parse(url);
-  //
-  //       final results = await http.get(uri, headers: {"Content-Type": "application/json"});
-  //       debugPrint(results.toString());
-  //       if (showLoader && context != null) LoadingDialog.dismiss(context);
-  //
-  //       if (results.statusCode == 200 || results.statusCode == 401) {
-  //         final jsonObject = json.decode(results.body);
-  //         log(results.body);
-  //         return jsonObject;
-  //       } else {
-  //         return null;
-  //       }
-  //     } else {
-  //       if (showLoader && context != null) LoadingDialog.dismiss(context);
-  //
-  //       errorSnackBar(title: "Error!", message: "Please check your internet connection!");
-  //
-  //       return null;
-  //     }
-  //   } catch (e) {
-  //     if (showLoader && context != null) LoadingDialog.dismiss(context);
-  //     print("eeeee " + e.toString());
-  //   }
-  //   return null;
-  // }
-  //
-  // Future<Map<String, dynamic>?> requestPost({required String url, required String parameters, String? accessToken, bool showLoader = true, context}) async {
-  //   try {
-  //     if (showLoader && context != null) LoadingDialog.show(context);
-  //
-  //     log("API :: ${url.toString()}");
-  //     log("request :: ${parameters.toString()}");
-  //
-  //     bool? flagNet = await isInternetAvailable();
-  //     if (flagNet!) {
-  //       Uri uri = Uri.parse(url);
-  //
-  //       final results = await http.post(uri, body: parameters, headers: {"Content-Type": "application/json", "Authorization": "Bearer $accessToken"});
-  //       log("responseBody :: ${results.body}");
-  //       if (showLoader && context != null) LoadingDialog.dismiss(context);
-  //
-  //       if (results.statusCode == 200 || results.statusCode == 201 || results.statusCode == 400) {
-  //         final jsonObject = json.decode(results.body);
-  //         return jsonObject;
-  //       } else {
-  //         errorSnackBar(title: "Error!", message: "Please check your internet connection!");
-  //
-  //         return null;
-  //       }
-  //     } else {
-  //       if (showLoader && context != null) LoadingDialog.dismiss(context);
-  //
-  //       errorSnackBar(title: "Error!", message: "Please check your internet connection!");
-  //
-  //       return null;
-  //     }
-  //   } catch (e) {
-  //     // if (showLoader && context != null) LoadingDialog.dismiss(context);
-  //     print("eeeee " + e.toString());
-  //   }
-  //   return null;
-  // }
 }

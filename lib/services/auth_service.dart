@@ -10,13 +10,21 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../utils/custom_loader.dart';
+
 class AuthService {
+  AuthService._internal();
+static final instance = AuthService._internal();
+factory AuthService()=> instance;
+
   final FirebaseAuth _auth = FirebaseAuth.instance;
   String serverClientId = "36240854720-uis13mfsmm4q2t21gdenbj78qbq7mk3i.apps.googleusercontent.com";
 
   // -- Google Sign-In -----------------------------------------------------
-  Future<UserCredential?> signInWithGoogle() async {
+  Future<UserCredential?> signInWithGoogle(BuildContext context) async {
     // Android / iOS
+    try {
+      LoadingDialog.show(context);
     final GoogleSignIn? signIn = await GoogleSignIn.instance;
     await signIn?.initialize(serverClientId: serverClientId);
     final GoogleSignInAccount? googleUser = await signIn?.authenticate(scopeHint:   [ 'email',
@@ -24,10 +32,15 @@ class AuthService {
     if (googleUser == null) {
       throw FirebaseAuthException(code: 'ERROR_ABORTED_BY_USER', message: 'Sign in aborted by user');
     }
-    final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-    final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
-
-    return await _auth.signInWithCredential(credential);
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
+      return await _auth.signInWithCredential(credential);
+    }catch(e){
+      print(e);
+    }finally{
+      LoadingDialog.dismiss(context);
+    }
+   return null;
   }
 
   // -- Apple Sign-In ------------------------------------------------------
@@ -44,7 +57,7 @@ class AuthService {
     return digest.toString();
   }
 
-  Future<UserCredential> signInWithApple() async {
+  Future<UserCredential> signInWithApple(BuildContext context) async {
     // Only available on iOS / macOS / web (web flows differ). We attempt to support
     // mobile flows here. On Android Apple Sign-In is not supported by the native
     // Apple SDK; you can use a web flow instead.
@@ -84,10 +97,11 @@ class AuthService {
 
       // Interactive sign-in / authenticate user
       final account = await GoogleSignIn.instance.authenticate();
+dev.log(account.authentication.idToken.toString());
 
       // Request server auth code for sheets scope
       final serverAuth = await account.authorizationClient.authorizeServer(
-        [  'https://www.googleapis.com/auth/spreadsheets',
+        ['https://www.googleapis.com/auth/spreadsheets',
           'https://www.googleapis.com/auth/drive.metadata.readonly',],
       );
 

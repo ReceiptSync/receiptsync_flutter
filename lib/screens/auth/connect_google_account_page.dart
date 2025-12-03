@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/services/auth_service.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/constants.dart';
 import 'package:receipt_sync/utils/global.dart';
@@ -67,8 +68,8 @@ final String from;
                       // }else {
                       //   Get.offAll(() => BottomNavScreen());
                       // }
-
-                      Get.to(()=> SubcriptionsScreen(from: from));
+AuthService.instance.connectGoogleSheets();
+                      // Get.to(()=> SubcriptionsScreen(from: from));
 
                     }),
                   ],
