@@ -50,7 +50,8 @@ dependencies:
   carousel_slider:
   google_mlkit_document_scanner: ^0.4.0
   syncfusion_flutter_charts:
-#  flutter_doc_scanner: ^0.0.16
+  flutter_doc_scanner: ^0.0.16
+#  cunning_document_scanner: ^1.4.0
   firebase_core: ^4.2.1
   firebase_auth: ^6.1.2
   google_sign_in: ^7.2.0

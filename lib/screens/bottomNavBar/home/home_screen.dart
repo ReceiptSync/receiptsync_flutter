@@ -1,10 +1,14 @@
-import 'dart:developer';
+import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
 import 'package:get/get.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:receipt_sync/utils/assets.dart';
+import 'package:receipt_sync/utils/global.dart';
 
 import '../../scanner_pages/stitching_screen.dart';
 import '../history/receipt_details.dart';
@@ -18,9 +22,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final DocumentScanner _scanner = DocumentScanner(
-    options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg,pageLimit: 5),
+    options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg, pageLimit: 5),
   );
-
 
   @override
   Widget build(BuildContext context) {
@@ -68,17 +71,70 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     Row(
                       children: [
-                        Expanded(child: InkWell(
-                            onTap: ()async {
-                              DocumentScanningResult result = await _scanner.scanDocument();
-                              // final pdf = result.pdf; // A PDF object.
-                              final images = result.images; // A list with the paths to the images.
-                              if(images.isEmpty){
-                                return;
+                        Expanded(
+                          child: InkWell(
+                            onTap: () async {
+                              if (Platform.isIOS) {
+                                Get.bottomSheet(
+                                  Container(
+                                    padding: EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          height: 5,
+                                          width: 50,
+                                          margin: EdgeInsets.only(bottom: 15),
+                                          decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                        Text("Scan Document", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                                        SizedBox(height: 20),
+                                        ListTile(
+                                          leading: Icon(Icons.camera_alt, color: AppColors.primary),
+                                          title: Text("Scan from Camera"),
+                                          onTap: () async {
+                                            Get.back();
+                                            List<String>? images = await scanDocument();
+
+                                            if (images == null) {
+                                              return;
+                                            }
+                                            Get.to(() => StitchingProcessingScreen(images: images));
+                                          },
+                                        ),
+                                        ListTile(
+                                          leading: Icon(Icons.photo_library, color: Colors.green),
+                                          title: Text("Pick from Gallery"),
+                                          onTap: () async {
+                                            Get.back();
+                                            var image = await ImagePicker.platform.getImageFromSource(source: ImageSource.gallery);
+                                            if (image != null) {
+                                              Get.to(() => StitchingProcessingScreen(images: [image.path]));
+                                            }
+                                          },
+                                        ),
+                                        SizedBox(height: 10),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                DocumentScanningResult result = await _scanner.scanDocument();
+                                // final pdf = result.pdf; // A PDF object.
+                                final images = result.images; // A list with the paths to the images.
+                                if (images.isEmpty) {
+                                  return;
+                                }
+                                Get.to(() => StitchingProcessingScreen(images: images));
                               }
-                              Get.to(()=>StitchingProcessingScreen(images: images));
                             },
-                            child: _greenButton("Scan Receipt", CupertinoIcons.qrcode_viewfinder))),
+                            child: _greenButton("Scan Receipt", CupertinoIcons.qrcode_viewfinder),
+                          ),
+                        ),
                         // const SizedBox(width: 12),
                         // Expanded(child: _greenButton("Camera", CupertinoIcons.camera_fill)),
                       ],
@@ -109,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
 
               SizedBox(
-                height: Get.height*0.18,
+                height: Get.height * 0.18,
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   scrollDirection: Axis.horizontal,
@@ -165,9 +221,9 @@ class _ReceiptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: (){
+      onTap: () {
         Get.to(
-              () => ReceiptDetailScreen(
+          () => ReceiptDetailScreen(
             receipt: ReceiptDetail(
               merchant: 'Costco Wholesale',
               amount: '\$45.23',
@@ -181,13 +237,13 @@ class _ReceiptCard extends StatelessWidget {
               ],
               imageAsset: 'assets/images/image.png',
             ),
-                from: "edit",
+            from: "edit",
           ),
         );
       },
       child: Container(
         width: Get.width * 0.5,
-        margin: const EdgeInsets.symmetric(vertical: 10,horizontal: 5),
+        margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -217,5 +273,30 @@ class _ReceiptCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<List<String>?> scanDocument() async {
+  //by default way they fetch pdf for android and png for iOS
+  var scannedDocuments;
+  try {
+    scannedDocuments = await FlutterDocScanner().getScanDocuments(page: 5);
+  } on PlatformException {
+    scannedDocuments = null;
+  }
+  if (scannedDocuments != null) {
+    scannedDocuments.forEach((e) {
+      e.toString();
+    });
+    List<String> tempList = [];
+    for (var i in scannedDocuments) {
+      tempList.add(i.toString());
+    }
+    print(tempList.runtimeType);
+    // List<String> list = scannedDocuments.map((e) => e.toString()).toList();
+    // print(list.runtimeType);
+    return tempList;
+  } else {
+    return null;
   }
 }

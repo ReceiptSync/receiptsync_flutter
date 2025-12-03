@@ -1,20 +1,18 @@
 import 'dart:developer';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import '../../services/auth_service.dart';
-import '../bottomNavBar/bottom_nav_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key,this.from = "login"});
- final  String from;
+  const LoginScreen({super.key, this.from = "login"});
+  final String from;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -33,10 +31,10 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-     UserCredential? user =  await _authService.signInWithGoogle();
-     log("done----------");
-     log(user!.user!.email!.toString());
-     log(user.user!.displayName!.toString());
+      UserCredential? user = await _authService.signInWithGoogle();
+      log("done----------");
+      log(user!.user!.email!.toString());
+      log(user.user!.displayName!.toString());
     } catch (e) {
       log(e.toString());
       setState(() => _error = e.toString());
@@ -44,7 +42,6 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _loading = false);
     }
   }
-
 
   Future<void> _handleApple() async {
     setState(() {
@@ -60,11 +57,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  handleStaticLogin(){
-    if(widget.from == "scan"){
-      Get.to(()=>ConnectGoogleAccountScreen(from: widget.from));
-    }else{
-      Get.offAll(()=>ConnectGoogleAccountScreen());
+  handleStaticLogin() {
+    if (widget.from == "scan") {
+      Get.to(() => ConnectGoogleAccountScreen(from: widget.from));
+    } else {
+      Get.offAll(() => ConnectGoogleAccountScreen());
     }
   }
 
@@ -90,9 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.06)),
-                        ],
+                        boxShadow: [BoxShadow(blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.06))],
                       ),
                       child: const Icon(Icons.receipt_long, size: 24, color: primaryColor),
                     ),
@@ -112,9 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(blurRadius: 24, spreadRadius: 0, offset: const Offset(0, 12), color: Colors.black.withOpacity(0.06)),
-                    ],
+                    boxShadow: [BoxShadow(blurRadius: 24, spreadRadius: 0, offset: const Offset(0, 12), color: Colors.black.withOpacity(0.06))],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,8 +184,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Forgot password
                       Center(
                         child: TextButton(
-                          onPressed: () async {
-                          },
+                          onPressed: () async {},
                           style: TextButton.styleFrom(foregroundColor: primaryColor),
                           child: const Text('Forgot Password?', style: TextStyle(decoration: TextDecoration.underline)),
                         ),
@@ -290,11 +282,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   },
                                   child: Text(
                                     'Sign Up',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: primaryColor,
-                                      decoration: TextDecoration.underline,
-                                    ),
+                                    style: const TextStyle(fontWeight: FontWeight.w600, color: primaryColor, decoration: TextDecoration.underline),
                                   ),
                                 ),
                               ),
