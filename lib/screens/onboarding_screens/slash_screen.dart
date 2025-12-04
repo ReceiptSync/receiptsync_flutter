@@ -59,6 +59,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent));
     return Scaffold(
       backgroundColor: Colors.white,
@@ -81,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 SizedBox(height: 30),
                 Image.asset(
                   AppAssets.splash_logo,
-                  height: Get.height * 0.4,
+                  height: (Get.height * 0.4) ,
                 ),
                 SizedBox(height: 30),
                 Row(
@@ -130,11 +131,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   handleSession() async {
-    // var token = await MySharedPref.readStringValue(AppConstants.accessToken);
-    // if (token != null && token.isNotEmpty) {
-    //   Get.offAll(() => BottomNavScreen());
-    // } else {
+    var token = await MySharedPref.readStringValue(AppConstants.accessToken);
+    if (token != null && token.isNotEmpty) {
+      Get.offAll(() => BottomNavScreen());
+    } else {
+      bool onBoarding = await MySharedPref.readBooleanValue(AppConstants.onBoarding)??false;
+      if(onBoarding)
     Get.offAll(()=>OnboardingScreen());
-    // }
+    }
   }
 }

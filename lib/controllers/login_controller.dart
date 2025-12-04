@@ -47,6 +47,7 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.refreshToken, userModel.apiToken!.refresh ?? "");
 
         // Save user model
+        await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
@@ -106,6 +107,7 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.refreshToken, userModel.apiToken!.refresh ?? "");
 
         // Save user model
+        await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
@@ -158,6 +160,7 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.refreshToken, userModel.apiToken!.refresh ?? "");
 
         // Save user model
+        await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success

@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import '../../scanner_pages/extacting_data_from_image_screen.dart';
 import '../../scanner_pages/stitching_screen.dart';
 import '../history/receipt_details.dart';
 
@@ -103,7 +104,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                             if (images == null) {
                                               return;
                                             }
-                                            Get.to(() => StitchingProcessingScreen(images: images));
+                                            // Get.to(() => StitchingProcessingScreen(images: images));
+                                            Get.to(()=> ExtractingReceiptScreen(images: images));
                                           },
                                         ),
                                         ListTile(
@@ -113,7 +115,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                             Get.back();
                                             var image = await ImagePicker.platform.getImageFromSource(source: ImageSource.gallery);
                                             if (image != null) {
-                                              Get.to(() => StitchingProcessingScreen(images: [image.path]));
+                                              Get.to(()=> ExtractingReceiptScreen(images: [image.path]));
+                                              // Get.to(() => StitchingProcessingScreen(images: [image.path]));
                                             }
                                           },
                                         ),
@@ -129,7 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 if (images.isEmpty) {
                                   return;
                                 }
-                                Get.to(() => StitchingProcessingScreen(images: images));
+                                Get.to(()=> ExtractingReceiptScreen(images: images));
+                                // Get.to(() => StitchingProcessingScreen(images: images));
                               }
                             },
                             child: _greenButton("Scan Receipt", CupertinoIcons.qrcode_viewfinder),

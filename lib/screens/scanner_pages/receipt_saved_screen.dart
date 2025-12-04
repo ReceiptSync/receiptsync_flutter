@@ -9,6 +9,7 @@ import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import '../bottomNavBar/home/home_screen.dart';
+import 'extacting_data_from_image_screen.dart';
 
 class ReceiptSavedScreen extends StatelessWidget {
   final String merchant;
@@ -208,7 +209,8 @@ class ReceiptSavedScreen extends StatelessWidget {
                                               if (images == null) {
                                                 return;
                                               }
-                                              Get.off(() => StitchingProcessingScreen(images: images));
+                                              // Get.off(() => StitchingProcessingScreen(images: images));
+                                              Get.off(()=> ExtractingReceiptScreen(images: images));
                                             },
                                           ),
                                           ListTile(
@@ -218,7 +220,8 @@ class ReceiptSavedScreen extends StatelessWidget {
                                               Get.back();
                                               var image = await ImagePicker.platform.getImageFromSource(source: ImageSource.gallery);
                                               if (image != null) {
-                                                Get.off(() => StitchingProcessingScreen(images: [image.path]));
+                                                // Get.off(() => StitchingProcessingScreen(images: [image.path]));
+                                                Get.off(()=> ExtractingReceiptScreen(images: [image.path]));
                                               }
                                             },
                                           ),
@@ -234,7 +237,8 @@ class ReceiptSavedScreen extends StatelessWidget {
                                   if (images.isEmpty) {
                                     return;
                                   }
-                                  Get.off(() => StitchingProcessingScreen(images: images));
+                                  // Get.off(() => StitchingProcessingScreen(images: images));
+                                  Get.off(()=> ExtractingReceiptScreen(images: images));
                                 }
                               },
                               style: ElevatedButton.styleFrom(

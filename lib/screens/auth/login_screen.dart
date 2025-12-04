@@ -113,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     const primaryColor = AppColors.primary; // Purple
-
+    // log(MediaQuery.of(context).viewInsets.bottom.toString());
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -136,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           BoxShadow(blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.06)),
                         ],
                       ),
-                      child: const Icon(Icons.receipt_long, size: 24, color: primaryColor),
+                      child:  Icon(Icons.receipt_long, size: 24 , color: primaryColor),
                     ),
                     const SizedBox(width: 8),
                     const Text(

@@ -14,3 +14,4 @@ const String urlLogin = "${baseUrl}login/";
 const String urlSocialLogin = "${baseUrl}social_login/";
 const String urlRegister = "${baseUrl}register/";
 const String urlGetProfile = "${baseUrl}get-profile";
+const String urlExtractReceiptData = "${baseUrl}scan_image_and_extract_data";

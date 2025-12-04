@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
+import 'package:receipt_sync/utils/shared_prefs.dart';
 
 import '../../utils/assets.dart';
+import '../../utils/constants.dart';
 import '../bottomNavBar/bottom_nav_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -135,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _handleSkip() {
-    // TODO: Navigate to login/bottomNavBar
+    MySharedPref.saveBooleanValue(AppConstants.onBoarding, true);
     Get.offAll(()=>BottomNavScreen());
   }
 

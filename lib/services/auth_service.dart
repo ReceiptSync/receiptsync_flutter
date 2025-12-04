@@ -14,8 +14,8 @@ import '../utils/custom_loader.dart';
 
 class AuthService {
   AuthService._internal();
-static final instance = AuthService._internal();
-factory AuthService()=> instance;
+  static final instance = AuthService._internal();
+  factory AuthService() => instance;
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   String serverClientId = "36240854720-uis13mfsmm4q2t21gdenbj78qbq7mk3i.apps.googleusercontent.com";
@@ -25,22 +25,23 @@ factory AuthService()=> instance;
     // Android / iOS
     try {
       LoadingDialog.show(context);
-    final GoogleSignIn? signIn = await GoogleSignIn.instance;
-    await signIn?.initialize(serverClientId: serverClientId);
-    final GoogleSignInAccount? googleUser = await signIn?.authenticate(scopeHint:   [ 'email',
-      'https://www.googleapis.com/auth/userinfo.profile',]);
-    if (googleUser == null) {
-      throw FirebaseAuthException(code: 'ERROR_ABORTED_BY_USER', message: 'Sign in aborted by user');
-    }
+      final GoogleSignIn? signIn = await GoogleSignIn.instance;
+      await signIn?.initialize(serverClientId: serverClientId);
+      final GoogleSignInAccount? googleUser = await signIn?.authenticate(
+        scopeHint: ['email', 'https://www.googleapis.com/auth/userinfo.profile'],
+      );
+      if (googleUser == null) {
+        throw FirebaseAuthException(code: 'ERROR_ABORTED_BY_USER', message: 'Sign in aborted by user');
+      }
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
       return await _auth.signInWithCredential(credential);
-    }catch(e){
+    } catch (e) {
       print(e);
-    }finally{
+    } finally {
       LoadingDialog.dismiss(context);
     }
-   return null;
+    return null;
   }
 
   // -- Apple Sign-In ------------------------------------------------------
@@ -87,23 +88,20 @@ factory AuthService()=> instance;
     await _auth.signOut();
   }
 
-
   Future<void> connectGoogleSheets() async {
     try {
       // Ensure initialized once in main()
-      await GoogleSignIn.instance.initialize(
-        serverClientId:serverClientId,
-      );
+      await GoogleSignIn.instance.initialize(serverClientId: serverClientId);
 
       // Interactive sign-in / authenticate user
       final account = await GoogleSignIn.instance.authenticate();
-dev.log(account.authentication.idToken.toString());
+      dev.log(account.authentication.idToken.toString());
 
       // Request server auth code for sheets scope
-      final serverAuth = await account.authorizationClient.authorizeServer(
-        ['https://www.googleapis.com/auth/spreadsheets',
-          'https://www.googleapis.com/auth/drive.metadata.readonly',],
-      );
+      final serverAuth = await account.authorizationClient.authorizeServer([
+        'https://www.googleapis.com/auth/spreadsheets',
+        'https://www.googleapis.com/auth/drive.metadata.readonly',
+      ]);
 
       final serverAuthCode = serverAuth?.serverAuthCode;
       if (serverAuthCode == null) {
@@ -111,7 +109,7 @@ dev.log(account.authentication.idToken.toString());
         return;
       }
 
-dev.log("this is auh code : ${serverAuthCode}");
+      dev.log("this is auh code : ${serverAuthCode}");
       // Send code to backend (include your app's auth so backend knows which user)
       // final response = await http.post(
       //   Uri.parse('$backendUrl/api/google/exchange_code'),
