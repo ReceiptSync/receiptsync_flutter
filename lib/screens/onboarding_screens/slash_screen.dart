@@ -131,13 +131,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   handleSession() async {
-    var token = await MySharedPref.readStringValue(AppConstants.accessToken);
+    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
     if (token != null && token.isNotEmpty) {
       Get.offAll(() => BottomNavScreen());
     } else {
       bool onBoarding = await MySharedPref.readBooleanValue(AppConstants.onBoarding)??false;
-      if(onBoarding)
-    Get.offAll(()=>OnboardingScreen());
+      if(onBoarding) {
+        Get.offAll(() => BottomNavScreen());
+      }else{
+        Get.offAll(() => OnboardingScreen());
+      }
     }
   }
 }
