@@ -1,9 +1,18 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:receipt_sync/screens/bottomNavBar/history/receipt_details.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
+
+import '../../../models/repsonse/scan_receipt_data_responseModel.dart';
+import '../../../network/api_clients.dart';
+import '../../../network/api_constant.dart';
+import '../../../utils/constants.dart';
+import '../../../utils/shared_prefs.dart' show MySharedPref;
+
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -13,23 +22,75 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  // sample receipt data
-  final List<_ReceiptItem> _items = [
-    _ReceiptItem(store: 'Starbucks', amount: '\$12.50', dateText: 'Today, 10:30 AM', category: 'Dining'),
-    _ReceiptItem(store: 'Amazon', amount: '\$45.99', dateText: 'Yesterday', category: 'Shopping'),
-    _ReceiptItem(store: 'Whole Foods Market', amount: '\$89.75', dateText: 'Oct 25, 2023', category: 'Groceries'),
-    _ReceiptItem(store: 'Amazon', amount: '\$45.99', dateText: 'Oct 25, 2023', category: 'Shopping'),
-    _ReceiptItem(store: 'Whole Foods Market', amount: '\$89.75', dateText: 'Oct 25, 2023', category: 'Groceries'),
-  ];
+  // start with empty list — will be populated from API
+  final List<ScanData> _items = [];
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchHistory();
+  }
+
+  Future<void> _fetchHistory() async {
+    if (!mounted) return;
+    setState(() => _loading = true);
+
+    try {
+      int? userId = await MySharedPref.readIntValue(AppConstants.userId);
+      String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+      final param = {
+        'user_id': userId,
+      };
+
+      final res = await ApiClients().requestPost(
+        url: Uri.parse(urlGetReceipts), // replace with actual endpoint constant
+        parameters: jsonEncode(param),
+        context: Get.context!,
+        showLoader: false,
+        accessToken: token
+      );
+
+      if (res != null) {
+        // expected: { status: 200, data: [ { ...receipt... }, ... ] }
+        // adapt parsing if your API shape is different
+        final status = res['status'];
+        if (status == 200) {
+          final data = res['data'];
+          if (data is List) {
+            _items.clear();
+            for (var itemJson in data) {
+              try {
+                _items.add(ScanData.fromJson(itemJson));
+              } catch (e) {
+                // ignore malformed item but log
+                // print('Failed to parse receipt item: $e');
+              }
+            }
+            if (mounted) setState(() {});
+          }
+        } else {
+          // show message
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(res['message']?.toString() ?? 'Failed to load receipts')),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error fetching receipts: \$e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   Future<void> _onRefresh() async {
-    // simulate refresh
-    await Future.delayed(const Duration(milliseconds: 700));
-    // you could fetch new data here
-    if (!mounted) return;
-    setState(() {
-      // optionally change data / reorder etc.
-    });
+    await _fetchHistory();
   }
 
   @override
@@ -65,14 +126,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       );
 
                       if (result != null) {
-                        // result contains 'from' (DateTime?), 'to' (DateTime?), 'category' (String?)
                         final DateTime? from = result['from'] as DateTime?;
                         final DateTime? to = result['to'] as DateTime?;
                         final String? category = result['category'] as String?;
                         // Apply the filters to your list / update state / call API
-                        print('Applied filter from=$from to=$to category=$category');
+                        print('Applied filter from=\$from to=\$to category=\$category');
+
+                        // Example: if you want to request the server with filters, call API here
+                        // For now we'll just re-fetch (you can extend this to pass filters to the API)
+                        await _fetchHistory();
                       } else {
-                        // user cancelled or reset
                         print('Filter cancelled or reset');
                       }
                     },
@@ -88,23 +151,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       child: const Icon(Icons.tune, size: 20, color: Colors.black54),
                     ),
                   )
-
-                  // InkWell(
-                  //   onTap: () {
-                  //
-                  //   },
-                  //   borderRadius: BorderRadius.circular(12),
-                  //   child: Container(
-                  //     padding: const EdgeInsets.all(8),
-                  //     decoration: BoxDecoration(
-                  //       color: Colors.white,
-                  //       shape: BoxShape.rectangle,
-                  //       borderRadius: BorderRadius.circular(10),
-                  //       boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
-                  //     ),
-                  //     child: const Icon(Icons.tune, size: 20, color: Colors.black54),
-                  //   ),
-                  // ),
                 ],
               ),
             ),
@@ -113,7 +159,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _onRefresh,
-                child: ListView.separated(
+                child: _loading
+                    ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: const [
+                    SizedBox(height: 50),
+                    Center(child: CircularProgressIndicator()),
+                  ],
+                )
+                    : ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   itemCount: _items.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -422,70 +476,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   String formatDate(DateTime d) => DateFormat("d MMM yyyy").format(d);
 
-
-}
-
-class _ReceiptItem {
-  final String store;
-  final String amount;
-  final String dateText;
-  final String category;
-
-  _ReceiptItem({required this.store, required this.amount, required this.dateText, required this.category});
 }
 
 class _ReceiptCard extends StatelessWidget {
-  final _ReceiptItem item;
+  final ScanData item;
 
   const _ReceiptCard({required this.item});
 
-  Color _chipColor(String category) {
-    switch (category.toLowerCase()) {
-      case 'dining':
-        return const Color(0xFF7E57C2); // purple
-      case 'shopping':
-        return const Color(0xFF2196F3); // blue
-      case 'groceries':
-        return const Color(0xFF43A047); // green
-      default:
-        return Colors.grey;
-    }
-  }
-
-  IconData _categoryIcon(String category) {
-    switch (category.toLowerCase()) {
-      case 'dining':
-        return Icons.local_cafe;
-      case 'shopping':
-        return Icons.shopping_cart;
-      case 'groceries':
-        return Icons.eco;
-      default:
-        return Icons.label;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final chipColor = _chipColor(item.category);
     return InkWell(
       onTap: () {
+        // Navigate to details using the item returned from the server
         Get.to(
-          () => ReceiptDetailScreen(
-            receipt: ReceiptDetail(
-              merchant: 'Costco Wholesale',
-              amount: '\$45.23',
-              category: 'Groceries',
-              paymentMethod: 'Cash',
-              date: 'Nov 23, 2025',
-              items: [
-                Item(name: 'Kirkland Paper Towels', quantity: 1, price: 18.99),
-                Item(name: 'Organic Eggs', quantity: 1, price: 6.49),
-                Item(name: 'Milk', quantity: 1, price: 3.75),
-              ],
-              imageAsset: 'assets/images/image.png',
-            ),
-            from: "edit",
+              () => ReceiptDetailScreen(
+            receipt: item,
+            from: "detail",
           ),
         );
       },
@@ -515,12 +521,12 @@ class _ReceiptCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.store,
+                    item.merchantName??"",
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.black87),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    item.amount,
+                    (item.totalAmount??0).toString(),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -530,17 +536,15 @@ class _ReceiptCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(item.dateText, style: const TextStyle(fontSize: 12, color: Colors.black45)),
+                      Text(item.purchaseDate??"", style: const TextStyle(fontSize: 12, color: Colors.black45)),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(color: chipColor, borderRadius: BorderRadius.circular(20)),
+                        decoration: BoxDecoration(color: AppColors.primary.withAlpha(60), borderRadius: BorderRadius.circular(20)),
                         child: Row(
                           children: [
-                            Icon(_categoryIcon(item.category), size: 16, color: Colors.white),
-                            const SizedBox(width: 3),
                             Text(
-                              item.category,
-                              style: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w500),
+                              item.category??"",
+                              style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w500),
                             ),
                           ],
                         ),

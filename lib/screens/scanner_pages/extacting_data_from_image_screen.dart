@@ -4,10 +4,12 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/controllers/home_controller.dart';
 import 'package:receipt_sync/screens/scanner_pages/receipt_summary_page.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import '../../models/repsonse/scan_receipt_data_responseModel.dart';
 import '../../network/api_clients.dart';
 import '../../network/api_constant.dart';
 import '../../utils/constants.dart';
@@ -23,54 +25,21 @@ class ExtractingReceiptScreen extends StatefulWidget {
 
 class _ExtractingReceiptScreenState extends State<ExtractingReceiptScreen> {
 
+  int? status;
+
+  HomeController _homeController = Get.put(HomeController());
   @override
   void initState() {
+    hitExtractData();
     super.initState();
-
-    extractData();
-    // Wait 2 seconds → navigate
-    // Timer(const Duration(seconds: 2), () {
-    //   if (!mounted) return;
-    //   // Get.off(() =>  ReceiptReviewScreen(imageAsset: widget.images,));
-    //
-    //   Get.off(
-    //         () => ReceiptDetailScreen(
-    //       receipt: ReceiptDetail(
-    //         merchant: 'Costco Wholesale',
-    //         amount: '\$45.23',
-    //         category: 'Groceries',
-    //         paymentMethod: 'Cash',
-    //         date: 'Nov 23, 2025',
-    //         items: [
-    //           Item(name: 'Kirkland Paper Towels', quantity: 1, price: 18.99),
-    //           Item(name: 'Organic Eggs', quantity: 1, price: 6.49),
-    //           Item(name: 'Milk', quantity: 1, price: 3.75),
-    //         ],
-    //         imageAsset: 'assets/images/image.png',
-    //       ),
-    //       from: "detail",
-    //     ),
-    //   );
-    //
-    // });
   }
 
+hitExtractData()async{
+    status = await _homeController.extractData(widget.images);
+    if(status == null){
 
-  extractData()async {
-    int? userId = await MySharedPref.readIntValue(AppConstants.userId);
-    var param = {
-      "user_id":userId
-    };
-    var images = {
-      for(var i in widget.images)
-      "scan_image": i.toString()
-    };
-
-    final res = await ApiClients().requestMultipart(url: Uri.parse(urlExtractReceiptData), param: param, context: context, showLoader: false,files: images);
-
-    log(jsonEncode(res));
-
-  }
+    }
+}
 
   @override
   Widget build(BuildContext context) {

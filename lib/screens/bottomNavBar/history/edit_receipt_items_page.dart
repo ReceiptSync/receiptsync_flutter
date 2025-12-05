@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:receipt_sync/screens/bottomNavBar/history/receipt_details.dart';
 import 'package:receipt_sync/utils/global.dart';
+
+import '../../../models/repsonse/scan_receipt_data_responseModel.dart';
 // EditItemsPage: styled to match provided screenshot UI
 class EditItemsPage extends StatefulWidget {
-  final List<Item> items;
+  final List<Items> items;
 
 
   const EditItemsPage({Key? key, required this.items}) : super(key: key);
@@ -221,17 +223,17 @@ class ItemRowController {
   ItemRowController({required this.name, required this.quantity, required this.price});
 
 
-  factory ItemRowController.fromItem(Item i) => ItemRowController(
-    name: TextEditingController(text: i.name),
+  factory ItemRowController.fromItem(Items i) => ItemRowController(
+    name: TextEditingController(text: i.itemName),
     quantity: TextEditingController(text: i.quantity.toString()),
-    price: TextEditingController(text: i.price.toStringAsFixed(2)),
+    price: TextEditingController(text: i.totalPrice?.toStringAsFixed(2)),
   );
 
 
-  Item toItem() => Item(
-    name: name.text.trim(),
+  Items toItem() => Items(
+    itemName: name.text.trim(),
     quantity: int.tryParse(quantity.text) ?? 1,
-    price: double.tryParse(price.text) ?? 0.0,
+    totalPrice: double.tryParse(price.text) ?? 0.0,
   );
 
 

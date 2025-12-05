@@ -329,7 +329,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               WidgetSpan(
                                 child: InkWell(
                                   onTap: () {
-                                    Get.off(() => RegisterScreen(from: widget.from));
+                                    if(widget.from == 'scan'){
+                                      Get.to(() => RegisterScreen(from: widget.from));
+                                    }else {
+                                      Get.off(() => RegisterScreen(from: widget.from));
+                                    }
                                   },
                                   child: Text(
                                     'Sign Up',

@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:receipt_sync/utils/shared_prefs.dart';
+
+import 'constants.dart';
 
 bool isLogin = true;
 
@@ -97,6 +100,10 @@ Widget gradientImageIcon({required String icon, required double size}) {
     },
     child: ImageIcon(AssetImage(icon), size: size),
   );
+}
+
+Future <String> getCurrencySymbol() async {
+  return await  MySharedPref.readStringValue(AppConstants.currencySymbol)??"\$";
 }
 
 class GradientText extends StatelessWidget {

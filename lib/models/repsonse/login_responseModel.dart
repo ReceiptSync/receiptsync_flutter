@@ -48,6 +48,7 @@ class UserModel {
   bool? isGoogleConnected;
   String? createdDatime;
   String? profileStatus;
+  String? currency;
   ApiToken? apiToken;
 
   UserModel(
@@ -63,6 +64,7 @@ class UserModel {
         this.isGoogleConnected,
         this.createdDatime,
         this.profileStatus,
+        this.currency,
         this.apiToken});
 
   UserModel.fromJson(Map<String, dynamic> json) {
@@ -78,6 +80,7 @@ class UserModel {
     isGoogleConnected = json['is_google_connected'];
     createdDatime = json['created_datime'];
     profileStatus = json['profile_status'];
+    currency = json['currency'];
     apiToken = json['api_token'] != null
         ? new ApiToken.fromJson(json['api_token'])
         : null;
@@ -97,6 +100,7 @@ class UserModel {
     data['is_google_connected'] = this.isGoogleConnected;
     data['created_datime'] = this.createdDatime;
     data['profile_status'] = this.profileStatus;
+    data['currency'] = this.currency;
     if (this.apiToken != null) {
       data['api_token'] = this.apiToken!.toJson();
     }

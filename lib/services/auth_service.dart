@@ -88,7 +88,7 @@ class AuthService {
     await _auth.signOut();
   }
 
-  Future<void> connectGoogleSheets() async {
+  Future<String?> connectGoogleSheets() async {
     try {
       // Ensure initialized once in main()
       await GoogleSignIn.instance.initialize(serverClientId: serverClientId);
@@ -100,40 +100,24 @@ class AuthService {
       // Request server auth code for sheets scope
       final serverAuth = await account.authorizationClient.authorizeServer([
         'https://www.googleapis.com/auth/spreadsheets',
-        'https://www.googleapis.com/auth/drive.metadata.readonly',
+        // 'https://www.googleapis.com/auth/drive.metadata.readonly',
       ]);
 
       final serverAuthCode = serverAuth?.serverAuthCode;
       if (serverAuthCode == null) {
         showToast('Permission not granted.');
-        return;
+
       }
 
       dev.log("this is auh code : ${serverAuthCode}");
-      // Send code to backend (include your app's auth so backend knows which user)
-      // final response = await http.post(
-      //   Uri.parse('$backendUrl/api/google/exchange_code'),
-      //   headers: {
-      //     'Content-Type': 'application/json',
-      //     'Authorization': 'Bearer $userAuthToken', // your app auth
-      //   },
-      //   body: jsonEncode({'code': serverAuthCode}),
-      // );
-      //
-      // if (response.statusCode == 200) {
-      //   ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Google Sheets connected.')));
-      // } else {
-      //   ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('Backend error: ${response.body}')));
-      // }
+     return serverAuthCode;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
-        // user cancelled
-        return;
+
       }
-      rethrow;
     } catch (e) {
-      rethrow;
     }
+    return null;
   }
 
   User? get currentUser => _auth.currentUser;

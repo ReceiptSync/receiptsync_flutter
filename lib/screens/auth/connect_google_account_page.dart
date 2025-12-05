@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/controllers/login_controller.dart';
 import 'package:receipt_sync/services/auth_service.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/constants.dart';
@@ -9,8 +10,11 @@ import '../bottomNavBar/bottom_nav_screen.dart';
 import '../bottomNavBar/settings/subscriptions.dart';
 
 class ConnectGoogleAccountScreen extends StatelessWidget {
-  const ConnectGoogleAccountScreen({Key? key, this.from = "login"}) : super(key: key);
+   ConnectGoogleAccountScreen({Key? key, this.from = "login"}) : super(key: key);
 final String from;
+
+final LoginController _loginController = Get.put(LoginController());
+
   @override
   Widget build(BuildContext context) {
 
@@ -62,13 +66,12 @@ final String from;
                     const SizedBox(height: 100),
 
                     // Continue with Google button
-                    _GoogleButton(onPressed: () {
-                      // if(from=="scan"){
-                      //  Get.until((route)=> route.settings.name == "/ReceiptDetail");
-                      // }else {
-                      //   Get.offAll(() => BottomNavScreen());
-                      // }
-AuthService.instance.connectGoogleSheets();
+                    _GoogleButton(onPressed: () async {
+                      String? authCode = await  AuthService.instance.connectGoogleSheets();
+
+                      if(authCode != null){
+                        _loginController.connectGoogleAccount(authCode: authCode, from: from);
+                      }
                       // Get.to(()=> SubcriptionsScreen(from: from));
 
                     }),

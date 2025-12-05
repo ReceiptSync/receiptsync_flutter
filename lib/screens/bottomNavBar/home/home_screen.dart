@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import '../../../models/repsonse/scan_receipt_data_responseModel.dart';
 import '../../scanner_pages/extacting_data_from_image_screen.dart';
 import '../../scanner_pages/stitching_screen.dart';
 import '../history/receipt_details.dart';
@@ -228,18 +229,18 @@ class _ReceiptCard extends StatelessWidget {
       onTap: () {
         Get.to(
           () => ReceiptDetailScreen(
-            receipt: ReceiptDetail(
-              merchant: 'Costco Wholesale',
-              amount: '\$45.23',
+            receipt: ScanData(
+              merchantName: 'Costco Wholesale',
+              totalAmount: 45.23,
               category: 'Groceries',
               paymentMethod: 'Cash',
-              date: 'Nov 23, 2025',
+              purchaseDate: 'Nov 23, 2025',
               items: [
-                Item(name: 'Kirkland Paper Towels', quantity: 1, price: 18.99),
-                Item(name: 'Organic Eggs', quantity: 1, price: 6.49),
-                Item(name: 'Milk', quantity: 1, price: 3.75),
+                Items(itemName: 'Kirkland Paper Towels', quantity: 1, totalPrice: 18.99),
+                Items(itemName: 'Organic Eggs', quantity: 1, totalPrice: 6.49),
+                Items(itemName: 'Milk', quantity: 1, totalPrice: 3.75),
               ],
-              imageAsset: 'assets/images/image.png',
+
             ),
             from: "edit",
           ),

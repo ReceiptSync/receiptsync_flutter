@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/screens/bottomNavBar/settings/subscriptions.dart';
 import 'package:receipt_sync/utils/global.dart';
+import 'package:currency_picker/currency_picker.dart';
 
 import '../../../models/repsonse/login_responseModel.dart';
 import '../../../utils/constants.dart';
@@ -21,7 +23,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool notificationsOn = true;
   RxBool isLogin = true.obs;
 
+  String selectedCurrency = "USD";
   var user = Rxn<UserModel>();
+  CurrencyService _currencyService = CurrencyService();
 
   @override
   void initState() {
@@ -97,7 +101,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const Divider(height: 0.5, thickness: 0.5),
                       ListTile(
                         onTap: () {
-                          // open google sheets connection settings
+                         if(!user.value!.isGoogleConnected!){
+                           Get.to(()=> ConnectGoogleAccountScreen(from: "reconnect",));
+                         }
                         },
                         contentPadding: const EdgeInsets.symmetric(horizontal: 15),
                         title: const Text('Google Sheets'),
@@ -149,9 +155,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _divider(),
                   _settingsTile(
                     label: 'Currency',
-                    trailingText: 'USD',
+                    trailingText: selectedCurrency,
                     onTap: () {
-                      // choose currency
+                      showCurrencyPicker(
+                        context: context,
+                        showFlag: true,
+                        showCurrencyName: true,
+                        showCurrencyCode: true,
+                        onSelect: (Currency currency) {
+                          selectedCurrency = currency.code;
+                          MySharedPref.saveStringValue(AppConstants.currencySymbol, currency.symbol);
+                          MySharedPref.saveStringValue(AppConstants.currencyCode, currency.code);
+                          setState(() {
+
+                          });
+                          // print('Select currency: ${currency.name}');
+                        },
+                      );
                     },
                   ),
                   _divider(),
@@ -251,7 +271,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           TextButton(
             onPressed: () {
+              MySharedPref.clearPreference();
               Navigator.pop(ctx);
+
              Get.offAll(()=>LoginScreen());
             },
             child: const Text('Sign Out', style: TextStyle(color: Colors.red)),

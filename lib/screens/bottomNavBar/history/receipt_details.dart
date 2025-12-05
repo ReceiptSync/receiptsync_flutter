@@ -2,52 +2,26 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/models/repsonse/scan_receipt_data_responseModel.dart';
+import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 
+import '../../../controllers/home_controller.dart';
+import '../../../generated/assets.dart';
+import '../../../network/api_constant.dart';
+import '../../../network/api_constant.dart' as ApiConstants;
+import '../../../utils/constants.dart';
+import '../../../utils/shared_prefs.dart';
 import '../../scanner_pages/receipt_saved_screen.dart';
 import 'edit_receipt_details.dart';
 import 'edit_receipt_items_page.dart';
 import 'export_to_sheet.dart';
 
-// Simple Item model (name, quantity, price)
-
-// Updated ReceiptDetail uses a list of Item rather than a single string
-class ReceiptDetail {
-  final String merchant;
-  final String amount;
-  final String category;
-  final String paymentMethod;
-  final String date;
-  List<Item> items;
-  final String imageAsset;
-
-  ReceiptDetail({
-    required this.merchant,
-    required this.amount,
-    required this.category,
-    required this.paymentMethod,
-    required this.date,
-    required this.items,
-    required this.imageAsset,
-  });
-}
-
-class Item {
-  String name;
-  int quantity;
-  double price;
-
-  Item({required this.name, required this.quantity, required this.price});
-
-  Item.copy(Item other) : name = other.name, quantity = other.quantity, price = other.price;
-
-  @override
-  String toString() => '$name - x$quantity - \$${price.toStringAsFixed(2)}';
-}
-
 class ReceiptDetailScreen extends StatefulWidget {
-  ReceiptDetail receipt;
+  ScanData receipt;
   final String from;
 
   ReceiptDetailScreen({super.key, required this.receipt, required this.from});
@@ -57,11 +31,13 @@ class ReceiptDetailScreen extends StatefulWidget {
 }
 
 class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
+  HomeController _homeController = Get.put(HomeController());
+  String currency = "\$";
   Future<void> _openEditItems() async {
     // push EditItemsPage and wait for returned updated list
     final result = await Navigator.of(
       context,
-    ).push<List<Item>>(MaterialPageRoute(builder: (_) => EditItemsPage(items: widget.receipt.items.map((i) => Item.copy(i)).toList())));
+    ).push<List<Items>>(MaterialPageRoute(builder: (_) => EditItemsPage(items: widget.receipt.items!)));
 
     if (result != null) {
       setState(() {
@@ -69,6 +45,20 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
       });
       // TODO: persist changes to your ReceiptDetail or backend if needed
     }
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    setCurrency();
+    super.initState();
+  }
+
+  setCurrency()async {
+    currency = await getCurrencySymbol();
+    setState(() {
+
+    });
   }
 
   @override
@@ -95,13 +85,14 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                   // edit
                   const SizedBox(width: 5),
                   // delete
-                  InkWell(
-                    onTap: () {
-                      // delete action
-                    },
-                    borderRadius: BorderRadius.circular(20),
-                    child: Padding(padding: EdgeInsets.all(6.0), child: Icon(CupertinoIcons.delete, size: 24)),
-                  ),
+                  if (widget.from == 'detail')
+                    InkWell(
+                      onTap: () {
+                        // delete action
+                      },
+                      borderRadius: BorderRadius.circular(20),
+                      child: Padding(padding: EdgeInsets.all(6.0), child: Icon(CupertinoIcons.delete, size: 24)),
+                    ),
                 ],
               ),
             ),
@@ -123,7 +114,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                         boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 12, offset: Offset(0, 6))],
                       ),
                       child: CarouselSlider.builder(
-                        itemCount: 3,
+                        itemCount: widget.receipt.images!.length,
                         options: CarouselOptions(
                           viewportFraction: 0.9,
                           enableInfiniteScroll: false,
@@ -135,12 +126,24 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Card(
-                                elevation: 3,
-                                clipBehavior: Clip.antiAlias,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(1.0),
-                                  child: Image.asset(widget.receipt.imageAsset, fit: BoxFit.contain, height: Get.height * 0.25),
+                              Expanded(
+                                child: Card(
+                                  elevation: 2,
+                                  clipBehavior: Clip.antiAlias,
+                                  child: CachedNetworkImage(
+                                    imageUrl: mediaBaseUrl + widget.receipt.images![index],
+                                    fit: BoxFit.contain,
+                                    progressIndicatorBuilder: (context, _, progress) {
+                                      return Shimmer.fromColors(
+                                        child: Container(color: Colors.transparent),
+                                        baseColor: Colors.grey.shade300,
+                                        highlightColor: Colors.grey.shade100,
+                                      );
+                                    },
+                                    errorWidget: (ctx, s, d) {
+                                      return Icon(Icons.broken_image);
+                                    },
+                                  ),
                                 ),
                               ),
                             ],
@@ -188,19 +191,27 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                       ),
                       child: Column(
                         children: [
-                          _detailRow(label: 'Merchant', value: widget.receipt.merchant, leadingIcon: Icon(Icons.logo_dev, size: 25)),
+                          _detailRow(
+                            label: 'Merchant',
+                            value: widget.receipt.merchantName ?? "",
+                            // leadingIcon: Icon(Icons.logo_dev, size: 25)
+                          ),
                           _divider(),
                           _detailRow(
                             label: 'Amount',
-                            value: widget.receipt.amount,
+                            value: currency +(widget.receipt.totalAmount ?? 0).toString(),
                             valueStyle: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           _divider(),
-                          _detailRow(label: 'Category', value: widget.receipt.category, leadingIcon: Icon(Icons.shopping_cart, size: 25)),
+                          _detailRow(
+                            label: 'Category',
+                            value: widget.receipt.category ?? "",
+                            // leadingIcon: Icon(Icons.shopping_cart, size: 25)
+                          ),
                           _divider(),
-                          _detailRow(label: 'Payment Method', value: widget.receipt.paymentMethod),
+                          _detailRow(label: 'Payment Method', value: widget.receipt.paymentMethod ?? ""),
                           _divider(),
-                          _detailRow(label: 'Date', value: widget.receipt.date),
+                          _detailRow(label: 'Date', value: widget.receipt.purchaseDate ?? ""),
                         ],
                       ),
                     ),
@@ -236,9 +247,9 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ...List.generate(
-                            widget.receipt.items.length,
+                            widget.receipt.items!.length,
                             (index) =>
-                                Text(widget.receipt.items[index].toString(), style: const TextStyle(fontSize: 14, color: Colors.black87)),
+                                Text(widget.receipt.items![index].toString(), style: const TextStyle(fontSize: 14, color: Colors.black87)),
                           ),
                         ],
                       ),
@@ -246,21 +257,44 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
                     const SizedBox(height: 20),
 
-                    if (widget.from == 'detail')
+                    if (widget.from == 'scan')
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () {
-                            Get.to(() => LoginScreen(from: 'scan'))!.then((_) {
-                              Get.off(
-                                () => ReceiptSavedScreen(
-                                  merchant: widget.receipt.merchant,
-                                  date: widget.receipt.date,
-                                  amount: widget.receipt.amount,
-                                ),
-                              );
-                            });
+                          onPressed: () async {
+                            int? userId = await MySharedPref.readIntValue(AppConstants.userId);
+                            bool isGoogleConnected = await MySharedPref.readBooleanValue(AppConstants.isGoogleConnected) ?? false;
+                            void goToReceipt() async {
+                              bool exported = await _homeController.exportToSheets(widget.receipt);
+                              if (exported) {
+                                Get.off(
+                                  () => ReceiptSavedScreen(
+                                    merchant: widget.receipt.merchantName ?? "",
+                                    date: widget.receipt.purchaseDate ?? "",
+                                    amount: (widget.receipt.totalAmount ?? 0).toString(),
+                                  ),
+                                );
+                              }
+                            }
+
+                            if (userId == null) {
+                              Get.to(() => LoginScreen(from: 'scan'))!.then((_) async {
+                                bool? connected = await MySharedPref.readBooleanValue(AppConstants.isGoogleConnected);
+                                if (connected == true) goToReceipt();
+                              });
+                              return;
+                            }
+
+                            if (!isGoogleConnected) {
+                              Get.to(() => ConnectGoogleAccountScreen(from: "scan"))!.then((_) async {
+                                bool? connected = await MySharedPref.readBooleanValue(AppConstants.isGoogleConnected);
+                                if (connected == true) goToReceipt();
+                              });
+                              return;
+                            }
+                            goToReceipt();
                           },
+
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF23884E),
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -275,17 +309,18 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
                     const SizedBox(height: 5),
 
-                    Center(
-                      child: TextButton(
-                        onPressed: () {
-                          // open google sheets
-                        },
-                        child: const Text(
-                          'View in Google Sheets',
-                          style: TextStyle(color: Color(0xFF6D2DAA), fontWeight: FontWeight.w500),
-                        ),
-                      ),
-                    ),
+                    // if (widget.from == 'detail')
+                    //   Center(
+                    //     child: TextButton(
+                    //       onPressed: () {
+                    //
+                    //       },
+                    //       child: const Text(
+                    //         'View in Google Sheets',
+                    //         style: TextStyle(color: Color(0xFF6D2DAA), fontWeight: FontWeight.w500),
+                    //       ),
+                    //     ),
+                    //   ),
 
                     const SizedBox(height: 26),
                   ],

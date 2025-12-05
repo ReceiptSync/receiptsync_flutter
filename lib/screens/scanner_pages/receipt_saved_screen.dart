@@ -11,15 +11,36 @@ import 'package:receipt_sync/utils/global.dart';
 import '../bottomNavBar/home/home_screen.dart';
 import 'extacting_data_from_image_screen.dart';
 
-class ReceiptSavedScreen extends StatelessWidget {
+class ReceiptSavedScreen extends StatefulWidget {
   final String merchant;
   final String date;
   final String amount;
 
   ReceiptSavedScreen({Key? key, required this.merchant, required this.date, required this.amount}) : super(key: key);
+
+  @override
+  State<ReceiptSavedScreen> createState() => _ReceiptSavedScreenState();
+}
+
+class _ReceiptSavedScreenState extends State<ReceiptSavedScreen> {
   final DocumentScanner _scanner = DocumentScanner(
     options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg, pageLimit: 5),
   );
+  String currency = "\$";
+  @override
+  void initState() {
+    // TODO: implement initState
+    setCurrency();
+    super.initState();
+  }
+
+  setCurrency()async {
+    currency = await getCurrencySymbol();
+    setState(() {
+
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -131,17 +152,17 @@ class ReceiptSavedScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  merchant,
+                                  widget.merchant,
                                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF212121)),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(date, style: const TextStyle(fontSize: 13, color: Color(0xFF7E7E7E))),
+                                Text(widget.date, style: const TextStyle(fontSize: 13, color: Color(0xFF7E7E7E))),
                               ],
                             ),
                           ),
 
                           Text(
-                            amount,
+                            currency+ widget.amount,
                             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF212121)),
                           ),
                         ],

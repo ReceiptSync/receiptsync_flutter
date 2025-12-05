@@ -353,9 +353,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     GestureDetector(
                       onTap: () {
-
-                          Get.off(()=> LoginScreen());
-
+                        if(widget.from == 'scan'){
+                          Get.back();
+                        }else {
+                          Get.off(() => LoginScreen());
+                        }
                       },
                       child: const Text(
                         'Log In',

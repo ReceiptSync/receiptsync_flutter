@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/utils/constants.dart';
@@ -11,6 +12,7 @@ import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../models/repsonse/login_responseModel.dart';
 import '../network/api_clients.dart';
 import '../network/api_constant.dart';
+import '../screens/bottomNavBar/bottom_nav_screen.dart';
 import '../utils/shared_prefs.dart';
 
 import '../screens/auth/connect_google_account_page.dart';
@@ -48,6 +50,9 @@ class LoginController extends GetxController {
 
         // Save user model
         await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
+        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected,userModel.isGoogleConnected!);
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol,userModel.currency??"USD");
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency??"USD")!.symbol);
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
@@ -108,6 +113,9 @@ class LoginController extends GetxController {
 
         // Save user model
         await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol,userModel.currency??"USD");
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency??"USD")!.symbol);
+        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected,userModel.isGoogleConnected!);
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
@@ -161,6 +169,9 @@ class LoginController extends GetxController {
 
         // Save user model
         await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol,userModel.currency??"USD");
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency??"USD")!.symbol);
+        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected,userModel.isGoogleConnected!);
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
@@ -171,6 +182,60 @@ class LoginController extends GetxController {
         }
       } else {
         MySnackBar.errorSnackBar(title: "Failed", message: responseModel.msg ?? _api.errorMessage);
+      }
+    } catch (e) {
+
+    } finally {
+
+    }
+  }
+  /// ------------------ CONNECT GOOGLE ACCOUNT------------------
+  Future<void> connectGoogleAccount({
+    required String authCode,
+    required String from,
+
+  }) async {
+
+    int? userId = await MySharedPref.readIntValue(AppConstants.userId);
+    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+    final payload = jsonEncode({"user_id": userId,"auth_token": authCode});
+
+    try {
+      final res = await _api.requestPost(url: Uri.parse(urlConnectGoogleAccount), parameters: payload, context: Get.context, showLoader: true,accessToken: token);
+
+      if (res == null) {
+
+        return;
+      }
+
+      // LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
+      if (res['status'] == 200) {
+        if(res['is_google_connected']) {
+          String? u = await MySharedPref.readStringValue(AppConstants.userData);
+          if (u != null){
+            final userModel = UserModel.fromJson(jsonDecode(u));
+            userModel.isGoogleConnected = true;
+          user.value = userModel;
+
+          // Save user model
+          await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected, userModel.isGoogleConnected!);
+          await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
+
+          // Navigate after success
+          if (from == "scan") {
+            Get.until((route) => route.settings.name == "/ReceiptDetail");
+          } else if (from == "reconnect"){
+            Get.back();
+            MySnackBar.successSnackBar(title: "Success", message: res['msg']);
+          }else {
+            Get.offAll(() => BottomNavScreen());
+            MySnackBar.successSnackBar(title: "Success", message: res['msg']);
+          }
+        }
+        }
+
+      } else {
+        MySnackBar.errorSnackBar(title: "Failed", message:res['msg'] ?? _api.errorMessage);
       }
     } catch (e) {
 
