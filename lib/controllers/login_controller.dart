@@ -223,7 +223,7 @@ class LoginController extends GetxController {
 
           // Navigate after success
           if (from == "scan") {
-            Get.until((route) => route.settings.name == "/ReceiptDetail");
+            Get.until((route) => route.settings.name == "/ReceiptDetail"||  route.settings.name == "/ReceiptSavedScreen" || route.isFirst);
           } else if (from == "reconnect"){
             Get.back();
             MySnackBar.successSnackBar(title: "Success", message: res['msg']);
