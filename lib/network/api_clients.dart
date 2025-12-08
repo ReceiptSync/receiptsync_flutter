@@ -10,10 +10,15 @@ import '../utils/global.dart';
 import '../utils/shared_prefs.dart';
 
 class ApiClients {
+  final errorMessage = "Something went wrong";
 
-   final errorMessage = "Something went wrong";
-
-  Future<Map<String, dynamic>?> requestGet({required Uri url, String? accessToken, context, Map<String, String>? header, bool showLoader = false}) async {
+  Future<Map<String, dynamic>?> requestGet({
+    required Uri url,
+    String? accessToken,
+    context,
+    Map<String, String>? header,
+    bool showLoader = false,
+  }) async {
     return _handleRequest(method: 'GET', url: url, accessToken: accessToken, context: context, headers: header, showLoader: showLoader);
   }
 
@@ -25,7 +30,15 @@ class ApiClients {
     context,
     bool showLoader = false,
   }) async {
-    return _handleRequest(method: 'POST', url: url, accessToken: accessToken, context: context, headers: header, showLoader: showLoader, body: parameters);
+    return _handleRequest(
+      method: 'POST',
+      url: url,
+      accessToken: accessToken,
+      context: context,
+      headers: header,
+      showLoader: showLoader,
+      body: parameters,
+    );
   }
 
   Future<Map<String, dynamic>?> _handleRequest({
@@ -49,7 +62,9 @@ class ApiClients {
 
       log("AccessToken >>>>> $accessToken");
 
-      final headers0 = accessToken == null ? {"Content-Type": "application/json"} : {"Content-Type": "application/json", "Authorization": "Bearer $accessToken"};
+      final headers0 = accessToken == null
+          ? {"Content-Type": "application/json"}
+          : {"Content-Type": "application/json", "Authorization": "Bearer $accessToken"};
 
       log("API URL: $url");
       if (body != null) log("Request Body: $body");
@@ -74,7 +89,7 @@ class ApiClients {
         await MySharedPref.clearPreference();
         Get.offAll(() => const LoginScreen());
         return result;
-      } else if (result != null && result["code"] == "user_not_found" ) {
+      } else if (result != null && result["code"] == "user_not_found") {
         showToast("Your session has expired. Please login again.");
         await MySharedPref.clearPreference();
         Get.offAll(() => const LoginScreen());
@@ -103,9 +118,9 @@ class ApiClients {
     //     if (kDebugMode) log("Decrypted Response Body: $decryptedBody");
     //     data = json.decode(decryptedBody) as Map<String, dynamic>;
     //   }else {
-       data = encryptedBody;
-       // if (kDebugMode) log("Decrypted Response Body: $data");
-      // }
+    data = encryptedBody;
+    // if (kDebugMode) log("Decrypted Response Body: $data");
+    // }
 
     return data;
   }
@@ -113,7 +128,7 @@ class ApiClients {
   Future<Map<String, dynamic>?> requestMultipart({
     required Uri url,
     required Map<String, dynamic> param,
-    required Map<String, String>? files,
+    required Map<String, dynamic>? files,
     // required String reqBodyFileName,
     // File? file2,
     // String? reqBodyFileName2,
@@ -135,22 +150,31 @@ class ApiClients {
     print("AccessToken >>>>> $accessToken");
 
     try {
-      var headers = accessToken == null ? {"Content-Type": "multipart/form-data"} : {"Content-Type": "multipart/form-data", "Authorization": "Bearer $accessToken"};
+      var headers = accessToken == null
+          ? {"Content-Type": "multipart/form-data"}
+          : {"Content-Type": "multipart/form-data", "Authorization": "Bearer $accessToken"};
 
       var request = http.MultipartRequest('POST', url);
       request = jsonToFormData(request, param);
 
       if (files != null) {
         for (var f in files.entries) {
-        log(f.key);
-        log(f.value);
+          if (f.key == "scan_image") {
+            List<String> images = List<String>.from(f.value);
+            for (var imgPath in images) {
+              String newPath = await makeShortName(imgPath);
 
-          request.files.add(await http.MultipartFile.fromPath(f.key, f.value));
+              request.files.add(await http.MultipartFile.fromPath(f.key, newPath));
+            }
+          } else {
+            String newPath = await makeShortName(f.value);
 
-        }
+            request.files.add(await http.MultipartFile.fromPath(f.key, newPath));
           }
+        }
+      }
 
-      request.files.forEach((e)=>log(e.toString()));
+      request.files.forEach((e) => log(e.toString()));
       log(request.files.toString());
 
       // if (file2 != null && reqBodyFileName2 != null) {
@@ -186,11 +210,26 @@ class ApiClients {
     }
   }
 
+  Future<String> makeShortName(String path) async {
+    final File oldFile = File(path);
+    var name = DateTime.now().millisecondsSinceEpoch;
+    // Pick a new name
+    String newName = "${name}.jpg";
+
+    // Create new path in same directory
+    final String newPath = oldFile.parent.path + "/$newName";
+
+    // Rename (actually move)
+    final File newFile = await oldFile.rename(newPath);
+    log(path);
+    log(newFile.path);
+    return newFile.path;
+  }
+
   jsonToFormData(http.MultipartRequest request, Map<String, dynamic> data) {
     for (var key in data.keys) {
       request.fields[key] = data[key].toString();
     }
     return request;
   }
-
 }

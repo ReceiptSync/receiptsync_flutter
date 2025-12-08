@@ -180,7 +180,7 @@ class _ReceiptSavedScreenState extends State<ReceiptSavedScreen> {
                             height: 50,
                             child: ElevatedButton(
                               onPressed: () {
-                                Get.back();
+                                Get.offAll(()=> HomeScreen());
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.green,

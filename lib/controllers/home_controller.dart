@@ -18,9 +18,9 @@ class HomeController extends GetxController{
     var param = {
       "user_id":userId
     };
+
     var images = {
-      for(var i in imagesPath)
-        "scan_image": i.toString()
+        "scan_image": imagesPath
     };
 
     final res = await ApiClients().requestMultipart(url: Uri.parse(urlExtractReceiptData), param: param, context: Get.context!, showLoader: false,files: images);

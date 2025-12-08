@@ -135,7 +135,11 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                                     fit: BoxFit.contain,
                                     progressIndicatorBuilder: (context, _, progress) {
                                       return Shimmer.fromColors(
-                                        child: Container(color: Colors.transparent),
+
+                                        child: Container(
+                                            width: double.infinity,
+                                            height: double.infinity,
+                                            color: Colors.transparent),
                                         baseColor: Colors.grey.shade300,
                                         highlightColor: Colors.grey.shade100,
                                       );
@@ -159,6 +163,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                       children: [
                         const Text('Transaction Details', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                         Spacer(),
+                        if (widget.from == 'scan')
                         InkWell(
                           onTap: () async {
                             final original = TransactionData(
@@ -223,6 +228,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                       children: [
                         const Text('Items Purchased', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                         Spacer(),
+                        if (widget.from == 'scan')
                         InkWell(
                           onTap: () {
                             _openEditItems();
