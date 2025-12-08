@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:receipt_sync/controllers/home_controller.dart';
 import 'package:receipt_sync/screens/bottomNavBar/history/receipt_details.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
@@ -23,74 +24,39 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   // start with empty list — will be populated from API
-  final List<ScanData> _items = [];
-  bool _loading = false;
+  HomeController _homeController = Get.put(HomeController());
+
+  DateTime? from ;
+  DateTime? to ;
+  String? category;
+  int page =1;
+  bool loading = false;
+
 
   @override
   void initState() {
     super.initState();
-    _fetchHistory();
+    getData();
+    _homeController.fetchCategories();
   }
 
-  Future<void> _fetchHistory() async {
-    if (!mounted) return;
-    setState(() => _loading = true);
-
-    try {
-      int? userId = await MySharedPref.readIntValue(AppConstants.userId);
-      String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-      final param = {
-        'user_id': userId,
-      };
-
-      final res = await ApiClients().requestPost(
-        url: Uri.parse(urlGetReceipts), // replace with actual endpoint constant
-        parameters: jsonEncode(param),
-        context: Get.context!,
-        showLoader: false,
-        accessToken: token
-      );
-
-      if (res != null) {
-        // expected: { status: 200, data: [ { ...receipt... }, ... ] }
-        // adapt parsing if your API shape is different
-        final status = res['status'];
-        if (status == 200) {
-          final data = res['data'];
-          if (data is List) {
-            _items.clear();
-            for (var itemJson in data) {
-              try {
-                _items.add(ScanData.fromJson(itemJson));
-              } catch (e) {
-                // ignore malformed item but log
-                // print('Failed to parse receipt item: $e');
-              }
-            }
-            if (mounted) setState(() {});
-          }
-        } else {
-          // show message
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(res['message']?.toString() ?? 'Failed to load receipts')),
-            );
-          }
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error fetching receipts: \$e')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+  getData() async {
+    if(_homeController.scannedReceipts.isEmpty)
+    setState(() {
+      loading = true;
+    });
+    await _homeController.fetchHistory(category:category,from: from,to: to,page: page );
+    setState(() {
+      loading = false;
+    });
   }
+
 
   Future<void> _onRefresh() async {
-    await _fetchHistory();
+    await _homeController.fetchHistory(category:category,from: from,to: to,page: page );
+    setState(() {
+
+    });
   }
 
   @override
@@ -115,14 +81,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
                   InkWell(
                     onTap: () async {
-                      final categories = ['Groceries', 'Dining', 'Transport', 'Utilities', 'Other'];
+
 
                       final result = await showFilterBottomSheet(
                         context: context,
-                        initialFrom: null,
-                        initialTo: null,
-                        initialCategory: null,
-                        categories: categories,
+                        initialFrom: from,
+                        initialTo: to,
+                        initialCategory: category,
+                        categories: _homeController.categories,
                       );
 
                       if (result != null) {
@@ -131,10 +97,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         final String? category = result['category'] as String?;
                         // Apply the filters to your list / update state / call API
                         print('Applied filter from=\$from to=\$to category=\$category');
+                        this.from = from;
+                        this.to = to;
+                        this.category = category;
+                        await _homeController.fetchHistory(category:category,from: from,to: to,page: page );
+                        setState(() {
 
-                        // Example: if you want to request the server with filters, call API here
-                        // For now we'll just re-fetch (you can extend this to pass filters to the API)
-                        await _fetchHistory();
+                        });
                       } else {
                         print('Filter cancelled or reset');
                       }
@@ -159,7 +128,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _onRefresh,
-                child: _loading
+                child:
+                loading
                     ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: const [
@@ -167,15 +137,30 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     Center(child: CircularProgressIndicator()),
                   ],
                 )
-                    : ListView.separated(
+                    :   _homeController.scannedReceipts.isEmpty && category == null&& from == null && to == null
+                    ?  EmptyHistoryPage()
+                :  _homeController.scannedReceipts.isEmpty
+                    ?
+                ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: const [
+                    SizedBox(height: 50),
+                    Center(child: Text("No history") ),
+                  ],
+                )
+
+                :
+                ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  itemCount: _items.length,
+                  itemCount: _homeController.scannedReceipts.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final item = _items[index];
+                    final item = _homeController.scannedReceipts[index];
                     return _ReceiptCard(item: item);
                   },
                 ),
+
+
               ),
             ),
           ],
@@ -194,16 +179,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
     String? initialCategory,
     required List<String> categories,
   }) {
+    DateTime? from = initialFrom;
+    DateTime? to = initialTo;
+    String? category = initialCategory;
     return showModalBottomSheet<Map<String, dynamic>>(
       context: context,
-      isScrollControlled: true,isDismissible: true,
+      isScrollControlled: true,
+      isDismissible: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
         // Use StatefulBuilder to manage local state inside the sheet
         return StatefulBuilder(builder: (context, setState) {
-          DateTime? from = initialFrom;
-          DateTime? to = initialTo;
-          String? category = initialCategory;
+
 
           final TextStyle labelStyle = const TextStyle(
             fontSize: 14,
@@ -215,32 +202,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
             color: Color(0xFF424242),
           );
 
-          Future<void> pickDate(BuildContext ctx, bool isFrom) async {
-            final DateTime initial = isFrom ? (from ?? DateTime.now()) : (to ?? DateTime.now());
-            final DateTime firstDate = DateTime(2000);
-            final DateTime lastDate = DateTime(2100);
+          // Single range picker that sets both `from` and `to`.
+          Future<void> pickRange(BuildContext ctx) async {
+            final DateTime now = DateTime.now();
+            final DateTimeRange? initialRange =
+                 DateTimeRange(start: from ?? now.subtract(Duration(days: 30)), end: to ?? now);
 
-            final picked = await showDatePicker(
+            final picked = await showDateRangePicker(
               context: ctx,
-              initialDate: initial,
-              firstDate: firstDate,
-              lastDate: lastDate,
+              initialDateRange: initialRange,
+              firstDate: DateTime(2000),
+              lastDate: DateTime.now(),
             );
+
             if (picked != null) {
               setState(() {
-                if (isFrom) {
-                  from = picked;
-                  // ensure 'to' is not earlier than 'from'
-                  if (to != null && to!.isBefore(from!)) {
-                    to = from;
-                  }
-                } else {
-                  to = picked;
-                  // ensure 'from' is not later than 'to'
-                  if (from != null && from!.isAfter(to!)) {
-                    from = to;
-                  }
-                }
+                from = picked.start;
+                to = picked.end;
               });
             }
           }
@@ -268,11 +246,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
             });
           }
 
+          String rangeLabel() {
+            if (from == null && to == null) return 'Select from and to dates';
+            if (from != null && to == null) return formatDate(from!);
+            if (from == null && to != null) return formatDate(to!);
+            // both non-null
+            return '${formatDate(from!)} — ${formatDate(to!)}';
+          }
+
           // sheet content
           return DraggableScrollableSheet(
             initialChildSize: 0.48,
             minChildSize: 0.30,
-            maxChildSize: 0.9,
+            maxChildSize: 0.9,expand: false,
             builder: (context, scrollController) => Container(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
               decoration: const BoxDecoration(
@@ -323,12 +309,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     const SizedBox(height: 8),
 
+                    // Range selector row (single calendar)
                     Row(
                       children: [
-                        // ---------------- FROM ----------------
                         Expanded(
                           child: GestureDetector(
-                            onTap: () => pickDate(context, true),   // your function
+                            onTap: () => pickRange(context),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               decoration: BoxDecoration(
@@ -339,7 +325,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Text(
-                                    "From",
+                                    "Date range",
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: Color(0xFF9E9E9E),
@@ -348,45 +334,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    from != null ? formatDate(from!) : "Select date",
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF212121),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(width: 12),
-
-                        // ---------------- TO ----------------
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => pickDate(context, false),  // your function
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF4F6FA),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    "To",
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Color(0xFF9E9E9E),
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    to != null ? formatDate(to!) : "Select date",
+                                    rangeLabel(),
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
@@ -401,7 +349,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ],
                     ),
 
-
                     const SizedBox(height: 16),
 
                     // Category dropdown
@@ -415,12 +362,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         color: Colors.white,
                       ),
                       child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
+                        child: DropdownButton<String?>(
                           isExpanded: true,
                           value: category,
                           hint: const Text('Select category', style: TextStyle(color: Color(0xFF9E9E9E))),
                           items: [
-                            const DropdownMenuItem<String>(value: null, child: Text('All')),
+                            DropdownMenuItem<String?>(value: null, child: Text('All')),
                             ...categories.map((c) => DropdownMenuItem(
                               value: c,
                               child: Text(c),
@@ -474,6 +421,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
+
   String formatDate(DateTime d) => DateFormat("d MMM yyyy").format(d);
 
 }
@@ -509,7 +457,7 @@ class _ReceiptCard extends StatelessWidget {
               width: 56,
               height: 56,
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: const Color(0xFFA4A4A4), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)),
               child: const Icon(Icons.receipt, size: 32, color: Colors.white),
             ),
 
@@ -522,7 +470,7 @@ class _ReceiptCard extends StatelessWidget {
                 children: [
                   Text(
                     item.merchantName??"",
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.black87),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.black87),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -560,3 +508,59 @@ class _ReceiptCard extends StatelessWidget {
     );
   }
 }
+
+
+class EmptyHistoryPage extends StatelessWidget {
+  const EmptyHistoryPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Image.asset(AppAssets.historyImg,width: Get.width),
+          SizedBox(height: 20),
+          Text(
+            "No Receipts Yet",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            "Start scanning your receipts to see them here. All your expenses will be organized automatically.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.grey.shade600,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: (){},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF23884E),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              child:  Text(
+                "Scan your First Receipt",
+                style: TextStyle(fontSize: 16, color: Colors.white, fontFamily: myFontFamily, fontWeight: FontWeight.w500),
+              ),
+            ),
+          ),
+
+        ],
+      ),
+    );
+  }
+}
+

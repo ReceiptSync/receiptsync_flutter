@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:receipt_sync/screens/bottomNavBar/bottom_nav_screen.dart';
 import 'package:receipt_sync/screens/scanner_pages/stitching_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
@@ -180,7 +181,7 @@ class _ReceiptSavedScreenState extends State<ReceiptSavedScreen> {
                             height: 50,
                             child: ElevatedButton(
                               onPressed: () {
-                                Get.offAll(()=> HomeScreen());
+                                Get.offAll(()=> BottomNavScreen());
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.green,

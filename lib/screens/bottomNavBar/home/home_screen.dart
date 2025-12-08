@@ -7,6 +7,7 @@ import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
 import 'package:get/get.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:receipt_sync/controllers/home_controller.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
@@ -16,16 +17,43 @@ import '../../scanner_pages/stitching_screen.dart';
 import '../history/receipt_details.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-
+  HomeScreen({super.key, required this.callBack});
+  Function(int) callBack;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  HomeController _homeController = Get.put(HomeController());
+
   final DocumentScanner _scanner = DocumentScanner(
     options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg, pageLimit: 5),
   );
+  String currency = "\$";
+
+  bool loading = false;
+
+  getData() async {
+    currency = await getCurrencySymbol();
+    if (_homeController.homeScreenReceipts.isEmpty)
+      setState(() {
+        loading = true;
+      });
+
+    await _homeController.fetchHistory();
+
+    setState(() {
+      loading = false;
+    });
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+
+    getData();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               return;
                                             }
                                             // Get.to(() => StitchingProcessingScreen(images: images));
-                                            Get.to(()=> ExtractingReceiptScreen(images: images));
+                                            Get.to(() => ExtractingReceiptScreen(images: images));
                                           },
                                         ),
                                         ListTile(
@@ -116,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             Get.back();
                                             var image = await ImagePicker.platform.getImageFromSource(source: ImageSource.gallery);
                                             if (image != null) {
-                                              Get.to(()=> ExtractingReceiptScreen(images: [image.path]));
+                                              Get.to(() => ExtractingReceiptScreen(images: [image.path]));
                                               // Get.to(() => StitchingProcessingScreen(images: [image.path]));
                                             }
                                           },
@@ -133,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 if (images.isEmpty) {
                                   return;
                                 }
-                                Get.to(()=> ExtractingReceiptScreen(images: images));
+                                Get.to(() => ExtractingReceiptScreen(images: images));
                                 // Get.to(() => StitchingProcessingScreen(images: images));
                               }
                             },
@@ -157,31 +185,46 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       "Recent Receipts",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.purple.shade700),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary),
                     ),
-                    Text(
-                      "See All",
-                      style: TextStyle(fontSize: 14, color: Colors.purple.shade400, fontWeight: FontWeight.w600),
+                    TextButton(
+                      onPressed: () {
+                        widget.callBack(1);
+                      },
+                      child: Text(
+                        "See All",
+                        style: TextStyle(fontSize: 14, color: AppColors.primary, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 16),
-
-              SizedBox(
-                height: Get.height * 0.18,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  scrollDirection: Axis.horizontal,
-                  children: const [
-                    _ReceiptCard(store: "Starbucks", amount: "\$8.50", time: "Today, 9:15 AM", icon: Icons.local_cafe),
-                    _ReceiptCard(store: "Whole Foods", amount: "\$124.30", time: "Yesterday, 6:45 PM", icon: Icons.storefront),
-                    _ReceiptCard(store: "Starbucks", amount: "\$8.50 +", time: "Today, 9:15 AM", icon: Icons.local_cafe),
-                    _ReceiptCard(store: "Whole Foods", amount: "\$124.30", time: "Yesterday, 6:45 PM", icon: Icons.storefront),
-                  ],
+              // const SizedBox(height: 16),
+              if (loading)
+                SizedBox(
+                  height: Get.height * 0.2,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_homeController.homeScreenReceipts.isEmpty)
+                SizedBox(
+                  height: Get.height * 0.2,
+                  child: Center(
+                    child: Text("No Receipts Found", style: TextStyle(fontSize: 16, color: Colors.grey)),
+                  ),
+                )
+              else
+                SizedBox(
+                  height: Get.height * 0.2,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (int i = 0; i < _homeController.homeScreenReceipts.length; i++)
+                        _ReceiptCard(data: _homeController.homeScreenReceipts[i], currency: currency),
+                    ],
+                  ),
                 ),
-              ),
 
               const SizedBox(height: 40),
             ],
@@ -195,7 +238,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.green.shade400, Colors.green.shade700]),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.green.shade400, Colors.green.shade700],
+        ),
         borderRadius: BorderRadius.all(Radius.circular(14)),
         boxShadow: const [BoxShadow(color: Colors.black12, offset: Offset(0, 3), blurRadius: 6)],
       ),
@@ -216,38 +263,19 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _ReceiptCard extends StatelessWidget {
-  final String store;
-  final String amount;
-  final String time;
-  final IconData icon;
+  ScanData data;
+  String currency;
 
-  const _ReceiptCard({required this.store, required this.amount, required this.time, required this.icon});
+  _ReceiptCard({required this.data, required this.currency});
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        Get.to(
-          () => ReceiptDetailScreen(
-            receipt: ScanData(
-              merchantName: 'Costco Wholesale',
-              totalAmount: 45.23,
-              category: 'Groceries',
-              paymentMethod: 'Cash',
-              purchaseDate: 'Nov 23, 2025',
-              items: [
-                Items(itemName: 'Kirkland Paper Towels', quantity: 1, totalPrice: 18.99),
-                Items(itemName: 'Organic Eggs', quantity: 1, totalPrice: 6.49),
-                Items(itemName: 'Milk', quantity: 1, totalPrice: 3.75),
-              ],
-
-            ),
-            from: "edit",
-          ),
-        );
+        Get.to(() => ReceiptDetailScreen(receipt: data, from: "edit"));
       },
       child: Container(
-        width: Get.width * 0.5,
+        width: Get.width * 0.6,
         margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
@@ -257,23 +285,26 @@ class _ReceiptCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, size: 28, color: Colors.brown),
+                Icon(Icons.receipt, size: 28, color: Colors.brown),
                 const SizedBox(width: 6),
-                Text(store, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                Expanded(
+                  child: Text(data.merchantName ?? "", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                ),
               ],
             ),
 
             const SizedBox(height: 6),
             Text(
-              amount,
+              currency + (data.totalAmount ?? 0.0).toString(),
               style: const TextStyle(fontSize: 22, color: Colors.green, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            Text(time, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            Text(data.purchaseDate ?? "", style: const TextStyle(fontSize: 12, color: Colors.grey)),
           ],
         ),
       ),

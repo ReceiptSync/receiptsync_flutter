@@ -30,6 +30,7 @@ class ScanData {
   double? totalAmount;
   double? totalTax;
   String? paymentMethod;
+  String? googleSheetUrl;
   List<String>? images;
   List<Items>? items;
 
@@ -41,6 +42,7 @@ class ScanData {
         this.totalAmount,
         this.totalTax,
         this.paymentMethod,
+        this.googleSheetUrl,
         this.images,
         this.items});
 
@@ -52,6 +54,7 @@ class ScanData {
     totalAmount = json['total_amount'];
     totalTax = json['total_tax'];
     paymentMethod = json['payment_method'];
+    googleSheetUrl = json['google_sheet_utl'];
     images = json['image_paths'].cast<String>();
     if (json['items'] != null) {
       items = <Items>[];
@@ -70,6 +73,7 @@ class ScanData {
     data['total_amount'] = this.totalAmount;
     data['total_tax'] = this.totalTax;
     data['payment_method'] = this.paymentMethod;
+    data['google_sheet_utl'] = this.googleSheetUrl;
     data['image_paths'] = this.images;
     if (this.items != null) {
       data['items'] = this.items!.map((v) => v.toJson()).toList();

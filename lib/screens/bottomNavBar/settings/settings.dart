@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/controllers/home_controller.dart';
 import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/screens/bottomNavBar/settings/subscriptions.dart';
@@ -20,6 +21,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  HomeController _homeController = Get.put(HomeController());
   bool notificationsOn = true;
   RxBool isLogin = true.obs;
 
@@ -30,10 +32,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     // TODO: implement initState
-
+    getUserData();
     loadFromPrefs();
     super.initState();
   }
+
+
 
   Future<void> loadFromPrefs() async {
     final t = await MySharedPref.readStringValue(AppConstants.accessToken);
@@ -42,9 +46,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (u != null) {
       final jsonData = jsonDecode(u);
       user.value = UserModel.fromJson(jsonData);
+      var c = await MySharedPref.readStringValue(AppConstants.currencyCode);
+      selectedCurrency = c??"USD";
     }
 
   }
+
+  getUserData() async {
+    await _homeController.getProfileData();
+   user.value = _homeController.userData.value;
+    selectedCurrency = user.value?.currency??"USD";
+  }
+
   @override
   Widget build(BuildContext context) {
     final bg = const Color(0xFFF6F4FA);
@@ -166,9 +179,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           selectedCurrency = currency.code;
                           MySharedPref.saveStringValue(AppConstants.currencySymbol, currency.symbol);
                           MySharedPref.saveStringValue(AppConstants.currencyCode, currency.code);
-                          setState(() {
-
-                          });
+                          _homeController.saveCurrency(currency.code);
+                          setState(() {});
                           // print('Select currency: ${currency.name}');
                         },
                       );

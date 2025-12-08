@@ -13,8 +13,10 @@ Uri getUrl(String url, Map<String, dynamic>? queryParameters) {
 const String urlLogin = "${baseUrl}login/";
 const String urlSocialLogin = "${baseUrl}social_login/";
 const String urlRegister = "${baseUrl}register/";
-const String urlGetProfile = "${baseUrl}get-profile";
+const String urlGetProfile = "${baseUrl}get_profile/";
 const String urlExtractReceiptData = "${baseUrl}scan_image_and_extract_data/";
 const String urlExportToExcel = "${baseUrl}export_to_excel/";
 const String urlConnectGoogleAccount = "${baseUrl}connect_google_account/";
 const String urlGetReceipts = "${baseUrl}get_reciept_history/";
+const String urlGetCategories = "${baseUrl}get_categories/";
+const String urlSaveCurrency = "${baseUrl}save_currency_code/";

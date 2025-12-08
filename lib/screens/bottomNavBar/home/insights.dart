@@ -147,7 +147,7 @@ class _InsightScreenState extends State<InsightScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "From",
+                    "Month",
                     style: TextStyle(
                       fontSize: 13,
                       color: Color(0xFF9E9E9E),
@@ -200,7 +200,7 @@ class _InsightScreenState extends State<InsightScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "To",
+                    "Year",
                     style: TextStyle(
                       fontSize: 13,
                       color: Color(0xFF9E9E9E),

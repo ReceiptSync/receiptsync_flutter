@@ -107,7 +107,18 @@ class _EditItemsPageState extends State<EditItemsPage> {
                 itemCount: rows.length,
                 itemBuilder: (_, idx) {
                   final r = rows[idx];
-                  return _buildItemRow(r, idx);
+                  return Column(
+                    children: [
+                      _buildItemRow(r, idx),
+                      if(idx == rows.length -1)
+                   ...[
+                      const SizedBox(height: 12),
+                      TextButton(onPressed: (){
+                        _addEmptyItem();
+                      }, child: Text('Add Another Item', style: TextStyle(color: Colors.green.shade700))),
+                  ]
+                  ],
+                  );
                 },
               ),
             ),
@@ -134,81 +145,94 @@ class _EditItemsPageState extends State<EditItemsPage> {
 
 
   Widget _buildItemRow(ItemRowController r, int idx) {
-    return Card(
-      // margin: const EdgeInsets.symmetric(vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      elevation: 6,
-      shadowColor: Colors.black12,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal:0, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: TextFormField(
-                controller: r.name,
-                decoration: const InputDecoration(
-                  isDense: true,
-                  border: InputBorder.none,
-                  hintText: 'Item name',
+    return Stack(
+      children: [
+        Card(
+          // margin: const EdgeInsets.symmetric(vertical: 8),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          elevation: 6,
+          shadowColor: Colors.black12,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal:0, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: TextFormField(
+                    controller: r.name,
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      border: InputBorder.none,
+                      hintText: 'Item name',
+                    ),
+                    style: const TextStyle(fontSize: 14),
+                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter a name' : null,
+                  ),
                 ),
-                style: const TextStyle(fontSize: 14),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter a name' : null,
               ),
-            ),
-          ),
-          SizedBox(
-            width: 54,
-            child: TextFormField(
-              controller: r.quantity,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade400)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade400)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade500)),
+              SizedBox(
+                width: 54,
+                child: TextFormField(
+                  controller: r.quantity,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade400)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade400)),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade500)),
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (v) {
+                    // if (v == null || v.trim().isEmpty) return '*required';
+                    // final q = int.tryParse(v);
+                    // if (q == null || q <= 0) return '1';
+                    return null;
+                  },
+                ),
               ),
-              keyboardType: TextInputType.number,
-              validator: (v) {
-                // if (v == null || v.trim().isEmpty) return '*required';
-                // final q = int.tryParse(v);
-                // if (q == null || q <= 0) return '1';
-                return null;
-              },
-            ),
-          ),
-          SizedBox(width: 10),
-          SizedBox(
-            width: 80,
-            child: TextFormField(
-              controller: r.price,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade400)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade400)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade500)),
+              SizedBox(width: 10),
+              SizedBox(
+                width: 80,
+                child: TextFormField(
+                  controller: r.price,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade400)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade400)),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: BorderSide(color: Colors.grey.shade500)),
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  validator: (v) {
+                    // if (v == null || v.trim().isEmpty) return '0.00';
+                    // final p = double.tryParse(v);
+                    // if (p == null || p < 0) return '0.00';
+                    return null;
+                  },
+                ),
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              validator: (v) {
-                // if (v == null || v.trim().isEmpty) return '0.00';
-                // final p = double.tryParse(v);
-                // if (p == null || p < 0) return '0.00';
-                return null;
-              },
-            ),
+              SizedBox(width: 10),
+            ],
           ),
-          SizedBox(width: 10),
-        ],
-      ),
+        ),
+        Positioned(
+          top: -12,
+          right: -12,
+          child: IconButton(
+            icon:  Icon(Icons.cancel,color: Colors.red.shade600),
+            tooltip: 'Remove item',
+            onPressed: () => _removeRow(idx),
+          ),
+        ),
+      ],
     );
   }
 }

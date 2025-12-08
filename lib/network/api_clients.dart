@@ -162,14 +162,14 @@ class ApiClients {
           if (f.key == "scan_image") {
             List<String> images = List<String>.from(f.value);
             for (var imgPath in images) {
-              String newPath = await makeShortName(imgPath);
+              // String newPath = await makeShortName(imgPath);
 
-              request.files.add(await http.MultipartFile.fromPath(f.key, newPath));
+              request.files.add(await http.MultipartFile.fromPath(f.key, imgPath));
             }
           } else {
-            String newPath = await makeShortName(f.value);
+            // String newPath = await makeShortName(f.value);
 
-            request.files.add(await http.MultipartFile.fromPath(f.key, newPath));
+            request.files.add(await http.MultipartFile.fromPath(f.key, f.value));
           }
         }
       }

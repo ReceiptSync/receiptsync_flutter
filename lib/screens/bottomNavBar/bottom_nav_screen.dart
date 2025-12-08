@@ -19,12 +19,23 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
   final Color _selectedColor = AppColors.primary;
   final Color _unselectedColor = Colors.grey;
 
-  final List<Widget> _pages = const [
-    HomeScreen(),
-    HistoryScreen(),
-    InsightScreen(),
-    SettingsScreen(),
-  ];
+  late  List<Widget> _pages;
+  @override
+  void initState() {
+    // TODO: implement initState
+    _pages = [
+      HomeScreen(callBack: (index){
+        _currentIndex = index;
+        setState(() {
+
+        });
+      }),
+      const HistoryScreen(),
+      const InsightScreen(),
+      const SettingsScreen(),
+    ];
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -13,6 +13,8 @@ class Assets {
   static const String imagesAiExtract = 'assets/images/ai_extract.png';
   static const String imagesCheckList = 'assets/images/check-list.png';
   static const String imagesDone = 'assets/images/done.gif';
+  static const String imagesErrorImg = 'assets/images/error_img.png';
+  static const String imagesHistory = 'assets/images/history.png';
   static const String imagesImage = 'assets/images/image.png';
   static const String imagesJoy = 'assets/images/joy.gif';
   static const String imagesReceipt = 'assets/images/receipt.png';

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -22,9 +24,10 @@ import 'export_to_sheet.dart';
 
 class ReceiptDetailScreen extends StatefulWidget {
   ScanData receipt;
+  List<String>? images;
   final String from;
 
-  ReceiptDetailScreen({super.key, required this.receipt, required this.from});
+  ReceiptDetailScreen({super.key, required this.receipt, required this.from, this.images});
 
   @override
   State<ReceiptDetailScreen> createState() => _ReceiptDetailScreenState();
@@ -54,11 +57,9 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
     super.initState();
   }
 
-  setCurrency()async {
+  setCurrency() async {
     currency = await getCurrencySymbol();
-    setState(() {
-
-    });
+    setState(() {});
   }
 
   @override
@@ -130,24 +131,22 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                                 child: Card(
                                   elevation: 2,
                                   clipBehavior: Clip.antiAlias,
-                                  child: CachedNetworkImage(
-                                    imageUrl: mediaBaseUrl + widget.receipt.images![index],
-                                    fit: BoxFit.contain,
-                                    progressIndicatorBuilder: (context, _, progress) {
-                                      return Shimmer.fromColors(
-
-                                        child: Container(
-                                            width: double.infinity,
-                                            height: double.infinity,
-                                            color: Colors.transparent),
-                                        baseColor: Colors.grey.shade300,
-                                        highlightColor: Colors.grey.shade100,
-                                      );
-                                    },
-                                    errorWidget: (ctx, s, d) {
-                                      return Icon(Icons.broken_image);
-                                    },
-                                  ),
+                                  child: widget.from == "scan"
+                                      ? Image.file(File(widget.images![index]))
+                                      : CachedNetworkImage(
+                                          imageUrl: mediaBaseUrl + widget.receipt.images![index],
+                                          fit: BoxFit.contain,
+                                          progressIndicatorBuilder: (context, _, progress) {
+                                            return Shimmer.fromColors(
+                                              child: Container(width: double.infinity, height: double.infinity, color: Colors.transparent),
+                                              baseColor: Colors.grey.shade300,
+                                              highlightColor: Colors.grey.shade100,
+                                            );
+                                          },
+                                          errorWidget: (ctx, s, d) {
+                                            return Icon(Icons.broken_image);
+                                          },
+                                        ),
                                 ),
                               ),
                             ],
@@ -164,23 +163,23 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                         const Text('Transaction Details', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                         Spacer(),
                         if (widget.from == 'scan')
-                        InkWell(
-                          onTap: () async {
-                            final original = TransactionData(
-                              merchant: 'Costco Wholesale',
-                              amount: 45.23,
-                              category: 'Groceries',
-                              paymentMethod: 'Cash',
-                              date: DateTime(2025, 11, 23),
-                            );
+                          InkWell(
+                            onTap: () async {
+                              final original = TransactionData(
+                                merchant: 'Costco Wholesale',
+                                amount: 45.23,
+                                category: 'Groceries',
+                                paymentMethod: 'Cash',
+                                date: DateTime(2025, 11, 23),
+                              );
 
-                            final updated = await Navigator.of(
-                              context,
-                            ).push<TransactionData>(MaterialPageRoute(builder: (_) => EditTransactionScreen(initial: original)));
-                          },
-                          borderRadius: BorderRadius.circular(20),
-                          child: Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.edit_outlined, size: 20)),
-                        ),
+                              final updated = await Navigator.of(
+                                context,
+                              ).push<TransactionData>(MaterialPageRoute(builder: (_) => EditTransactionScreen(initial: original)));
+                            },
+                            borderRadius: BorderRadius.circular(20),
+                            child: Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.edit_outlined, size: 20)),
+                          ),
                       ],
                     ),
 
@@ -204,7 +203,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                           _divider(),
                           _detailRow(
                             label: 'Amount',
-                            value: currency +(widget.receipt.totalAmount ?? 0).toString(),
+                            value: currency + (widget.receipt.totalAmount ?? 0).toString(),
                             valueStyle: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           _divider(),
@@ -229,13 +228,13 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                         const Text('Items Purchased', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                         Spacer(),
                         if (widget.from == 'scan')
-                        InkWell(
-                          onTap: () {
-                            _openEditItems();
-                          },
-                          borderRadius: BorderRadius.circular(20),
-                          child: Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.edit_outlined, size: 20)),
-                        ),
+                          InkWell(
+                            onTap: () {
+                              _openEditItems();
+                            },
+                            borderRadius: BorderRadius.circular(20),
+                            child: Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.edit_outlined, size: 20)),
+                          ),
                       ],
                     ),
 
@@ -327,7 +326,6 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                     //       ),
                     //     ),
                     //   ),
-
                     const SizedBox(height: 26),
                   ],
                 ),
