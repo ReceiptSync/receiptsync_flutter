@@ -31,6 +31,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   String? category;
   int page =1;
   bool loading = false;
+  String currency = "\$";
 
 
   @override
@@ -41,6 +42,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   getData() async {
+    var c = await MySharedPref.readStringValue(AppConstants.currencySymbol);
+    currency = c??"\$";
     if(_homeController.scannedReceipts.isEmpty)
     setState(() {
       loading = true;
@@ -157,7 +160,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final item = _homeController.scannedReceipts[index];
-                    return _ReceiptCard(item: item);
+                    return _ReceiptCard(item: item,currency: currency,);
                   },
                 ),
 
@@ -179,7 +182,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     DateTime? initialTo,
     String? initialCategory,
     required List<String> categories,
-  }) {
+  })
+  {
     DateTime? from = initialFrom;
     DateTime? to = initialTo;
     String? category = initialCategory;
@@ -429,8 +433,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
 class _ReceiptCard extends StatelessWidget {
   final ScanData item;
+  final String currency;
 
-  const _ReceiptCard({required this.item});
+  const _ReceiptCard({required this.item, required this.currency});
 
   @override
   Widget build(BuildContext context) {
@@ -475,7 +480,7 @@ class _ReceiptCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    (item.totalAmount??0).toString(),
+                    currency + (item.totalAmount??0).toString(),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,

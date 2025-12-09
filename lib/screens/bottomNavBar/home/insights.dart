@@ -748,7 +748,7 @@ bool isLogin = false;
 
   Widget _buildBarChartCard() {
     return _chartCard(
-      title: "Monthly Spending",
+      title: "Previous Months Spending",
       child: SizedBox(
         height: Get.height * 0.21,
         child: SfCartesianChart(
