@@ -86,14 +86,14 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                   // edit
                   const SizedBox(width: 5),
                   // delete
-                  if (widget.from == 'detail')
-                    InkWell(
-                      onTap: () {
-                        // delete action
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Padding(padding: EdgeInsets.all(6.0), child: Icon(CupertinoIcons.delete, size: 24)),
-                    ),
+                  // if (widget.from == 'detail')
+                  //   InkWell(
+                  //     onTap: () {
+                  //       // delete action
+                  //     },
+                  //     borderRadius: BorderRadius.circular(20),
+                  //     child: Padding(padding: EdgeInsets.all(6.0), child: Icon(CupertinoIcons.delete, size: 24)),
+                  //   ),
                 ],
               ),
             ),

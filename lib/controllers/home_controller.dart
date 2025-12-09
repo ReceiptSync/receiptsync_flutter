@@ -273,6 +273,7 @@ if(showLoader)
     insightsError = null;
 
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+    int? userId = await MySharedPref.readIntValue(AppConstants.userId);
     if(token == null) {
       insightsLoading.value = false;
       insightsError = null;
@@ -282,7 +283,7 @@ if(showLoader)
       // replace with your real base url
 
 
-      final resp = await  ApiClients().requestPost(url: Uri.parse(urlGetInsights), parameters: jsonEncode({'user_id': 14}),accessToken: token,context: Get.context,);
+      final resp = await  ApiClients().requestPost(url: Uri.parse(urlGetInsights), parameters: jsonEncode({'user_id': userId}),accessToken: token,context: Get.context,);
 
 
       if(resp!= null) {
