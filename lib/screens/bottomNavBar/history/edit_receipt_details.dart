@@ -1,26 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:receipt_sync/models/repsonse/scan_receipt_data_responseModel.dart';
 
-/// Simple model returned when the user saves changes.
-class TransactionData {
-  final String merchant;
-  final double amount;
-  final String category;
-  final String paymentMethod;
-  final DateTime date;
 
-  TransactionData({
-    required this.merchant,
-    required this.amount,
-    required this.category,
-    required this.paymentMethod,
-    required this.date,
-  });
-}
 
 /// Edit form screen for the transaction card.
 class EditTransactionScreen extends StatefulWidget {
-  final TransactionData initial;
+  final ScanData initial;
 
   const EditTransactionScreen({Key? key, required this.initial})
       : super(key: key);
@@ -61,15 +47,22 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
   @override
   void initState() {
     super.initState();
-    _merchantController = TextEditingController(text: widget.initial.merchant);
+    _merchantController = TextEditingController(text: widget.initial.merchantName);
     _categoryController = TextEditingController(text: widget.initial.category);
     _paymentMethodController = TextEditingController(text: widget.initial.paymentMethod);
 
     _amountController =
-        TextEditingController(text: widget.initial.amount.toStringAsFixed(2));
-    _category = widget.initial.category;
-    _paymentMethod = widget.initial.paymentMethod;
-    _date = widget.initial.date;
+        TextEditingController(text: widget.initial.totalAmount?.toStringAsFixed(2));
+    _category = widget.initial.category??"";
+    _paymentMethod = widget.initial.paymentMethod??"";
+    var splitted = widget.initial.purchaseDate?.split("-")??[];
+    _date = splitted.length == 3
+        ? DateTime(
+            int.tryParse(splitted[0]) ?? DateTime.now().year,
+            int.tryParse(splitted[1]) ?? DateTime.now().month,
+            int.tryParse(splitted[2]) ?? DateTime.now().day,
+          )
+        : DateTime.now();
   }
 
   @override
@@ -110,16 +103,14 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
       return;
     }
 
-    final result = TransactionData(
-      merchant: _merchantController.text.trim(),
-      amount: parsedAmount,
-      category: _categoryController.text.trim(),
-      paymentMethod: _paymentMethodController.text.trim(),
-      date: _date,
-    );
+    widget.initial.merchantName = _merchantController.text.trim();
+    widget.initial.totalAmount = parsedAmount;
+    widget.initial.category = _categoryController.text.trim();
+    widget.initial.paymentMethod = _paymentMethodController.text.trim();
+    widget.initial.purchaseDate = DateFormat('yyyy-MM-dd').format(_date);
 
     // return data to caller
-    Navigator.of(context).pop(result);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -198,12 +189,12 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
-                                    widget.initial.merchant,
+                                    widget.initial.merchantName??"",
                                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                                   ),
                                 ),
                                 Text(
-                                  NumberFormat.simpleCurrency().format(widget.initial.amount),
+                                  NumberFormat.simpleCurrency().format(widget.initial.totalAmount??"0.0"),
                                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                                 ),
                               ],
@@ -213,12 +204,12 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                               children: [
                                 const Icon(Icons.calendar_today_outlined, color: Color(0xFF9E9E9E)),
                                 const SizedBox(width: 8),
-                                Text(DateFormat.yMMMd().format(widget.initial.date),
+                                Text(DateFormat.yMMMd().format(_date),
                                     style: const TextStyle(color: Color(0xFF9E9E9E))),
                                 const Spacer(),
                                 const Icon(Icons.category_outlined, color: Color(0xFF9E9E9E)),
                                 const SizedBox(width: 8),
-                                Text(widget.initial.category, style: const TextStyle(color: Color(0xFF9E9E9E))),
+                                Text(widget.initial.category??"", style: const TextStyle(color: Color(0xFF9E9E9E))),
                               ],
                             ),
                           ],
@@ -315,8 +306,8 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                                     borderSide: const BorderSide(color: Color(0xFFECECEC)),
                                   ),
                                 ),
-                                validator: (v) =>
-                                (v == null || v.trim().isEmpty) ? 'Enter category' : null,
+                                // validator: (v) =>
+                                // (v == null || v.trim().isEmpty) ? 'Enter category' : null,
                                 textInputAction: TextInputAction.next,
                               ),
                             ],

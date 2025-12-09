@@ -46,6 +46,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       loading = true;
     });
     await _homeController.fetchHistory(category:category,from: from,to: to,page: page );
+    if(mounted)
     setState(() {
       loading = false;
     });
@@ -485,6 +486,7 @@ class _ReceiptCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(item.purchaseDate??"", style: const TextStyle(fontSize: 12, color: Colors.black45)),
+                      if(item.category != null && item.category!.isNotEmpty)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(color: AppColors.primary.withAlpha(60), borderRadius: BorderRadius.circular(20)),

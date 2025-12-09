@@ -56,10 +56,15 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
-        if (from == "scan") {
-          Get.to(() => ConnectGoogleAccountScreen(from: from));
-        } else {
-          Get.offAll(() => ConnectGoogleAccountScreen());
+
+        if(user.value!.isGoogleConnected!){
+          Get.offAll(()=> BottomNavScreen());
+        }else {
+          if (from == "scan") {
+            Get.to(() => ConnectGoogleAccountScreen(from: from));
+          } else {
+            Get.offAll(() => ConnectGoogleAccountScreen());
+          }
         }
       } else {
         MySnackBar.errorSnackBar(title: "Failed", message: responseModel.msg ??  _api.errorMessage);
@@ -175,10 +180,14 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
-        if (from == "scan") {
-          Get.to(() => ConnectGoogleAccountScreen(from: from));
-        } else {
-          Get.offAll(() => ConnectGoogleAccountScreen());
+        if(user.value!.isGoogleConnected!){
+          Get.offAll(()=> BottomNavScreen());
+        }else {
+          if (from == "scan") {
+            Get.to(() => ConnectGoogleAccountScreen(from: from));
+          } else {
+            Get.offAll(() => ConnectGoogleAccountScreen());
+          }
         }
       } else {
         MySnackBar.errorSnackBar(title: "Failed", message: responseModel.msg ?? _api.errorMessage);

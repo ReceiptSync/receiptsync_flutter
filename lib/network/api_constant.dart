@@ -20,3 +20,5 @@ const String urlConnectGoogleAccount = "${baseUrl}connect_google_account/";
 const String urlGetReceipts = "${baseUrl}get_reciept_history/";
 const String urlGetCategories = "${baseUrl}get_categories/";
 const String urlSaveCurrency = "${baseUrl}save_currency_code/";
+const String urlGetInsights = "${baseUrl}get_insights/";
+const String urlSaveNotificationStatus = "${baseUrl}update_notification_status/";

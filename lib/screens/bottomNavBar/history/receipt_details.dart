@@ -165,17 +165,10 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                         if (widget.from == 'scan')
                           InkWell(
                             onTap: () async {
-                              final original = TransactionData(
-                                merchant: 'Costco Wholesale',
-                                amount: 45.23,
-                                category: 'Groceries',
-                                paymentMethod: 'Cash',
-                                date: DateTime(2025, 11, 23),
-                              );
-
-                              final updated = await Navigator.of(
+                              await Navigator.of(
                                 context,
-                              ).push<TransactionData>(MaterialPageRoute(builder: (_) => EditTransactionScreen(initial: original)));
+                              ).push(MaterialPageRoute(builder: (_) => EditTransactionScreen(initial: widget.receipt)));
+                              setState(() {});
                             },
                             borderRadius: BorderRadius.circular(20),
                             child: Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.edit_outlined, size: 20)),

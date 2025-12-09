@@ -37,8 +37,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
   }
 
-
-
   Future<void> loadFromPrefs() async {
     final t = await MySharedPref.readStringValue(AppConstants.accessToken);
     final u = await MySharedPref.readStringValue(AppConstants.userData);
@@ -46,16 +44,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (u != null) {
       final jsonData = jsonDecode(u);
       user.value = UserModel.fromJson(jsonData);
+      notificationsOn = user.value?.isNotification ?? true;
       var c = await MySharedPref.readStringValue(AppConstants.currencyCode);
-      selectedCurrency = c??"USD";
+      selectedCurrency = c ?? "USD";
     }
-
   }
 
   getUserData() async {
     await _homeController.getProfileData();
-   user.value = _homeController.userData.value;
-    selectedCurrency = user.value?.currency??"USD";
+    user.value = _homeController.userData.value;
+    selectedCurrency = user.value?.currency ?? "USD";
+    notificationsOn = user.value?.isNotification ?? true;
+    if (mounted) setState(() {});
   }
 
   @override
@@ -70,7 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
           child: Obx(
-            ()=> Column(
+            () => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -81,189 +81,232 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 5),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
-                  child: Row(
-                    children: [
-                      Text(
-                        'Account',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
-                      ),
-                    ],
-                  ),
-                ),
-                // Account card
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(cardRadius),
-                    boxShadow: const [ BoxShadow(color: Color(0x0F000000), blurRadius: 10, offset: Offset(0,6)) ],
-                  ),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: CircleAvatar(
-                          radius: 22,
-                          backgroundColor: AppColors.primary,
-                          child: const Icon(Icons.person, color: Colors.white),
-                        ),
-                        title:  Text(user.value?.fullName??"", style: TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle:  Text(user.value?.email??""),
-                      ),
-                      const Divider(height: 0.5, thickness: 0.5),
-                      ListTile(
-                        onTap: () {
-                         if(!user.value!.isGoogleConnected!){
-                           Get.to(()=> ConnectGoogleAccountScreen(from: "reconnect",));
-                         }
+                if (!isLogin.value)
+                  Center(
+                    child: Container(
+                      margin: EdgeInsets.only(top: 100),
+                      // width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: (){
+                          Get.to(() => LoginScreen());
                         },
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 15),
-                        title: const Text('Google Sheets'),
-                        trailing:
-                        user.value==null?SizedBox():
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children:  [
-                            Text(user.value!.isGoogleConnected!?'Connected':'Not Connected', style: TextStyle(color: Colors.black87)),
-                            SizedBox(width: 5),
-                            Icon(user.value!.isGoogleConnected!?Icons.check_circle: Icons.cancel, color: user.value!.isGoogleConnected!?Colors.green:Colors.red, size: 22),
-                            SizedBox(width: 5),
-                            Icon(Icons.chevron_right, color: Colors.black38),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.primary,
+                          elevation: 2,
+                          shadowColor: Colors.grey.shade100,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          side: const BorderSide(color: Color(0x00FF0000), width: 0),
+                        ),
+                        child: const Text(
+                          'Login',
+                          style: TextStyle(fontSize: 16, fontFamily: myFontFamily, fontWeight: FontWeight.w500, color:AppColors.primary),
+                        ),
+                      ),
+                    ),
+                  )
+                else ...[
+                  const SizedBox(height: 5),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5),
+                    child: Row(
+                      children: [
+                        Text(
+                          'Account',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Account card
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(cardRadius),
+                      boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 10, offset: Offset(0, 6))],
+                    ),
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: CircleAvatar(
+                            radius: 22,
+                            backgroundColor: AppColors.primary,
+                            child: const Icon(Icons.person, color: Colors.white),
+                          ),
+                          title: Text(user.value?.fullName ?? "", style: TextStyle(fontWeight: FontWeight.w600)),
+                          subtitle: Text(user.value?.email ?? ""),
+                        ),
+                        const Divider(height: 0.5, thickness: 0.5),
+                        ListTile(
+                          onTap: () {
+                            if (!user.value!.isGoogleConnected!) {
+                              Get.to(() => ConnectGoogleAccountScreen(from: "reconnect"));
+                            }
+                          },
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 15),
+                          title: const Text('Google Sheets'),
+                          trailing: user.value == null
+                              ? SizedBox()
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      user.value!.isGoogleConnected! ? 'Connected' : 'Not Connected',
+                                      style: TextStyle(color: Colors.black87),
+                                    ),
+                                    SizedBox(width: 5),
+                                    Icon(
+                                      user.value!.isGoogleConnected! ? Icons.check_circle : Icons.cancel,
+                                      color: user.value!.isGoogleConnected! ? Colors.green : Colors.red,
+                                      size: 22,
+                                    ),
+                                    SizedBox(width: 5),
+                                    Icon(Icons.chevron_right, color: Colors.black38),
+                                  ],
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5),
+                    child: Row(
+                      children: [
+                        Text(
+                          'Preferences',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Preferences card
+                  _sectionCard(
+                    children: [
+                      _settingsTile(
+                        label: 'Subscriptions',
+                        onTap: () {
+                          Get.to(() => SubcriptionsScreen());
+                        },
+                      ),
+                      // _divider(),
+                      // _settingsTile(
+                      //   label: 'Default Category',
+                      //   trailingText: 'Groceries',
+                      //   onTap: () {
+                      //     // choose default category
+                      //   },
+                      // ),
+                      _divider(),
+                      _settingsTile(
+                        label: 'Currency',
+                        trailingText: selectedCurrency,
+                        onTap: () {
+                          showCurrencyPicker(
+                            context: context,
+                            showFlag: true,
+                            showCurrencyName: true,
+                            showCurrencyCode: true,
+                            onSelect: (Currency currency) {
+                              selectedCurrency = currency.code;
+                              MySharedPref.saveStringValue(AppConstants.currencySymbol, currency.symbol);
+                              MySharedPref.saveStringValue(AppConstants.currencyCode, currency.code);
+                              _homeController.saveCurrency(currency.code);
+                              setState(() {});
+                              // print('Select currency: ${currency.name}');
+                            },
+                          );
+                        },
+                      ),
+                      _divider(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                        child: Row(
+                          children: [
+                            const Expanded(child: Text('Notifications', style: TextStyle(fontSize: 16))),
+                            Switch(
+                              value: notificationsOn,
+                              activeTrackColor: AppColors.primary,
+                              inactiveTrackColor: Colors.grey.shade300,
+                              onChanged: (v) {
+                                setState(() => notificationsOn = v);
+                                _homeController.saveNotificationStatus(v);
+                              },
+                            ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                ),
 
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
-                  child: Row(
-                    children: [
-                      Text(
-                        'Preferences',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
-                      ),
-                    ],
-                  ),
-                ),
-                // Preferences card
-                _sectionCard(children: [
-                  _settingsTile(
-                    label: 'Subscriptions',
-                    onTap: () {
-                      Get.to(()=>SubcriptionsScreen());
-                    },
-                  ),
-                  // _divider(),
-                  // _settingsTile(
-                  //   label: 'Default Category',
-                  //   trailingText: 'Groceries',
-                  //   onTap: () {
-                  //     // choose default category
-                  //   },
+                  // const SizedBox(height: 10),
+                  // Padding(
+                  //   padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
+                  //   child: Row(
+                  //     children: [
+                  //       Text(
+                  //         'Data',
+                  //         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                  //       ),
+                  //     ],
+                  //   ),
                   // ),
-                  _divider(),
-                  _settingsTile(
-                    label: 'Currency',
-                    trailingText: selectedCurrency,
-                    onTap: () {
-                      showCurrencyPicker(
-                        context: context,
-                        showFlag: true,
-                        showCurrencyName: true,
-                        showCurrencyCode: true,
-                        onSelect: (Currency currency) {
-                          selectedCurrency = currency.code;
-                          MySharedPref.saveStringValue(AppConstants.currencySymbol, currency.symbol);
-                          MySharedPref.saveStringValue(AppConstants.currencyCode, currency.code);
-                          _homeController.saveCurrency(currency.code);
-                          setState(() {});
-                          // print('Select currency: ${currency.name}');
-                        },
-                      );
-                    },
-                  ),
-                  _divider(),
+                  // Data card
+                  // _sectionCard(children: [
+                  //   _settingsTile(label: 'Export All Data', onTap: () {}),
+                  //   _divider(),
+                  //   _settingsTile(label: 'Clear Cache', onTap: () {}),
+                  // ]),
+                  const SizedBox(height: 10),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5),
                     child: Row(
                       children: [
-                        const Expanded(child: Text('Notifications', style: TextStyle(fontSize: 16))),
-                        Switch(
-                          value: notificationsOn,
-                          activeTrackColor: AppColors.primary,
-                          inactiveTrackColor: Colors.grey.shade300,
-                          onChanged: (v) => setState(() => notificationsOn = v),
+                        Text(
+                          'Support',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
                         ),
                       ],
                     ),
                   ),
-                ]),
-
-                // const SizedBox(height: 10),
-                // Padding(
-                //   padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
-                //   child: Row(
-                //     children: [
-                //       Text(
-                //         'Data',
-                //         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
-                //       ),
-                //     ],
-                //   ),
-                // ),
-                // Data card
-                // _sectionCard(children: [
-                //   _settingsTile(label: 'Export All Data', onTap: () {}),
-                //   _divider(),
-                //   _settingsTile(label: 'Clear Cache', onTap: () {}),
-                // ]),
-
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 5),
-                  child: Row(
+                  // Support card
+                  _sectionCard(
                     children: [
-                      Text(
-                        'Support',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
-                      ),
+                      _settingsTile(label: 'Help Center', onTap: () {}),
+                      _divider(),
+                      _settingsTile(label: 'Contact Us', onTap: () {}),
+                      _divider(),
+                      _settingsTile(label: 'Privacy Policy', onTap: () {}),
                     ],
                   ),
-                ),
-                // Support card
-                _sectionCard(children: [
-                  _settingsTile(label: 'Help Center', onTap: () {}),
-                  _divider(),
-                  _settingsTile(label: 'Contact Us', onTap: () {}),
-                  _divider(),
-                  _settingsTile(label: 'Privacy Policy', onTap: () {}),
-                ]),
 
-                const SizedBox(height: 26),
+                  const SizedBox(height: 26),
 
-                // Sign out button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _onSignOut,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.red,
-                      elevation: 2,
-                      shadowColor: Colors.grey.shade100,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      side: const BorderSide(color: Color(0x00FF0000), width: 0),
+                  // Sign out button
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _onSignOut,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.red,
+                        elevation: 2,
+                        shadowColor: Colors.grey.shade100,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        side: const BorderSide(color: Color(0x00FF0000), width: 0),
+                      ),
+                      child: const Text(
+                        'Sign Out',
+                        style: TextStyle(fontSize: 16, fontFamily: myFontFamily, fontWeight: FontWeight.w500, color: Colors.red),
+                      ),
                     ),
-                    child: const Text('Sign Out', style: TextStyle(fontSize: 16,fontFamily: myFontFamily, fontWeight: FontWeight.w500, color: Colors.red)),
                   ),
-                ),
 
-                const SizedBox(height: 30),
+                  const SizedBox(height: 30),
+                ],
               ],
             ),
           ),
@@ -286,7 +329,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               MySharedPref.clearPreference();
               Navigator.pop(ctx);
 
-             Get.offAll(()=>LoginScreen());
+              Get.offAll(() => LoginScreen());
             },
             child: const Text('Sign Out', style: TextStyle(color: Colors.red)),
           ),
@@ -302,11 +345,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       onTap: onTap,
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(fontSize: 16,color: Colors.black)),
+      title: Text(label, style: const TextStyle(fontSize: 16, color: Colors.black)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (trailingText != null) Text(trailingText, style: const TextStyle(fontSize: 16,color: Colors.black54)),
+          if (trailingText != null) Text(trailingText, style: const TextStyle(fontSize: 16, color: Colors.black54)),
           const SizedBox(width: 5),
           const Icon(Icons.chevron_right, color: Colors.black38),
         ],
@@ -320,7 +363,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [ BoxShadow(color: Color(0x0F000000), blurRadius: 10, offset: Offset(0,6)) ],
+        boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 10, offset: Offset(0, 6))],
       ),
       child: Column(children: children),
     );

@@ -49,6 +49,7 @@ class UserModel {
   String? createdDatime;
   String? profileStatus;
   String? currency;
+  bool? isNotification;
   ApiToken? apiToken;
 
   UserModel(
@@ -65,6 +66,7 @@ class UserModel {
         this.createdDatime,
         this.profileStatus,
         this.currency,
+        this.isNotification,
         this.apiToken});
 
   UserModel.fromJson(Map<String, dynamic> json) {
@@ -81,6 +83,7 @@ class UserModel {
     createdDatime = json['created_datime'];
     profileStatus = json['profile_status'];
     currency = json['currency'];
+    isNotification = json['is_notification'];
     apiToken = json['api_token'] != null
         ? new ApiToken.fromJson(json['api_token'])
         : null;
@@ -101,6 +104,7 @@ class UserModel {
     data['created_datime'] = this.createdDatime;
     data['profile_status'] = this.profileStatus;
     data['currency'] = this.currency;
+    data['is_notification'] = this.isNotification;
     if (this.apiToken != null) {
       data['api_token'] = this.apiToken!.toJson();
     }
