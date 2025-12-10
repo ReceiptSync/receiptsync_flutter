@@ -23,6 +23,7 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
   @override
   void initState() {
     // TODO: implement initState
+    getCurrencySymbol();
     _pages = [
       HomeScreen(callBack: (index){
         _currentIndex = index;

@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:carousel_slider/carousel_slider.dart';
@@ -10,6 +11,7 @@ import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../controllers/home_controller.dart';
 import '../../../generated/assets.dart';
@@ -35,7 +37,6 @@ class ReceiptDetailScreen extends StatefulWidget {
 
 class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   HomeController _homeController = Get.put(HomeController());
-  String currency = "\$";
   Future<void> _openEditItems() async {
     // push EditItemsPage and wait for returned updated list
     final result = await Navigator.of(
@@ -53,13 +54,8 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   @override
   void initState() {
     // TODO: implement initState
-    setCurrency();
-    super.initState();
-  }
 
-  setCurrency() async {
-    currency = await getCurrencySymbol();
-    setState(() {});
+    super.initState();
   }
 
   @override
@@ -128,25 +124,33 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Expanded(
-                                child: Card(
-                                  elevation: 2,
-                                  clipBehavior: Clip.antiAlias,
-                                  child: widget.from == "scan"
-                                      ? Image.file(File(widget.images![index]))
-                                      : CachedNetworkImage(
-                                          imageUrl: mediaBaseUrl + widget.receipt.images![index],
-                                          fit: BoxFit.contain,
-                                          progressIndicatorBuilder: (context, _, progress) {
-                                            return Shimmer.fromColors(
-                                              child: Container(width: double.infinity, height: double.infinity, color: Colors.transparent),
-                                              baseColor: Colors.grey.shade300,
-                                              highlightColor: Colors.grey.shade100,
-                                            );
-                                          },
-                                          errorWidget: (ctx, s, d) {
-                                            return Icon(Icons.broken_image);
-                                          },
-                                        ),
+                                child: InkWell(
+                                  onTap: (){
+                                    if(widget.from != "scan"){
+                                      launchUrl(Uri.parse(mediaBaseUrl + widget.receipt.images![index]));
+                                    }
+
+                                  },
+                                  child: Card(
+                                    elevation: 2,
+                                    clipBehavior: Clip.antiAlias,
+                                    child: widget.from == "scan"
+                                        ? Image.file(File(widget.images![index]))
+                                        : CachedNetworkImage(
+                                            imageUrl: mediaBaseUrl + widget.receipt.images![index],
+                                            fit: BoxFit.contain,
+                                            progressIndicatorBuilder: (context, _, progress) {
+                                              return Shimmer.fromColors(
+                                                child: Container(width: double.infinity, height: double.infinity, color: Colors.transparent),
+                                                baseColor: Colors.grey.shade300,
+                                                highlightColor: Colors.grey.shade100,
+                                              );
+                                            },
+                                            errorWidget: (ctx, s, d) {
+                                              return Icon(Icons.broken_image);
+                                            },
+                                          ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -307,18 +311,23 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
                     const SizedBox(height: 5),
 
-                    // if (widget.from == 'detail')
-                    //   Center(
-                    //     child: TextButton(
-                    //       onPressed: () {
-                    //
-                    //       },
-                    //       child: const Text(
-                    //         'View in Google Sheets',
-                    //         style: TextStyle(color: Color(0xFF6D2DAA), fontWeight: FontWeight.w500),
-                    //       ),
-                    //     ),
-                    //   ),
+                    if (widget.from == 'detail')
+                      Center(
+                        child: TextButton(
+                          onPressed: () {
+                            // log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
+                            if (widget.receipt.googleSheetUrl == null||widget.receipt.googleSheetUrl == "") {
+                              showToast("No Google Sheet found");
+                              return;
+                            }
+                            launchUrl(Uri.parse(widget.receipt.googleSheetUrl!));
+                          },
+                          child: const Text(
+                            'View in Google Sheets',
+                            style: TextStyle(color: Color(0xFF6D2DAA), fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 26),
                   ],
                 ),

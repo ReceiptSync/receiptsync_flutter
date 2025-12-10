@@ -102,8 +102,10 @@ Widget gradientImageIcon({required String icon, required double size}) {
   );
 }
 
+String currency = "\$";
 Future <String> getCurrencySymbol() async {
-  return await  MySharedPref.readStringValue(AppConstants.currencySymbol)??"\$";
+  currency = await  MySharedPref.readStringValue(AppConstants.currencySymbol)??"\$";
+  return currency;
 }
 
 class GradientText extends StatelessWidget {

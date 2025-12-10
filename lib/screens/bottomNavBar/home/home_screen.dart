@@ -29,12 +29,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final DocumentScanner _scanner = DocumentScanner(
     options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg, pageLimit: 5),
   );
-  String currency = "\$";
 
   bool loading = false;
 
   getData() async {
-    currency = await getCurrencySymbol();
     if (_homeController.homeScreenReceipts.isEmpty)
       setState(() {
         loading = true;

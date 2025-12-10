@@ -75,6 +75,7 @@ class _MyAppState extends State<MyApp> {
               appBarTheme: const AppBarTheme(
                 backgroundColor: Colors.transparent,
                 foregroundColor: Colors.black,
+                surfaceTintColor: Colors.transparent,
                 elevation: 0,
                 titleSpacing: 0,
                 systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: Colors.transparent),

@@ -27,20 +27,13 @@ class _ReceiptSavedScreenState extends State<ReceiptSavedScreen> {
   final DocumentScanner _scanner = DocumentScanner(
     options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg, pageLimit: 5),
   );
-  String currency = "\$";
+
   @override
   void initState() {
     // TODO: implement initState
-    setCurrency();
     super.initState();
   }
 
-  setCurrency()async {
-    currency = await getCurrencySymbol();
-    setState(() {
-
-    });
-  }
 
   @override
   Widget build(BuildContext context) {

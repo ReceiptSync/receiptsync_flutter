@@ -35,6 +35,19 @@ class HomeController extends GetxController {
   RxBool insightsLoading = true.obs;
   String? insightsError;
 
+  final List<Color> _colorPalette = [
+    Colors.orange,
+    const Color(0xFF7E57C2),
+    const Color(0xFF8BC34A),
+    const Color(0xFFFFC928),
+    Colors.blue,
+    Colors.purple,
+    Colors.teal,
+    Colors.redAccent,
+  ];
+
+  bool historyDataEnd = false;
+
   Future<ScanDataResponseModel?> extractData(List<String> imagesPath) async {
     int? userId = await MySharedPref.readIntValue(AppConstants.userId);
     var param = {"user_id": userId};
@@ -177,6 +190,9 @@ class HomeController extends GetxController {
           if (page == 1 && (from == null && to == null && category == null)) {
             homeScreenReceipts = scannedReceipts.length > 5 ? scannedReceipts.sublist(0, 5) : scannedReceipts;
           }
+
+          historyDataEnd = !res['has_next'];
+
         } else {
           // show message
           MySnackBar.errorSnackBar(title: "Failed", message: res['message']?.toString() ?? 'Failed to load receipts');
@@ -256,18 +272,9 @@ class HomeController extends GetxController {
   }
 
 
-  final List<Color> _colorPalette = [
-    Colors.orange,
-    const Color(0xFF7E57C2),
-    const Color(0xFF8BC34A),
-    const Color(0xFFFFC928),
-    Colors.blue,
-    Colors.purple,
-    Colors.teal,
-    Colors.redAccent,
-  ];
 
-  Future<void> fetchInsights({required bool showLoader}) async {
+
+  Future<void> fetchInsights({required bool showLoader,required String month, required String year}) async {
 if(showLoader)
     insightsLoading.value = true;
     insightsError = null;
@@ -281,9 +288,13 @@ if(showLoader)
     }
     try {
       // replace with your real base url
+        var param = {
+          'user_id': userId,
+          'month': month.substring(0,3),
+          'year': year,
+        };
 
-
-      final resp = await  ApiClients().requestPost(url: Uri.parse(urlGetInsights), parameters: jsonEncode({'user_id': userId}),accessToken: token,context: Get.context,);
+      final resp = await  ApiClients().requestPost(url: Uri.parse(urlGetInsights), parameters: jsonEncode(param),accessToken: token,context: Get.context,);
 
 
       if(resp!= null) {

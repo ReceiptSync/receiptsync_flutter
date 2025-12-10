@@ -208,11 +208,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             showFlag: true,
                             showCurrencyName: true,
                             showCurrencyCode: true,
-                            onSelect: (Currency currency) {
-                              selectedCurrency = currency.code;
-                              MySharedPref.saveStringValue(AppConstants.currencySymbol, currency.symbol);
-                              MySharedPref.saveStringValue(AppConstants.currencyCode, currency.code);
-                              _homeController.saveCurrency(currency.code);
+                            onSelect: (Currency c) {
+                              selectedCurrency = c.code;
+                              currency = c.symbol;
+                              MySharedPref.saveStringValue(AppConstants.currencySymbol, c.symbol);
+                              MySharedPref.saveStringValue(AppConstants.currencyCode, c.code);
+                              _homeController.saveCurrency(c.code);
                               setState(() {});
                               // print('Select currency: ${currency.name}');
                             },

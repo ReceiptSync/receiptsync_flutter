@@ -31,7 +31,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   String? category;
   int page =1;
   bool loading = false;
-  String currency = "\$";
+  ScrollController _scrollController = ScrollController();
 
 
   @override
@@ -39,11 +39,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
     super.initState();
     getData();
     _homeController.fetchCategories();
+    _scrollController.addListener((){
+      if(loading || _homeController.historyDataEnd ) return;
+      if(_scrollController.position.pixels == _scrollController.position.maxScrollExtent){
+        page +=1;
+        getData();
+      }
+    });
+
+
   }
 
   getData() async {
-    var c = await MySharedPref.readStringValue(AppConstants.currencySymbol);
-    currency = c??"\$";
     if(_homeController.scannedReceipts.isEmpty)
     setState(() {
       loading = true;
@@ -155,12 +162,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
                 :
                 ListView.separated(
+                  controller: _scrollController,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   itemCount: _homeController.scannedReceipts.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final item = _homeController.scannedReceipts[index];
-                    return _ReceiptCard(item: item,currency: currency,);
+                    return _ReceiptCard(item: item);
                   },
                 ),
 
@@ -433,9 +441,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
 class _ReceiptCard extends StatelessWidget {
   final ScanData item;
-  final String currency;
 
-  const _ReceiptCard({required this.item, required this.currency});
+
+  const _ReceiptCard({required this.item});
 
   @override
   Widget build(BuildContext context) {
