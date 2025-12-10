@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/controllers/login_controller.dart';
@@ -20,18 +19,15 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   bool agreeToTerms = false;
   AuthService _authService = AuthService.instance;
-  LoginController _loginController = Get.put( LoginController());
+  LoginController _loginController = Get.put(LoginController());
 
   TextEditingController txtFullNameCtrl = TextEditingController();
   TextEditingController txtEmailCtrl = TextEditingController();
   TextEditingController txtPasswordCtrl = TextEditingController();
   TextEditingController txtConfirmPasswordCtrl = TextEditingController();
 
-
-
   // replace _handleGoogle() body with:
   Future<void> _handleGoogle() async {
-
     try {
       // You still call your AuthService to sign-in with Google to get Firebase user info
       final userCredential = await _authService.signInWithGoogle(context);
@@ -39,45 +35,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final name = userCredential?.user?.displayName ?? '';
 
       if (email != null) {
-        await _loginController.loginWithSocial(
-          provider: 'GOOGLE',
-          email: email,
-          fullName: name,
-          context: context,
-          showLoader: true,
-          from: widget.from,
-        );
+        await _loginController.loginWithSocial(provider: 'GOOGLE', email: email, fullName: name, context: context, showLoader: true, from: widget.from);
       }
     } catch (e) {
-
-    } finally {
-
-    }
+    } finally {}
   }
 
   // replace _handleApple similarly:
   Future<void> _handleApple() async {
-
     try {
       final userCredential = await _authService.signInWithApple(context);
-      final email = userCredential.user?.email;
-      final name = userCredential.user?.displayName ?? '';
+      final email = userCredential?['email'];
+      final name = userCredential?["name"] ?? '';
 
       if (email != null) {
-        await _loginController.loginWithSocial(
-          provider: 'APPLE',
-          email: email,
-          fullName: name,
-          context: context,
-          showLoader: true,
-          from: widget.from,
-        );
+        await _loginController.loginWithSocial(provider: 'APPLE', email: email, fullName: name, context: context, showLoader: true, from: widget.from);
       }
     } catch (e) {
-
-    } finally {
-
-    }
+    } finally {}
   }
 
   @override
@@ -94,48 +69,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Text(
                   'Create Account',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
+                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.primary),
                 ),
                 const SizedBox(height: 32),
 
                 // Full Name
-                _AppTextField(
-                  textEditingController: txtFullNameCtrl,
-                  label: 'Full Name',
-                  icon: Icons.person_outline,
-                ),
+                _AppTextField(textEditingController: txtFullNameCtrl, label: 'Full Name', icon: Icons.person_outline),
                 const SizedBox(height: 16),
 
                 // Email
-                _AppTextField(
-                  textEditingController: txtEmailCtrl,
-                  label: 'Email',
-                  icon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                ),
+                _AppTextField(textEditingController: txtEmailCtrl, label: 'Email', icon: Icons.email_outlined, keyboardType: TextInputType.emailAddress),
                 const SizedBox(height: 16),
 
                 // Password
-                _AppTextField(
-                  textEditingController: txtPasswordCtrl,
-                  label: 'Password',
-                  icon: Icons.lock_outline,
-                  obscureText: true,
-                  helperText: 'At least 8 characters',
-                ),
+                _AppTextField(textEditingController: txtPasswordCtrl, label: 'Password', icon: Icons.lock_outline, obscureText: true, helperText: 'At least 8 characters'),
                 const SizedBox(height: 16),
 
                 // Confirm Password
-                _AppTextField(
-                  textEditingController: txtConfirmPasswordCtrl,
-                  label: 'Confirm Password',
-                  icon: Icons.lock_outline,
-                  obscureText: true,
-                ),
+                _AppTextField(textEditingController: txtConfirmPasswordCtrl, label: 'Confirm Password', icon: Icons.lock_outline, obscureText: true),
                 const SizedBox(height: 16),
 
                 // Terms and conditions
@@ -150,9 +101,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onChanged: (value) {
                           setState(() => agreeToTerms = value ?? false);
                         },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                        ),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -164,29 +113,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           children: [
                             TextSpan(
                               text: 'Terms of Service',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                decoration: TextDecoration.underline,
-                                  decorationColor: AppColors.primary,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary
-                              ),
+                              style: const TextStyle(fontSize: 12, decoration: TextDecoration.underline, decorationColor: AppColors.primary, fontWeight: FontWeight.w600, color: AppColors.primary),
                             ),
-                            const TextSpan(text: ' and ' ,  style: const TextStyle(fontSize: 12)),
+                            const TextSpan(text: ' and ', style: const TextStyle(fontSize: 12)),
                             TextSpan(
                               text: 'Privacy Policy',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                decoration: TextDecoration.underline,
-                                  decorationColor: AppColors.primary,
-                                fontWeight: FontWeight.w600,
-                                  color: AppColors.primary
-                              ),
+                              style: const TextStyle(fontSize: 12, decoration: TextDecoration.underline, decorationColor: AppColors.primary, fontWeight: FontWeight.w600, color: AppColors.primary),
                             ),
                           ],
                         ),
                       ),
-
                     ),
                   ],
                 ),
@@ -234,19 +170,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(100),
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                       padding: EdgeInsets.zero,
-                      backgroundColor: AppColors.primary
+                      backgroundColor: AppColors.primary,
                     ),
                     child: const Text(
                       'Create Account',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white
-                      ),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
                     ),
                   ),
                 ),
@@ -259,11 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const Expanded(child: Divider()),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child:Text(
-                        'or',
-                        style: const TextStyle(fontSize: 14),
-                      ),
-
+                      child: Text('or', style: const TextStyle(fontSize: 14)),
                     ),
                     const Expanded(child: Divider()),
                   ],
@@ -277,11 +203,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   height: 40,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      side:  BorderSide(color: Colors.grey.shade300),
+                      side: BorderSide(color: Colors.grey.shade300),
                       padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(100),
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                       backgroundColor: Colors.white,
                     ),
                     onPressed: () {
@@ -291,15 +215,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         // Replace with Image.asset for real Google logo
-                        Image( image: AssetImage(AppAssets.googleIc),height: 25),
+                        Image(image: AssetImage(AppAssets.googleIc), height: 25),
                         const SizedBox(width: 8),
-                        const Text(
-                          'Continue with Google',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                        const Text('Continue with Google', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
@@ -315,10 +233,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
                       padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(100),
-
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                     ),
                     onPressed: () {
                       _handleApple();
@@ -326,15 +241,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
-                        Image( image: AssetImage(AppAssets.appleIc),height: 25,color: Colors.white),
+                        Image(image: AssetImage(AppAssets.appleIc), height: 25, color: Colors.white),
                         SizedBox(width: 8),
                         Text(
                           'Continue with Apple',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                          ),
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
                         ),
                       ],
                     ),
@@ -347,27 +258,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      'Already have an account? ',
-                      style: const TextStyle(fontSize: 14),
-                    ),
+                    Text('Already have an account? ', style: const TextStyle(fontSize: 14)),
                     GestureDetector(
                       onTap: () {
-                        if(widget.from == 'scan'){
+                        if (widget.from == 'scan') {
                           Get.back();
-                        }else {
+                        } else {
                           Get.off(() => LoginScreen());
                         }
                       },
                       child: const Text(
                         'Log In',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary
-                        ),
+                        style: const TextStyle(fontSize: 14, decoration: TextDecoration.underline, decorationColor: AppColors.primary, fontWeight: FontWeight.w600, color: AppColors.primary),
                       ),
                     ),
                   ],
@@ -391,15 +293,7 @@ class _AppTextField extends StatelessWidget {
   final String? helperText;
   final TextInputType? keyboardType;
 
-  const _AppTextField({
-    Key? key,
-    required this.textEditingController,
-    required this.label,
-    required this.icon,
-    this.obscureText = false,
-    this.helperText,
-    this.keyboardType,
-  }) : super(key: key);
+  const _AppTextField({Key? key, required this.textEditingController, required this.label, required this.icon, this.obscureText = false, this.helperText, this.keyboardType}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -414,21 +308,16 @@ class _AppTextField extends StatelessWidget {
         isDense: true,
         prefixIcon: Icon(icon),
         helperText: helperText,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(width: 1,color: Colors.grey),
+          borderSide: const BorderSide(width: 1, color: Colors.grey),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(width: 1.2,color: AppColors.primary),
+          borderSide: const BorderSide(width: 1.2, color: AppColors.primary),
         ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 6,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
     );
   }

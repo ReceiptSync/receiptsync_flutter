@@ -4,7 +4,6 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:receipt_sync/utils/global.dart';
@@ -27,9 +26,7 @@ class AuthService {
       LoadingDialog.show(context);
       final GoogleSignIn? signIn = await GoogleSignIn.instance;
       await signIn?.initialize(serverClientId: serverClientId);
-      final GoogleSignInAccount? googleUser = await signIn?.authenticate(
-        scopeHint: ['email', 'https://www.googleapis.com/auth/userinfo.profile'],
-      );
+      final GoogleSignInAccount? googleUser = await signIn?.authenticate(scopeHint: ['email', 'https://www.googleapis.com/auth/userinfo.profile']);
       if (googleUser == null) {
         throw FirebaseAuthException(code: 'ERROR_ABORTED_BY_USER', message: 'Sign in aborted by user');
       }
@@ -58,25 +55,42 @@ class AuthService {
     return digest.toString();
   }
 
-  Future<UserCredential> signInWithApple(BuildContext context) async {
+  Future<Map<String, dynamic>?> signInWithApple(BuildContext context) async {
     // Only available on iOS / macOS / web (web flows differ). We attempt to support
     // mobile flows here. On Android Apple Sign-In is not supported by the native
     // Apple SDK; you can use a web flow instead.
+    try {
+      LoadingDialog.show(context);
+      // Create and hash nonce
+      final rawNonce = _generateNonce();
+      final nonce = _sha256ofString(rawNonce);
 
-    // Create and hash nonce
-    final rawNonce = _generateNonce();
-    final nonce = _sha256ofString(rawNonce);
+      // Request credential from Apple
+      final appleCredential = await SignInWithApple.getAppleIDCredential(scopes: [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName], nonce: nonce);
 
-    // Request credential from Apple
-    final appleCredential = await SignInWithApple.getAppleIDCredential(
-      scopes: [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
-      nonce: nonce,
-    );
+      // Create an OAuth credential for Firebase
+      final oauthCredential = OAuthProvider('apple.com').credential(idToken: appleCredential.identityToken, rawNonce: rawNonce, accessToken: appleCredential.authorizationCode);
+      var cred = await _auth.signInWithCredential(oauthCredential);
+      String? email = cred.user?.email;
+      String? givenName = appleCredential.givenName;
+      String? familyName = appleCredential.familyName;
+      String? fullName;
 
-    // Create an OAuth credential for Firebase
-    final oauthCredential = OAuthProvider('apple.com').credential(idToken: appleCredential.identityToken, rawNonce: rawNonce);
-
-    return await _auth.signInWithCredential(oauthCredential);
+      if (givenName != null && familyName != null) {
+        fullName = "${givenName.trim()} ${familyName.trim()}";
+      } else if (givenName != null) {
+        fullName = givenName.trim();
+      } else if (familyName != null) {
+        fullName = familyName.trim();
+      }
+      // Final return with safe fallback
+      return {"email": email ?? "", "name": fullName ?? ""};
+    } catch (e) {
+      print(e);
+    } finally {
+      LoadingDialog.dismiss(context);
+    }
+    return null;
   }
 
   // -- Sign out -----------------------------------------------------------
@@ -106,17 +120,13 @@ class AuthService {
       final serverAuthCode = serverAuth?.serverAuthCode;
       if (serverAuthCode == null) {
         showToast('Permission not granted.');
-
       }
 
       dev.log("this is auh code : ${serverAuthCode}");
-     return serverAuthCode;
+      return serverAuthCode;
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
-
-      }
-    } catch (e) {
-    }
+      if (e.code == GoogleSignInExceptionCode.canceled) {}
+    } catch (e) {}
     return null;
   }
 

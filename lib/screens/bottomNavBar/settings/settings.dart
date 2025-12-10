@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/controllers/home_controller.dart';
@@ -7,7 +8,6 @@ import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/screens/bottomNavBar/settings/subscriptions.dart';
 import 'package:receipt_sync/utils/global.dart';
-import 'package:currency_picker/currency_picker.dart';
 
 import '../../../models/repsonse/login_responseModel.dart';
 import '../../../utils/constants.dart';
@@ -86,23 +86,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Container(
                       margin: EdgeInsets.only(top: 100),
                       // width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: (){
-                          Get.to(() => LoginScreen());
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.primary,
-                          elevation: 2,
-                          shadowColor: Colors.grey.shade100,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          side: const BorderSide(color: Color(0x00FF0000), width: 0),
-                        ),
-                        child: const Text(
-                          'Login',
-                          style: TextStyle(fontSize: 16, fontFamily: myFontFamily, fontWeight: FontWeight.w500, color:AppColors.primary),
-                        ),
+                      child: Column(
+                        children: [
+                          Text("Please log in to access your account and enjoy features of the app.", textAlign: TextAlign.center, style: TextStyle()),
+                          SizedBox(height: 15),
+                          ElevatedButton(
+                            onPressed: () {
+                              Get.to(() => LoginScreen());
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppColors.primary,
+                              elevation: 2,
+                              shadowColor: Colors.grey.shade100,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              side: const BorderSide(color: Color(0x00FF0000), width: 0),
+                            ),
+                            child: const Text(
+                              'Login',
+                              style: TextStyle(fontSize: 16, fontFamily: myFontFamily, fontWeight: FontWeight.w500, color: AppColors.primary),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   )
@@ -151,16 +157,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               : Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
-                                      user.value!.isGoogleConnected! ? 'Connected' : 'Not Connected',
-                                      style: TextStyle(color: Colors.black87),
-                                    ),
+                                    Text(user.value!.isGoogleConnected! ? 'Connected' : 'Not Connected', style: TextStyle(color: Colors.black87)),
                                     SizedBox(width: 5),
-                                    Icon(
-                                      user.value!.isGoogleConnected! ? Icons.check_circle : Icons.cancel,
-                                      color: user.value!.isGoogleConnected! ? Colors.green : Colors.red,
-                                      size: 22,
-                                    ),
+                                    Icon(user.value!.isGoogleConnected! ? Icons.check_circle : Icons.cancel, color: user.value!.isGoogleConnected! ? Colors.green : Colors.red, size: 22),
                                     SizedBox(width: 5),
                                     Icon(Icons.chevron_right, color: Colors.black38),
                                   ],

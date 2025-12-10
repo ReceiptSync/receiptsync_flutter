@@ -1,9 +1,5 @@
-import 'dart:developer';
-
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
@@ -45,14 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final name = userCredential?.user?.displayName ?? '';
 
       if (email != null) {
-        await _loginController.loginWithSocial(
-          provider: 'GOOGLE',
-          email: email,
-          fullName: name,
-          context: context,
-          showLoader: true,
-          from: widget.from,
-        );
+        await _loginController.loginWithSocial(provider: 'GOOGLE', email: email, fullName: name, context: context, showLoader: true, from: widget.from);
       }
     } catch (e) {
       setState(() => _error = e.toString());
@@ -69,18 +58,11 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       final userCredential = await _authService.signInWithApple(context);
-      final email = userCredential.user?.email;
-      final name = userCredential.user?.displayName ?? '';
+      final email = userCredential?['email'];
+      final name = userCredential?["name"] ?? '';
 
       if (email != null) {
-        await _loginController.loginWithSocial(
-          provider: 'APPLE',
-          email: email,
-          fullName: name,
-          context: context,
-          showLoader: true,
-          from: widget.from,
-        );
+        await _loginController.loginWithSocial(provider: 'APPLE', email: email, fullName: name, context: context, showLoader: true, from: widget.from);
       }
     } catch (e) {
       setState(() => _error = e.toString());
@@ -95,13 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } else if (txtPasswordController.text.trim().isEmpty) {
       MySnackBar.warningSnackBar(title: "", message: "Please enter password");
     } else {
-      await _loginController.loginWithEmail(
-        email: txtEmailController.text.trim(),
-        password: txtPasswordController.text,
-        context: context,
-        showLoader: true,
-        from: widget.from,
-      );
+      await _loginController.loginWithEmail(email: txtEmailController.text.trim(), password: txtPasswordController.text, context: context, showLoader: true, from: widget.from);
       // if (widget.from == "scan") {
       //   Get.to(() => ConnectGoogleAccountScreen(from: widget.from));
       // } else {
@@ -132,11 +108,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.06)),
-                        ],
+                        boxShadow: [BoxShadow(blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.06))],
                       ),
-                      child:  Icon(Icons.receipt_long, size: 24 , color: primaryColor),
+                      child: Icon(Icons.receipt_long, size: 24, color: primaryColor),
                     ),
                     const SizedBox(width: 8),
                     const Text(
@@ -154,9 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(blurRadius: 24, spreadRadius: 0, offset: const Offset(0, 12), color: Colors.black.withOpacity(0.06)),
-                    ],
+                    boxShadow: [BoxShadow(blurRadius: 24, spreadRadius: 0, offset: const Offset(0, 12), color: Colors.black.withOpacity(0.06))],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,19 +301,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               WidgetSpan(
                                 child: InkWell(
                                   onTap: () {
-                                    if(widget.from == 'scan'){
+                                    if (widget.from == 'scan') {
                                       Get.to(() => RegisterScreen(from: widget.from));
-                                    }else {
+                                    } else {
                                       Get.off(() => RegisterScreen(from: widget.from));
                                     }
                                   },
                                   child: Text(
                                     'Sign Up',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: primaryColor,
-                                      decoration: TextDecoration.underline,
-                                    ),
+                                    style: const TextStyle(fontWeight: FontWeight.w600, color: primaryColor, decoration: TextDecoration.underline),
                                   ),
                                 ),
                               ),
