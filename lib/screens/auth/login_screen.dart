@@ -7,6 +7,7 @@ import 'package:receipt_sync/utils/my_snackbars.dart';
 
 import '../../controllers/login_controller.dart';
 import '../../services/auth_service.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.from = "login"});
@@ -207,7 +208,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Forgot password
                       Center(
                         child: TextButton(
-                          onPressed: () async {},
+                          onPressed: () async {
+                            Get.to(()=> ForgotPasswordScreen());
+                          },
                           style: TextButton.styleFrom(foregroundColor: primaryColor),
                           child: const Text('Forgot Password?', style: TextStyle(decoration: TextDecoration.underline)),
                         ),
