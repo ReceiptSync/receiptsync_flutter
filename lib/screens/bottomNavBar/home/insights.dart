@@ -343,7 +343,7 @@ bool isLogin = false;
 
   Widget _buildDonutChartCard() {
     return _chartCard(
-      title: "Spending by Category",
+      title: _homeController.insightsCategories.isEmpty?"":"Spending by Category",
       child: Column(
         children: [
           if(showFilterLoader)
@@ -374,7 +374,8 @@ bool isLogin = false;
                 ],
               ),
             ),
-          )else
+          )else if( _homeController.insightsCategories.isEmpty)
+            SizedBox()else
 
           SizedBox(
             height: Get.height * 0.22,

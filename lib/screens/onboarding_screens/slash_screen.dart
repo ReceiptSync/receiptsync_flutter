@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:receipt_sync/screens/onboarding_screens/onboarding_screens.dart';
 
 import '../../utils/assets.dart';
@@ -135,7 +136,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (token != null && token.isNotEmpty) {
       Get.offAll(() => BottomNavScreen());
     } else {
-      bool onBoarding = await MySharedPref.readBooleanValue(AppConstants.onBoarding)??false;
+      final box = await  GetStorage();
+      bool onBoarding =   box.read(AppConstants.onBoarding)??false;
+      // bool onBoarding = await MySharedPref.readBooleanValue(AppConstants.onBoarding)??false;
       if(onBoarding) {
         Get.offAll(() => BottomNavScreen());
       }else{

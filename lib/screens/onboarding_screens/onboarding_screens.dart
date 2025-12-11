@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide CarouselController;
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/shared_prefs.dart';
@@ -137,7 +138,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _handleSkip() {
-    MySharedPref.saveBooleanValue(AppConstants.onBoarding, true);
+    final box = GetStorage();
+    box.write(AppConstants.onBoarding, true);
+
+    // MySharedPref.saveBooleanValue(AppConstants.onBoarding, true);
     Get.offAll(()=>BottomNavScreen());
   }
 
