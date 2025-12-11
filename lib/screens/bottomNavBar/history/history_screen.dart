@@ -488,7 +488,7 @@ class _ReceiptCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    currency + (item.totalAmount??0).toString(),
+                    (item.currency ==null||item.currency == "" ? currency : item.currency!.replaceAll(r"$", "\$"))+ (item.totalAmount??0).toString(),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,

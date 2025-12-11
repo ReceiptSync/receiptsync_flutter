@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/controllers/login_controller.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../../services/auth_service.dart';
@@ -19,6 +20,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final AuthService _authService = AuthService();
   final TextEditingController txtPasswordController = TextEditingController();
   final TextEditingController txtConfirmController = TextEditingController();
+  LoginController _loginController = Get.put(LoginController());
   bool _loading = false;
   bool _obscure = true;
 
@@ -71,7 +73,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         backgroundColor: Colors.white,
         foregroundColor: primaryColor,
         elevation: 0,
-        title: const Text("Set New Password"),
+        // title: const Text("Set New Password"),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -89,7 +91,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 ),
                 child: Column(
                   children: [
-                    Center(child: Text('Create new password', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: primaryColor))),
+                    Center(child: Text('Set new password', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: primaryColor))),
                     const SizedBox(height: 12),
                     const Text(
                       'Set a new password for your account.',
@@ -140,7 +142,26 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       height: 44,
                       child: FilledButton(
                         style: FilledButton.styleFrom(backgroundColor: primaryColor, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100))),
-                        onPressed: _loading ? null : _resetPassword,
+                        onPressed: ()async {
+                          final newPass = txtPasswordController.text;
+                          final confirm = txtConfirmController.text;
+
+                          if (newPass.isEmpty || confirm.isEmpty) {
+                            MySnackBar.warningSnackBar(title: "", message: "Please enter password and confirm");
+                            return;
+                          }
+                          if (newPass != confirm) {
+                            MySnackBar.warningSnackBar(title: "", message: "Passwords do not match");
+                            return;
+                          }
+                          if (newPass.length < 6) {
+                            MySnackBar.warningSnackBar(title: "", message: "Password should be at least 8 characters");
+                            return;
+                          }
+                          setState(() => _loading = true);
+                       await    _loginController.resetPassword(email: widget.email, password: newPass);
+                          setState(() => _loading = false);
+                        },
                         child: _loading ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white))) : const Text('Set New Password', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),

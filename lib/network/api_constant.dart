@@ -22,3 +22,5 @@ const String urlGetCategories = "${baseUrl}get_categories/";
 const String urlSaveCurrency = "${baseUrl}save_currency_code/";
 const String urlGetInsights = "${baseUrl}get_insights/";
 const String urlSaveNotificationStatus = "${baseUrl}update_notification_status/";
+const String urlSendOtp = "${baseUrl}send_email_otp/";
+const String urlForgotPassword = "${baseUrl}forgot_password/";

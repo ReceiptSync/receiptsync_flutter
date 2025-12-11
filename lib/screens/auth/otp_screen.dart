@@ -1,14 +1,21 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:pin_code_fields/pin_code_fields.dart';
+import 'package:receipt_sync/controllers/login_controller.dart';
 import 'package:receipt_sync/screens/auth/reset_password_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../../services/auth_service.dart';
 
-
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
-  const OtpVerificationScreen({super.key, required this.email});
+  String otp;
+  final String from;
+  final Map<String, dynamic>? registerData;
+
+  OtpVerificationScreen({super.key, required this.email, required this.otp, required this.from, this.registerData});
 
   @override
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
@@ -17,6 +24,7 @@ class OtpVerificationScreen extends StatefulWidget {
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   final AuthService _authService = AuthService();
   final TextEditingController txtOtpController = TextEditingController();
+  LoginController _loginController = Get.put(LoginController());
   bool _loading = false;
   int _resendCooldown = 0; // seconds
 
@@ -42,20 +50,27 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     if (otp.isEmpty) {
       MySnackBar.warningSnackBar(title: "", message: "Please enter OTP");
       return;
+    } else if (otp != widget.otp) {
+      MySnackBar.warningSnackBar(title: "", message: "Please enter valid OTP");
+      return;
     }
 
     setState(() => _loading = true);
 
     try {
-      // ASSUMPTION: AuthService has a verifyOtp(email, otp) method
-      // returning true on success
-      // final ok = await _authService.verifyOtp(widget.email, otp);
-      if (true) {
-        MySnackBar.successSnackBar(title: "Verified", message: "OTP verified");
-        // Navigate to reset password screen, pass email and otp
-        Get.to(() => ResetPasswordScreen(email: widget.email, otp: otp));
+      MySnackBar.successSnackBar(title: "Verified", message: "OTP verified");
+      if (widget.from == 'signup') {
+        await _loginController.registerUser(
+          fullName: widget.registerData!['name'],
+          email: widget.registerData!['email'],
+          password: widget.registerData!['password'],
+          context: context,
+          showLoader: true,
+          from: widget.registerData!['from'],
+        );
+        return;
       } else {
-        MySnackBar.errorSnackBar(title: "Invalid", message: "OTP is incorrect or expired");
+        Get.off(() => ResetPasswordScreen(email: widget.email, otp: otp));
       }
     } catch (e) {
       MySnackBar.errorSnackBar(title: "Error", message: e.toString());
@@ -66,10 +81,15 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   Future<void> _resendOtp() async {
     if (_resendCooldown > 0) return;
+    txtOtpController.clear();
     setState(() => _loading = true);
     try {
       // await _authService.sendOtp(widget.email);
-      MySnackBar.successSnackBar(title: "Sent", message: "OTP resent to ${widget.email}");
+      String? otp = await _loginController.sendOtp(email: widget.email, from: widget.from);
+      if (otp != null) {
+        widget.otp = otp;
+      }
+      // MySnackBar.successSnackBar(title: "Sent", message: "OTP resent to ${widget.email}");
       _startResendCooldown();
     } catch (e) {
       MySnackBar.errorSnackBar(title: "Error", message: e.toString());
@@ -94,7 +114,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         backgroundColor: Colors.white,
         foregroundColor: primaryColor,
         elevation: 0,
-        title: const Text("Verify OTP"),
+        // title: const Text("Verify OTP"),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -112,26 +132,81 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(child: Text('Enter OTP', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: primaryColor))),
+                    Center(
+                      child: Text(
+                        'Enter OTP',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: primaryColor),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Text('We sent a 6-digit code to ${widget.email}', style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
                     const SizedBox(height: 20),
 
                     // OTP
-                    TextField(
+                    // TextField(
+                    //   controller: txtOtpController,
+                    //   keyboardType: TextInputType.number,
+                    //   decoration: const InputDecoration(
+                    //     prefixIcon: Icon(Icons.vpn_key_outlined),
+                    //     hintText: 'Enter OTP',
+                    //     enabledBorder: OutlineInputBorder(
+                    //       borderRadius: BorderRadius.all(Radius.circular(12)),
+                    //       borderSide: BorderSide(color: Colors.grey),
+                    //     ),
+                    //     filled: true,
+                    //     fillColor: Color(0xFFF9F9FB),
+                    //     contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    //   ),
+                    // ),
+                    PinCodeTextField(
+                      autoDisposeControllers: false,
                       controller: txtOtpController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.vpn_key_outlined),
-                        hintText: 'Enter OTP',
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                          borderSide: BorderSide(color: Colors.grey),
-                        ),
-                        filled: true,
-                        fillColor: Color(0xFFF9F9FB),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      appContext: context,
+                      textStyle: TextStyle(fontSize: 16.0),
+                      length: 6,
+                      animationType: AnimationType.slide,
+                      errorTextDirection: TextDirection.rtl,
+                      errorTextSpace: 30,
+                      // validator: (v) {
+                      //   if (v!.length < 6) {
+                      //     return 'Enter valid OTP';
+                      //   } else if (v.trim() != widget.otp){
+                      //     return 'Enter valid OTP';
+                      //   }else{
+                      //     return null;
+                      //   }
+                      // },
+                      pinTheme: PinTheme(
+                        // borderWidth: 1,
+                        shape: PinCodeFieldShape.box,
+                        borderRadius: BorderRadius.circular(10),
+                        fieldHeight: 50,
+                        fieldWidth: 40,
+                        activeColor: primaryColor,
+                        activeFillColor: Colors.transparent,
+
+                        selectedColor: primaryColor,
+                        selectedFillColor: Colors.transparent,
+
+                        inactiveColor: Colors.grey,
+                        inactiveFillColor: Colors.transparent,
                       ),
+                      cursorColor: primaryColor,
+                      animationDuration: const Duration(milliseconds: 300),
+                      enableActiveFill: true,
+                      keyboardType: TextInputType.number,
+                      // errorAnimationController: getXController.errorController,
+                      onCompleted: (v) {
+                        // getXController.enteredOtp.value = v;
+                        log('OtpVerification Value : $v');
+                        // log('OtpVerification EnteredOtp : ${getXController.enteredOtp.value}');
+                      },
+                      onChanged: (value) {
+                        if (!mounted) {
+                          return;
+                        }
+                        setState(() {});
+                      },
                     ),
 
                     const SizedBox(height: 20),
@@ -146,7 +221,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         ),
                         onPressed: _loading ? null : _verifyOtp,
                         child: _loading
-                            ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white)))
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white)),
+                              )
                             : const Text('Verify OTP', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),

@@ -215,6 +215,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               MySharedPref.saveStringValue(AppConstants.currencyCode, c.code);
                               _homeController.saveCurrency(c.code);
                               setState(() {});
+
                               // print('Select currency: ${currency.name}');
                             },
                           );

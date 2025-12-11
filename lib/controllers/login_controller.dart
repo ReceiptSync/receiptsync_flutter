@@ -7,6 +7,7 @@ import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/utils/constants.dart';
+import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 
 import '../models/repsonse/login_responseModel.dart';
@@ -251,6 +252,55 @@ class LoginController extends GetxController {
     } finally {
 
     }
+  }
+
+
+  Future<String?> sendOtp({required String email, required String from }) async {
+    int? userId = await MySharedPref.readIntValue(AppConstants.userId);
+    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+    final payload = jsonEncode({"email": email,"request_type": from});
+    try {
+      final res = await _api.requestPost(url: Uri.parse(urlSendOtp), parameters: payload, context: Get.context, showLoader: true,accessToken: token);
+
+      if (res == null) {
+        return null;
+      }
+      if (res['status'] == 200) {
+        showToast("OTP sent");
+        // MySnackBar.successSnackBar(title: "OTP sent", message: "OTP sent to $email");
+        return res['otp'];
+      }else{
+        MySnackBar.errorSnackBar(title: "Failed", message: res['msg'] ?? "Failed to send OTP");
+      }
+    } catch (e) {
+    } finally {
+
+    }
+    return null;
+  }
+  Future<void> resetPassword({required String email, required String password }) async {
+    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+    final payload = jsonEncode({"email": email,"password": password});
+    try {
+      final res = await _api.requestPost(url: Uri.parse(urlForgotPassword), parameters: payload, context: Get.context, showLoader: true,);
+
+      if (res == null) {
+        return ;
+      }
+      if (res['status'] == 200) {
+
+        // MySnackBar.successSnackBar(title: "OTP sent", message: "OTP sent to $email");
+        Get.back();
+        Get.back();
+        MySnackBar.successSnackBar(title: "Success", message: res['msg'] ?? "Password reset successful");
+      }else{
+        MySnackBar.errorSnackBar(title: "Failed", message: res['msg'] ?? "Failed to send OTP");
+      }
+    } catch (e) {
+    } finally {
+
+    }
+    return ;
   }
 
   /// ------------------ LOAD SAVED SESSION ------------------

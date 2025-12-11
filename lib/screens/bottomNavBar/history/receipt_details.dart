@@ -200,7 +200,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                           _divider(),
                           _detailRow(
                             label: 'Amount',
-                            value: currency + (widget.receipt.totalAmount ?? 0).toString(),
+                            value: "${((widget.receipt.currency == "" ? currency : widget.receipt.currency!.replaceAll(r"$", "\$")) +(widget.receipt.totalAmount ?? 0).toString())}",
                             valueStyle: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           _divider(),

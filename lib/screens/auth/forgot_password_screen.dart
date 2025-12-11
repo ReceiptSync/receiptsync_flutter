@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/controllers/login_controller.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../../services/auth_service.dart';
@@ -18,34 +19,9 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  final AuthService _authService = AuthService();
+  LoginController _loginController = Get.put(LoginController());
   final TextEditingController txtEmailController = TextEditingController();
   bool _loading = false;
-
-  Future<void> _sendOtp() async {
-    final email = txtEmailController.text.trim();
-    if (email.isEmpty) {
-      MySnackBar.warningSnackBar(title: "", message: "Please enter email");
-      return;
-    }
-
-    setState(() => _loading = true);
-    try {
-      // ASSUMPTION: AuthService has a sendOtp(email) method which
-      // sends an OTP to the user's email and returns true on success.
-      // Replace this with your actual method name and behavior.
-      // await _authService.sendOtp(email);
-
-      MySnackBar.successSnackBar(title: "OTP sent", message: "OTP sent to $email");
-
-      // Navigate to OTP verification and pass the email
-      Get.to(() => OtpVerificationScreen(email: email));
-    } catch (e) {
-      MySnackBar.errorSnackBar(title: "Error", message: e.toString());
-    } finally {
-      setState(() => _loading = false);
-    }
-  }
 
   @override
   void dispose() {
@@ -82,7 +58,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(child: Text('Forgot Password', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: primaryColor))),
+                    Center(
+                      child: Text(
+                        'Forgot Password',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: primaryColor),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     const Text(
                       'Enter the email associated with your account and we\'ll send a One Time Password (OTP).',
@@ -117,9 +98,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           backgroundColor: primaryColor,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                         ),
-                        onPressed: _loading ? null : _sendOtp,
+                        onPressed: () async {
+                          final email = txtEmailController.text.trim();
+                          if (email.isEmpty) {
+                            MySnackBar.warningSnackBar(title: "", message: "Please enter email");
+                            return;
+                          }
+                          var otp = await _loginController.sendOtp(email: email, from: 'forgot');
+                          if (otp != null) {
+                            Get.to(() => OtpVerificationScreen(email: email, otp: otp, from: 'forgot'));
+                          }
+                        },
                         child: _loading
-                            ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white)))
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white)),
+                              )
                             : const Text('Send OTP', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),
@@ -145,9 +140,3 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 }
-
-
-
-
-
-
