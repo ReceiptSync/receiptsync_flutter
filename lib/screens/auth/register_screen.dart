@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/controllers/login_controller.dart';
@@ -272,7 +275,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
-
+                if(Platform.isIOS)
+                  ...[
                 const SizedBox(height: 12),
 
                 // Apple button
@@ -301,6 +305,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                ],
 
                 const SizedBox(height: 32),
 
@@ -341,7 +346,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 }
 
-class _AppTextField extends StatelessWidget {
+class _AppTextField extends StatefulWidget {
   final TextEditingController textEditingController;
   final String label;
   final IconData icon;
@@ -360,18 +365,45 @@ class _AppTextField extends StatelessWidget {
   }) : super(key: key);
 
   @override
+  State<_AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<_AppTextField> {
+  bool _obscure = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _obscure = widget.obscureText;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TextFormField(
-      controller: textEditingController,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-
+      controller: widget.textEditingController,
+      obscureText: widget.obscureText ? _obscure : false,
+      keyboardType: widget.keyboardType,
       decoration: InputDecoration(
-        labelText: label,
-        labelStyle: TextStyle(fontSize: 14),
+        labelText: widget.label,
+        labelStyle: const TextStyle(fontSize: 14),
         isDense: true,
-        prefixIcon: Icon(icon),
-        helperText: helperText,
+        prefixIcon: Icon(widget.icon),
+
+        // 👁 Add visibility toggle only when obscureText = true
+        suffixIcon: widget.obscureText
+            ? IconButton(
+          icon: Icon(
+            _obscure ? Icons.visibility_off : Icons.visibility,
+          ),
+          onPressed: () {
+            setState(() {
+              _obscure = !_obscure;
+            });
+          },
+        )
+            : null,
+
+        helperText: widget.helperText,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -381,8 +413,10 @@ class _AppTextField extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(width: 1.2, color: AppColors.primary),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
     );
   }
 }
+

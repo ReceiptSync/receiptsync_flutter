@@ -23,6 +23,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   LoginController _loginController = Get.put(LoginController());
   bool _loading = false;
   bool _obscure = true;
+  bool _obscure2 = true;
 
   Future<void> _resetPassword() async {
     final newPass = txtPasswordController.text;
@@ -122,16 +123,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
                     TextField(
                       controller: txtConfirmController,
-                      obscureText: _obscure,
-                      decoration: const InputDecoration(
+                      obscureText: _obscure2,
+                      decoration:  InputDecoration(
                         prefixIcon: Icon(Icons.lock_outline),
                         hintText: 'Confirm new password',
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.all(Radius.circular(12)),
                           borderSide: BorderSide(color: Colors.grey),
                         ),
+
                         filled: true,
                         fillColor: Color(0xFFF9F9FB),
+                        suffixIcon: IconButton(
+                          onPressed: () => setState(() => _obscure2 = !_obscure2),
+                          icon: Icon(_obscure2 ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                        ),
                       ),
                     ),
 
@@ -162,7 +168,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                        await    _loginController.resetPassword(email: widget.email, password: newPass);
                           setState(() => _loading = false);
                         },
-                        child: _loading ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white))) : const Text('Set New Password', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        child: _loading ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white))) : const Text('Save', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],

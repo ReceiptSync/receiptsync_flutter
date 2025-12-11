@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
@@ -262,7 +264,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       ),
-
+                      if(Platform.isIOS)
+                        ...[
                       const SizedBox(height: 12),
 
                       // Apple button
@@ -290,8 +293,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             ],
                           ),
                         ),
-                      ),
-
+                      )
+],
                       const SizedBox(height: 16),
 
                       // Sign up text

@@ -269,8 +269,9 @@ class _ReceiptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
+      borderRadius: BorderRadius.circular(18),
       onTap: () {
-        Get.to(() => ReceiptDetailScreen(receipt: data, from: "edit"));
+        Get.to(() => ReceiptDetailScreen(receipt: data, from: "detail"));
       },
       child: Container(
         width: Get.width * 0.6,
