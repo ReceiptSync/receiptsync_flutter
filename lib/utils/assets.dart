@@ -18,6 +18,9 @@ class AppAssets {
   static const String aiExtractImg= "assets/images/ai_extract.png";
   static const String errorImg= "assets/images/error_img.png";
   static const String historyImg= "assets/images/history.png";
+  static const String receipt1Img= "assets/images/receipt1.png";
+  static const String receipt2Img= "assets/images/receipt2.png";
+  static const String receipt3Img= "assets/images/receipt3.png";
   static const String joyImg= "assets/images/joy.gif";
   static const String doneImg= "assets/images/done.gif";
 }

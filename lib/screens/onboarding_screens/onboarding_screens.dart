@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
+import 'package:receipt_sync/screens/onboarding_screens/ques_ans_page.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/shared_prefs.dart';
 
@@ -25,19 +26,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<_OnboardingData> _slides = const [
     _OnboardingData(
-      title: 'Scan Receipts with Ease',
+      title: 'Scan, Extract, Organize',
       description:
-      'Capture receipts instantly with your camera. Our AI extracts details like vendor, date, and amount automatically.',
+      'Snap a photo and let Al do the work. Your receipts, perfectly organized in seconds.',
       assetPath: AppAssets.onBoarding1Ic,
       circleColor: Color(0xFFFFA726), // orange
     ),
-    _OnboardingData(
-      title: 'Al Extracts Everything',
-      description:
-      'No more manual typing. Our Al automatically extracts vendor, date, amount, tax, and category from every receipt.',
-      assetPath: AppAssets.onBoarding2Ic,
-      circleColor: Color(0xFF4FC3F7), // light blue
-    ),
+    // _OnboardingData(
+    //   title: 'Al Extracts Everything',
+    //   description:
+    //   'No more manual typing. Our Al automatically extracts vendor, date, amount, tax, and category from every receipt.',
+    //   assetPath: AppAssets.onBoarding2Ic,
+    //   circleColor: Color(0xFF4FC3F7), // light blue
+    // ),
     _OnboardingData(
       title: 'Syncs to Your Google Sheet',
       description:
@@ -142,7 +143,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     box.write(AppConstants.onBoarding, true);
 
     // MySharedPref.saveBooleanValue(AppConstants.onBoarding, true);
-    Get.offAll(()=>BottomNavScreen());
+    // Get.offAll(()=>BottomNavScreen());
+    Get.to(()=>QuesAnsPage());
   }
 
   void _handleContinue() {

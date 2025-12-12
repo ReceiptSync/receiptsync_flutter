@@ -138,12 +138,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     } else {
       final box = await  GetStorage();
       bool onBoarding =   box.read(AppConstants.onBoarding)??false;
-      // bool onBoarding = await MySharedPref.readBooleanValue(AppConstants.onBoarding)??false;
-      if(onBoarding) {
-        Get.offAll(() => BottomNavScreen());
-      }else{
+      //
+      // if(onBoarding) {
+      //   Get.offAll(() => BottomNavScreen());
+      // }else{
         Get.offAll(() => OnboardingScreen());
-      }
+      // }
     }
   }
 }

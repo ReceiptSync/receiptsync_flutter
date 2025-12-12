@@ -14,6 +14,7 @@ import '../models/repsonse/login_responseModel.dart';
 import '../network/api_clients.dart';
 import '../network/api_constant.dart';
 import '../screens/bottomNavBar/bottom_nav_screen.dart';
+import '../screens/onboarding_screens/how_trial_works_page.dart';
 import '../utils/shared_prefs.dart';
 
 import '../screens/auth/connect_google_account_page.dart';
@@ -57,7 +58,11 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
-
+        bool oneDayFreeTrialUsed = false;
+        if(!oneDayFreeTrialUsed){
+          Get.off(()=>TrialTimelinePage());
+          return;
+        }
         if(user.value!.isGoogleConnected!){
           Get.offAll(()=> BottomNavScreen());
         }else {
@@ -125,6 +130,11 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
+        bool oneDayFreeTrialUsed = false;
+        if(!oneDayFreeTrialUsed){
+          Get.off(()=>TrialTimelinePage());
+          return;
+        }
         if (from == "scan") {
           Get.to(() => ConnectGoogleAccountScreen(from: from));
         } else {
@@ -181,6 +191,12 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
+        bool oneDayFreeTrialUsed = false;
+        if(!oneDayFreeTrialUsed){
+          Get.off(()=>TrialTimelinePage());
+          return;
+        }
+
         if(user.value!.isGoogleConnected!){
           Get.offAll(()=> BottomNavScreen());
         }else {

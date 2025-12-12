@@ -99,6 +99,7 @@ class _MyAppState extends State<MyApp> {
               scaffoldBackgroundColor: AppColors.primaryBg,
             ),
             home: const SplashScreen(),
+            // home: const OnboardingScreen(),
           ),
           // Positioned(
           //   top: MediaQuery.of(context).size.height * 0.09,

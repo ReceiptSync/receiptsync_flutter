@@ -18,6 +18,9 @@ class Assets {
   static const String imagesImage = 'assets/images/image.png';
   static const String imagesJoy = 'assets/images/joy.gif';
   static const String imagesReceipt = 'assets/images/receipt.png';
+  static const String imagesReceipt1 = 'assets/images/receipt1.png';
+  static const String imagesReceipt2 = 'assets/images/receipt2.png';
+  static const String imagesReceipt3 = 'assets/images/receipt3.png';
   static const String imagesSheet = 'assets/images/sheet.png';
   static const String imagesSplashLogo = 'assets/images/splash_logo.png';
 
