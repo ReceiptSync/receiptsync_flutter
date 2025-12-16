@@ -1,11 +1,11 @@
 // controllers/login_controller.dart
 
 import 'dart:convert';
-import 'dart:developer';
 
 import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:receipt_sync/utils/constants.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
@@ -13,26 +13,19 @@ import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../models/repsonse/login_responseModel.dart';
 import '../network/api_clients.dart';
 import '../network/api_constant.dart';
-import '../screens/bottomNavBar/bottom_nav_screen.dart';
-import '../screens/onboarding_screens/how_trial_works_page.dart';
-import '../utils/shared_prefs.dart';
-
 import '../screens/auth/connect_google_account_page.dart';
+import '../screens/auth/try_for_screen.dart';
+import '../screens/bottomNavBar/bottom_nav_screen.dart';
+import '../screens/onboarding_screens/after_reg_pop_screen.dart';
+import '../utils/shared_prefs.dart';
 
 class LoginController extends GetxController {
   final ApiClients _api = ApiClients();
 
   var user = Rxn<UserModel>();
 
-
   /// ------------------ EMAIL LOGIN ------------------
-  Future<void> loginWithEmail({
-    required String email,
-    required String password,
-    required BuildContext context,
-    bool showLoader = true,
-    String from = "login",
-  }) async {
+  Future<void> loginWithEmail({required String email, required String password, required BuildContext context, bool showLoader = true, String from = "login"}) async {
     final payload = jsonEncode({"email": email, "password": password});
 
     try {
@@ -51,155 +44,23 @@ class LoginController extends GetxController {
         await MySharedPref.saveStringValue(AppConstants.refreshToken, userModel.apiToken!.refresh ?? "");
 
         // Save user model
-        await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
-        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected,userModel.isGoogleConnected!);
-        await MySharedPref.saveStringValue(AppConstants.currencySymbol,userModel.currency??"USD");
-        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency??"USD")!.symbol);
+        await MySharedPref.saveIntValue(AppConstants.userId, userModel.id!);
+        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected, userModel.isGoogleConnected!);
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, userModel.currency ?? "USD");
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency ?? "USD")!.symbol);
         await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
         // Navigate after success
+
         bool oneDayFreeTrialUsed = false;
-        if(!oneDayFreeTrialUsed){
-          Get.off(()=>TrialTimelinePage());
+        if (!oneDayFreeTrialUsed) {
+          Get.off(() => SocialProofScreen());
+          //   Get.off(() => TrialTimelinePage());
           return;
         }
-        if(user.value!.isGoogleConnected!){
-          Get.offAll(()=> BottomNavScreen());
-        }else {
-          if (from == "scan") {
-            Get.to(() => ConnectGoogleAccountScreen(from: from));
-          } else {
-            Get.offAll(() => ConnectGoogleAccountScreen());
-          }
-        }
-      } else {
-        MySnackBar.errorSnackBar(title: "Failed", message: responseModel.msg ??  _api.errorMessage);
-      }
-    } catch (e) {
-
-    } finally {
-
-    }
-  }
-
-
-  /// ------------------ REGISTER (MANUAL) ------------------
-  Future<void> registerUser({
-    required String fullName,
-    required String email,
-    required String password,
-    required BuildContext context,
-    bool showLoader = true,
-    String from = "login",
-  }) async {
-
-    final body = jsonEncode({
-      "full_name": fullName,
-      "email": email,
-      "password": password,
-    });
-
-    try {
-      final res = await _api.requestPost(
-        url: Uri.parse(urlRegister),
-        parameters: body,
-        context: context,
-        showLoader: showLoader,
-      );
-
-      if (res == null || res["data"] == null) {
-
-        return;
-      }
-
-      LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
-      if (responseModel.status == 200) {
-        final userModel = responseModel.data!;
-        user.value = userModel;
-
-        // save tokens
-
-        await MySharedPref.saveStringValue(AppConstants.accessToken, userModel.apiToken!.access ?? "");
-        await MySharedPref.saveStringValue(AppConstants.refreshToken, userModel.apiToken!.refresh ?? "");
-
-        // Save user model
-        await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
-        await MySharedPref.saveStringValue(AppConstants.currencySymbol,userModel.currency??"USD");
-        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency??"USD")!.symbol);
-        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected,userModel.isGoogleConnected!);
-        await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
-
-        // Navigate after success
-        bool oneDayFreeTrialUsed = false;
-        if(!oneDayFreeTrialUsed){
-          Get.off(()=>TrialTimelinePage());
-          return;
-        }
-        if (from == "scan") {
-          Get.to(() => ConnectGoogleAccountScreen(from: from));
+        if (user.value!.isGoogleConnected!) {
+          Get.offAll(() => BottomNavScreen());
         } else {
-          Get.offAll(() => ConnectGoogleAccountScreen());
-        }
-      } else {
-        MySnackBar.errorSnackBar(title: "Failed", message: responseModel.msg ??  _api.errorMessage);
-      }
-    } catch (e) {
-
-    } finally {
-
-    }
-  }
-
-
-
-  /// ------------------ SOCIAL LOGIN ------------------
-  Future<void> loginWithSocial({
-    required String provider,
-    required String email,
-    String? fullName,
-    required BuildContext context,
-    bool showLoader = true,
-    String from = "login",
-  }) async {
-
-
-    final payload = jsonEncode({"email": email, "login_type": provider.toUpperCase(), if (fullName != null) "full_name": fullName});
-
-    try {
-      final res = await _api.requestPost(url: Uri.parse(urlSocialLogin), parameters: payload, context: context, showLoader: showLoader);
-
-      if (res == null) {
-
-        return;
-      }
-
-      LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
-      if (responseModel.status == 200) {
-        final userModel = responseModel.data!;
-        user.value = userModel;
-
-        // save tokens
-
-        await MySharedPref.saveStringValue(AppConstants.accessToken, userModel.apiToken!.access ?? "");
-        await MySharedPref.saveStringValue(AppConstants.refreshToken, userModel.apiToken!.refresh ?? "");
-
-        // Save user model
-        await MySharedPref.saveIntValue(AppConstants.userId,userModel.id!);
-        await MySharedPref.saveStringValue(AppConstants.currencySymbol,userModel.currency??"USD");
-        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency??"USD")!.symbol);
-        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected,userModel.isGoogleConnected!);
-        await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
-
-        // Navigate after success
-        bool oneDayFreeTrialUsed = false;
-        if(!oneDayFreeTrialUsed){
-          Get.off(()=>TrialTimelinePage());
-          return;
-        }
-
-        if(user.value!.isGoogleConnected!){
-          Get.offAll(()=> BottomNavScreen());
-        }else {
           if (from == "scan") {
             Get.to(() => ConnectGoogleAccountScreen(from: from));
           } else {
@@ -210,73 +71,208 @@ class LoginController extends GetxController {
         MySnackBar.errorSnackBar(title: "Failed", message: responseModel.msg ?? _api.errorMessage);
       }
     } catch (e) {
-
-    } finally {
-
-    }
+    } finally {}
   }
-  /// ------------------ CONNECT GOOGLE ACCOUNT------------------
-  Future<void> connectGoogleAccount({
-    required String authCode,
-    required String from,
 
-  }) async {
-
-    int? userId = await MySharedPref.readIntValue(AppConstants.userId);
-    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-    final payload = jsonEncode({"user_id": userId,"auth_token": authCode});
+  /// ------------------ REGISTER (MANUAL) ------------------
+  Future<void> registerUser({required String fullName, required String email, required String password, required BuildContext context, bool showLoader = true, String from = "login"}) async {
+    final body = jsonEncode({"full_name": fullName, "email": email, "password": password});
 
     try {
-      final res = await _api.requestPost(url: Uri.parse(urlConnectGoogleAccount), parameters: payload, context: Get.context, showLoader: true,accessToken: token);
+      final res = await _api.requestPost(url: Uri.parse(urlRegister), parameters: body, context: context, showLoader: showLoader);
+
+      if (res == null || res["data"] == null) {
+        return;
+      }
+
+      LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
+      if (responseModel.status == 200) {
+        final userModel = responseModel.data!;
+        user.value = userModel;
+
+        // save tokens
+
+        await MySharedPref.saveStringValue(AppConstants.accessToken, userModel.apiToken!.access ?? "");
+        await MySharedPref.saveStringValue(AppConstants.refreshToken, userModel.apiToken!.refresh ?? "");
+
+        // Save user model
+        await MySharedPref.saveIntValue(AppConstants.userId, userModel.id!);
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, userModel.currency ?? "USD");
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency ?? "USD")!.symbol);
+        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected, userModel.isGoogleConnected!);
+        await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
+
+        // await submitQuesAns(context: context);
+
+        // Navigate after success
+
+        bool oneDayFreeTrialUsed = false;
+        if (!oneDayFreeTrialUsed) {
+          Get.off(() => SocialProofScreen());
+          //   Get.off(() => TrialTimelinePage());
+          return;
+        }
+        if (from == "scan") {
+          Get.to(() => ConnectGoogleAccountScreen(from: from));
+        } else {
+          Get.offAll(() => ConnectGoogleAccountScreen());
+        }
+      } else {
+        MySnackBar.errorSnackBar(title: "Failed", message: responseModel.msg ?? _api.errorMessage);
+      }
+    } catch (e) {
+    } finally {}
+  }
+
+  /// ------------------ QUES (MANUAL) ------------------
+  Future<void> submitQuesAns({required BuildContext context, bool showLoader = true}) async {
+    final box = GetStorage();
+    try {
+      int? userId = await MySharedPref.readIntValue(AppConstants.userId);
+      String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+      if (token == null) {
+        return;
+      }
+      List<Map<String, dynamic>> quesAnsList = await box.read(AppConstants.quesAns);
+      if (quesAnsList.isNotEmpty) {
+        quesAnsList.forEach((e) {
+          final List answers = List.from(e["answers"]); // copy to avoid side effects
+
+          if (answers.isNotEmpty) {
+            answers[0] = removeEmojis(answers[0].toString());
+          }
+
+          print(jsonEncode(answers));
+        });
+        // return;
+      }
+      final body = jsonEncode({"user_id": userId, "gender": quesAnsList.first["answers"].first, "age": quesAnsList[1]["answers"].first, "data": quesAnsList});
+      final res = await _api.requestPost(url: Uri.parse(urlSaveQuesAns), accessToken: token, parameters: body, context: context, showLoader: showLoader);
 
       if (res == null) {
+        return;
+      }
 
+      // LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
+      if (res["status"] == 200) {
+        print("Q n ans >>>>>>>>>>> ");
+        Get.offAll(() => TryForScreen());
+        return;
+      } else {
+        MySnackBar.errorSnackBar(title: "Failed", message: res["msg"] ?? _api.errorMessage);
+        return;
+      }
+    } catch (e) {
+      print(e);
+    } finally {}
+  }
+
+  /// ------------------ SOCIAL LOGIN ------------------
+  Future<void> loginWithSocial({required String provider, required String email, String? fullName, required BuildContext context, bool showLoader = true, String from = "login"}) async {
+    final payload = jsonEncode({"email": email, "login_type": provider.toUpperCase(), if (fullName != null) "full_name": fullName});
+
+    try {
+      final res = await _api.requestPost(url: Uri.parse(urlSocialLogin), parameters: payload, context: context, showLoader: showLoader);
+
+      if (res == null) {
+        return;
+      }
+
+      LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
+      if (responseModel.status == 200) {
+        final userModel = responseModel.data!;
+        user.value = userModel;
+
+        // save tokens
+
+        await MySharedPref.saveStringValue(AppConstants.accessToken, userModel.apiToken!.access ?? "");
+        await MySharedPref.saveStringValue(AppConstants.refreshToken, userModel.apiToken!.refresh ?? "");
+
+        // Save user model
+        await MySharedPref.saveIntValue(AppConstants.userId, userModel.id!);
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, userModel.currency ?? "USD");
+        await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency ?? "USD")!.symbol);
+        await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected, userModel.isGoogleConnected!);
+        await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
+
+        // await submitQuesAns(context: context);
+
+        // Navigate after success
+
+        bool oneDayFreeTrialUsed = false;
+        if (!oneDayFreeTrialUsed) {
+          Get.off(() => SocialProofScreen());
+          //   Get.off(() => TrialTimelinePage());
+          return;
+        }
+
+        if (user.value!.isGoogleConnected!) {
+          Get.offAll(() => BottomNavScreen());
+        } else {
+          if (from == "scan") {
+            Get.to(() => ConnectGoogleAccountScreen(from: from));
+          } else {
+            Get.offAll(() => ConnectGoogleAccountScreen());
+          }
+        }
+      } else {
+        MySnackBar.errorSnackBar(title: "Failed", message: responseModel.msg ?? _api.errorMessage);
+      }
+    } catch (e) {
+    } finally {}
+  }
+
+  /// ------------------ CONNECT GOOGLE ACCOUNT------------------
+  Future<void> connectGoogleAccount({required String authCode, required String from}) async {
+    int? userId = await MySharedPref.readIntValue(AppConstants.userId);
+    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+    final payload = jsonEncode({"user_id": userId, "auth_token": authCode});
+
+    try {
+      final res = await _api.requestPost(url: Uri.parse(urlConnectGoogleAccount), parameters: payload, context: Get.context, showLoader: true, accessToken: token);
+
+      if (res == null) {
         return;
       }
 
       // LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
       if (res['status'] == 200) {
-        if(res['is_google_connected']) {
+        if (res['is_google_connected']) {
           String? u = await MySharedPref.readStringValue(AppConstants.userData);
-          if (u != null){
+          if (u != null) {
             final userModel = UserModel.fromJson(jsonDecode(u));
             userModel.isGoogleConnected = true;
-          user.value = userModel;
+            user.value = userModel;
 
-          // Save user model
-          await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected, userModel.isGoogleConnected!);
-          await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
+            // Save user model
+            await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected, userModel.isGoogleConnected!);
+            await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
 
-          // Navigate after success
-          if (from == "scan") {
-            Get.until((route) => route.settings.name == "/ReceiptDetail"||  route.settings.name == "/ReceiptSavedScreen" || route.isFirst);
-          } else if (from == "reconnect"){
-            Get.back();
-            MySnackBar.successSnackBar(title: "Success", message: res['msg']);
-          }else {
-            Get.offAll(() => BottomNavScreen());
-            MySnackBar.successSnackBar(title: "Success", message: res['msg']);
+            // Navigate after success
+            if (from == "scan") {
+              Get.until((route) => route.settings.name == "/ReceiptDetail" || route.settings.name == "/ReceiptSavedScreen" || route.isFirst);
+            } else if (from == "reconnect") {
+              Get.back();
+              MySnackBar.successSnackBar(title: "Success", message: res['msg']);
+            } else {
+              Get.offAll(() => BottomNavScreen());
+              MySnackBar.successSnackBar(title: "Success", message: res['msg']);
+            }
           }
         }
-        }
-
       } else {
-        MySnackBar.errorSnackBar(title: "Failed", message:res['msg'] ?? _api.errorMessage);
+        MySnackBar.errorSnackBar(title: "Failed", message: res['msg'] ?? _api.errorMessage);
       }
     } catch (e) {
-
-    } finally {
-
-    }
+    } finally {}
   }
 
-
-  Future<String?> sendOtp({required String email, required String from }) async {
+  Future<String?> sendOtp({required String email, required String from}) async {
     int? userId = await MySharedPref.readIntValue(AppConstants.userId);
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-    final payload = jsonEncode({"email": email,"request_type": from});
+    final payload = jsonEncode({"email": email, "request_type": from});
     try {
-      final res = await _api.requestPost(url: Uri.parse(urlSendOtp), parameters: payload, context: Get.context, showLoader: true,accessToken: token);
+      final res = await _api.requestPost(url: Uri.parse(urlSendOtp), parameters: payload, context: Get.context, showLoader: true, accessToken: token);
 
       if (res == null) {
         return null;
@@ -285,38 +281,34 @@ class LoginController extends GetxController {
         showToast("OTP sent");
         // MySnackBar.successSnackBar(title: "OTP sent", message: "OTP sent to $email");
         return res['otp'];
-      }else{
+      } else {
         MySnackBar.errorSnackBar(title: "Failed", message: res['msg'] ?? "Failed to send OTP");
       }
     } catch (e) {
-    } finally {
-
-    }
+    } finally {}
     return null;
   }
-  Future<void> resetPassword({required String email, required String password }) async {
+
+  Future<void> resetPassword({required String email, required String password}) async {
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-    final payload = jsonEncode({"email": email,"password": password});
+    final payload = jsonEncode({"email": email, "password": password});
     try {
-      final res = await _api.requestPost(url: Uri.parse(urlForgotPassword), parameters: payload, context: Get.context, showLoader: true,);
+      final res = await _api.requestPost(url: Uri.parse(urlForgotPassword), parameters: payload, context: Get.context, showLoader: true);
 
       if (res == null) {
-        return ;
+        return;
       }
       if (res['status'] == 200) {
-
         // MySnackBar.successSnackBar(title: "OTP sent", message: "OTP sent to $email");
         Get.back();
         Get.back();
         MySnackBar.successSnackBar(title: "Success", message: res['msg'] ?? "Password reset successful");
-      }else{
+      } else {
         MySnackBar.errorSnackBar(title: "Failed", message: res['msg'] ?? "Failed to send OTP");
       }
     } catch (e) {
-    } finally {
-
-    }
-    return ;
+    } finally {}
+    return;
   }
 
   /// ------------------ LOAD SAVED SESSION ------------------
@@ -338,8 +330,4 @@ class LoginController extends GetxController {
     user.value = null;
     Get.offAll(() => ConnectGoogleAccountScreen());
   }
-
-
-
-
 }

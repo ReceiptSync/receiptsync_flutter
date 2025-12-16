@@ -1,28 +1,23 @@
-import 'dart:developer';
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/models/repsonse/scan_receipt_data_responseModel.dart';
 import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../controllers/home_controller.dart';
-import '../../../generated/assets.dart';
 import '../../../network/api_constant.dart';
-import '../../../network/api_constant.dart' as ApiConstants;
 import '../../../utils/constants.dart';
 import '../../../utils/shared_prefs.dart';
 import '../../scanner_pages/receipt_saved_screen.dart';
 import 'edit_receipt_details.dart';
 import 'edit_receipt_items_page.dart';
-import 'export_to_sheet.dart';
 
 class ReceiptDetailScreen extends StatefulWidget {
   ScanData receipt;
@@ -37,11 +32,10 @@ class ReceiptDetailScreen extends StatefulWidget {
 
 class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   HomeController _homeController = Get.put(HomeController());
+
   Future<void> _openEditItems() async {
     // push EditItemsPage and wait for returned updated list
-    final result = await Navigator.of(
-      context,
-    ).push<List<Items>>(MaterialPageRoute(builder: (_) => EditItemsPage(items: widget.receipt.items!)));
+    final result = await Navigator.of(context).push<List<Items>>(MaterialPageRoute(builder: (_) => EditItemsPage(items: widget.receipt.items!)));
 
     if (result != null) {
       setState(() {
@@ -112,12 +106,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                       ),
                       child: CarouselSlider.builder(
                         itemCount: widget.receipt.images!.length,
-                        options: CarouselOptions(
-                          viewportFraction: 0.9,
-                          enableInfiniteScroll: false,
-                          enlargeCenterPage: false,
-                          height: double.infinity,
-                        ),
+                        options: CarouselOptions(viewportFraction: 0.9, enableInfiniteScroll: false, enlargeCenterPage: false, height: double.infinity),
                         itemBuilder: (context, index, realIndex) {
                           return Row(
                             mainAxisSize: MainAxisSize.min,
@@ -125,11 +114,10 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                             children: [
                               Expanded(
                                 child: InkWell(
-                                  onTap: (){
-                                    if(widget.from != "scan"){
+                                  onTap: () {
+                                    if (widget.from != "scan") {
                                       launchUrl(Uri.parse(mediaBaseUrl + widget.receipt.images![index]));
                                     }
-
                                   },
                                   child: Card(
                                     elevation: 2,
@@ -169,9 +157,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                         if (widget.from == 'scan')
                           InkWell(
                             onTap: () async {
-                              await Navigator.of(
-                                context,
-                              ).push(MaterialPageRoute(builder: (_) => EditTransactionScreen(initial: widget.receipt)));
+                              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => EditTransactionScreen(initial: widget.receipt)));
                               setState(() {});
                             },
                             borderRadius: BorderRadius.circular(20),
@@ -200,7 +186,8 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                           _divider(),
                           _detailRow(
                             label: 'Amount',
-                            value: "${((widget.receipt.currency == null||widget.receipt.currency == "" ? currency : widget.receipt.currency!.replaceAll(r"$", "\$")) +(widget.receipt.totalAmount ?? 0).toString())}",
+                            value:
+                                "${((widget.receipt.currency == null || widget.receipt.currency == "" ? currency : widget.receipt.currency!.replaceAll(r"$", "\$")) + (widget.receipt.totalAmount ?? 0).toString())}",
                             valueStyle: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           _divider(),
@@ -248,11 +235,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ...List.generate(
-                            widget.receipt.items!.length,
-                            (index) =>
-                                Text(widget.receipt.items![index].toString(), style: const TextStyle(fontSize: 14, color: Colors.black87)),
-                          ),
+                          ...List.generate(widget.receipt.items!.length, (index) => Text(widget.receipt.items![index].toString(), style: const TextStyle(fontSize: 14, color: Colors.black87))),
                         ],
                       ),
                     ),
@@ -270,17 +253,13 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                               bool exported = await _homeController.exportToSheets(widget.receipt);
                               if (exported) {
                                 Get.off(
-                                  () => ReceiptSavedScreen(
-                                    merchant: widget.receipt.merchantName ?? "",
-                                    date: widget.receipt.purchaseDate ?? "",
-                                    amount: (widget.receipt.totalAmount ?? 0).toString(),
-                                  ),
+                                  () => ReceiptSavedScreen(merchant: widget.receipt.merchantName ?? "", date: widget.receipt.purchaseDate ?? "", amount: (widget.receipt.totalAmount ?? 0).toString()),
                                 );
                               }
                             }
 
                             if (userId == null) {
-                              Get.to(() => LoginScreen(from: 'scan'))!.then((_) async {
+                              Get.to(() => LoginScreen())!.then((_) async {
                                 bool? connected = await MySharedPref.readBooleanValue(AppConstants.isGoogleConnected);
                                 if (connected == true) goToReceipt();
                               });
@@ -288,7 +267,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                             }
 
                             if (!isGoogleConnected) {
-                              Get.to(() => ConnectGoogleAccountScreen(from: "scan"))!.then((_) async {
+                              Get.to(() => ConnectGoogleAccountScreen())!.then((_) async {
                                 bool? connected = await MySharedPref.readBooleanValue(AppConstants.isGoogleConnected);
                                 if (connected == true) goToReceipt();
                               });
@@ -316,7 +295,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                         child: TextButton(
                           onPressed: () {
                             // log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
-                            if (widget.receipt.googleSheetUrl == null||widget.receipt.googleSheetUrl == "") {
+                            if (widget.receipt.googleSheetUrl == null || widget.receipt.googleSheetUrl == "") {
                               showToast("No Google Sheet found");
                               return;
                             }

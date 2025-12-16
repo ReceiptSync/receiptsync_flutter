@@ -1,23 +1,19 @@
-import 'package:flutter/material.dart' hide CarouselController;
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/material.dart' hide CarouselController;
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/screens/onboarding_screens/ques_ans_page.dart';
 import 'package:receipt_sync/utils/global.dart';
-import 'package:receipt_sync/utils/shared_prefs.dart';
 
 import '../../utils/assets.dart';
 import '../../utils/constants.dart';
-import '../bottomNavBar/bottom_nav_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({Key? key}) : super(key: key);
 
   @override
-  State<OnboardingScreen> createState() =>
-      _OnboardingScreenState();
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
@@ -27,8 +23,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<_OnboardingData> _slides = const [
     _OnboardingData(
       title: 'Scan, Extract, Organize',
-      description:
-      'Snap a photo and let Al do the work. Your receipts, perfectly organized in seconds.',
+      description: 'Snap a photo and let Al do the work. Your receipts, perfectly organized in seconds.',
       assetPath: AppAssets.onBoarding1Ic,
       circleColor: Color(0xFFFFA726), // orange
     ),
@@ -41,9 +36,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     // ),
     _OnboardingData(
       title: 'Syncs to Your Google Sheet',
-      description:
-      'Your receipts appear instantly in your Google Sheet. Real-time sync, no manual exports needed.',
-      assetPath:AppAssets.onBoarding3Ic,
+      description: 'Your receipts appear instantly in your Google Sheet. Real-time sync, no manual exports needed.',
+      assetPath: AppAssets.onBoarding3Ic,
       circleColor: Color(0xFF81C784),
     ),
   ];
@@ -53,90 +47,219 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark));
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            // Skip
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: _handleSkip,
-                  child: const Text(
-                    'Skip',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Color(0xFF6C3DF4),
-                      fontWeight: FontWeight.w500,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14),
+          child: Column(
+            children: [
+              // Skip
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  // TextButton(
+                  //   onPressed: _handleSkip,
+                  //   child: const Text(
+                  //     'Skip',
+                  //     style: TextStyle(fontSize: 16, color: Color(0xFF6C3DF4), fontWeight: FontWeight.w500),
+                  //   ),
+                  // ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      padding: EdgeInsets.all(8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () {},
+                    child: Row(
+                      spacing: 4,
+                      children: [
+                        Image.asset(AppAssets.engIc, height: 24),
+                        Text(
+                          "EN",
+                          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 8),
-
-            // Carousel
-            Expanded(
-              child: CarouselSlider.builder(
-                carouselController: _carouselController,
-                itemCount: _slides.length,
-                itemBuilder: (context, index, realIndex) {
-                  final slide = _slides[index];
-                  return _OnboardingSlide(data: slide);
-                },
-                options: CarouselOptions(
-                  viewportFraction: 1.0,
-                  enableInfiniteScroll: false,
-                  enlargeCenterPage: false,height: Get.height*0.6,
-                  onPageChanged: (index, reason) {
-                    setState(() {
-                      _currentIndex = index;
-                    });
-                  },
-                ),
+                ],
               ),
-            ),
 
-            // Dots indicator
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                _slides.length,
-                    (index) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: _Dot(active: index == _currentIndex),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Continue button
-            Container(
-              width: double.infinity,
-              height: 50,
-              margin: EdgeInsets.symmetric(horizontal: 15),
-              child: ElevatedButton(
-                onPressed: _handleContinue,
+              //
+              Expanded(child: Image.asset(AppAssets.getStartedImg, height: Get.height * 0.5)),
+              const SizedBox(height: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18.0),
                 child: Text(
-                  _currentIndex == _slides.length - 1
-                      ? 'Get Started'
-                      : 'Continue',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white
+                  "Receipt tracking made easy",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.black, fontSize: Get.height * 0.036, fontWeight: FontWeight.bold),
+                ),
+              ),
+
+              // Carousel
+              // Expanded(
+              //   child: CarouselSlider.builder(
+              //     carouselController: _carouselController,
+              //     itemCount: _slides.length,
+              //     itemBuilder: (context, index, realIndex) {
+              //       final slide = _slides[index];
+              //       return _OnboardingSlide(data: slide);
+              //     },
+              //     options: CarouselOptions(
+              //       viewportFraction: 1.0,
+              //       enableInfiniteScroll: false,
+              //       enlargeCenterPage: false,
+              //       height: Get.height * 0.6,
+              //       onPageChanged: (index, reason) {
+              //         setState(() {
+              //           _currentIndex = index;
+              //         });
+              //       },
+              //     ),
+              //   ),
+              // ),
+
+              // Dots indicator
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.center,
+              //   children: List.generate(
+              //     _slides.length,
+              //     (index) => Padding(
+              //       padding: const EdgeInsets.symmetric(horizontal: 4),
+              //       child: _Dot(active: index == _currentIndex),
+              //     ),
+              //   ),
+              // ),
+              const SizedBox(height: 24),
+
+              // Continue button
+              Container(
+                width: double.infinity,
+                height: 50,
+                // margin: EdgeInsets.symmetric(horizontal: 15),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+                  onPressed: _handleSkip,
+                  child: Text(
+                    'Get Started',
+                    // _currentIndex == _slides.length - 1 ? 'Get Started' : 'Continue',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
                   ),
                 ),
               ),
-            ),
 
-            const SizedBox(height: 28),
-          ],
+              // signin
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text("Already have an account ? "),
+                  InkWell(
+                    onTap: () {},
+                    child: Text(
+                      "Sign In",
+                      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 18),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  // @override
+  // Widget build(BuildContext context) {
+  //   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark));
+  //   return Scaffold(
+  //     body: SafeArea(
+  //       child: Column(
+  //         children: [
+  //           // Skip
+  //           Row(
+  //             mainAxisAlignment: MainAxisAlignment.end,
+  //             children: [
+  //               TextButton(
+  //                 onPressed: _handleSkip,
+  //                 child: const Text(
+  //                   'Skip',
+  //                   style: TextStyle(
+  //                     fontSize: 16,
+  //                     color: Color(0xFF6C3DF4),
+  //                     fontWeight: FontWeight.w500,
+  //                   ),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //
+  //           const SizedBox(height: 8),
+  //
+  //           // Carousel
+  //           Expanded(
+  //             child: CarouselSlider.builder(
+  //               carouselController: _carouselController,
+  //               itemCount: _slides.length,
+  //               itemBuilder: (context, index, realIndex) {
+  //                 final slide = _slides[index];
+  //                 return _OnboardingSlide(data: slide);
+  //               },
+  //               options: CarouselOptions(
+  //                 viewportFraction: 1.0,
+  //                 enableInfiniteScroll: false,
+  //                 enlargeCenterPage: false,height: Get.height*0.6,
+  //                 onPageChanged: (index, reason) {
+  //                   setState(() {
+  //                     _currentIndex = index;
+  //                   });
+  //                 },
+  //               ),
+  //             ),
+  //           ),
+  //
+  //           // Dots indicator
+  //           Row(
+  //             mainAxisAlignment: MainAxisAlignment.center,
+  //             children: List.generate(
+  //               _slides.length,
+  //                   (index) => Padding(
+  //                 padding: const EdgeInsets.symmetric(horizontal: 4),
+  //                 child: _Dot(active: index == _currentIndex),
+  //               ),
+  //             ),
+  //           ),
+  //
+  //           const SizedBox(height: 24),
+  //
+  //           // Continue button
+  //           Container(
+  //             width: double.infinity,
+  //             height: 50,
+  //             margin: EdgeInsets.symmetric(horizontal: 15),
+  //             child: ElevatedButton(
+  //               onPressed: _handleContinue,
+  //               child: Text(
+  //                 _currentIndex == _slides.length - 1
+  //                     ? 'Get Started'
+  //                     : 'Continue',
+  //                 style: const TextStyle(
+  //                   fontSize: 17,
+  //                   fontWeight: FontWeight.w600,
+  //                   color: Colors.white
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //
+  //           const SizedBox(height: 28),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   void _handleSkip() {
     final box = GetStorage();
@@ -144,7 +267,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     // MySharedPref.saveBooleanValue(AppConstants.onBoarding, true);
     // Get.offAll(()=>BottomNavScreen());
-    Get.to(()=>QuesAnsPage());
+    Get.to(() => QuesAnsPage());
   }
 
   void _handleContinue() {
@@ -163,12 +286,7 @@ class _OnboardingData {
   final String assetPath;
   final Color circleColor;
 
-  const _OnboardingData({
-    required this.title,
-    required this.description,
-    required this.assetPath,
-    required this.circleColor,
-  });
+  const _OnboardingData({required this.title, required this.description, required this.assetPath, required this.circleColor});
 }
 
 class _OnboardingSlide extends StatelessWidget {
@@ -183,18 +301,14 @@ class _OnboardingSlide extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-         Image.asset(data.assetPath,height: Get.height*0.3),
+          Image.asset(data.assetPath, height: Get.height * 0.3),
           const SizedBox(height: 16),
 
           // Title
           Text(
             data.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary
-            ),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.primary),
           ),
 
           const SizedBox(height: 12),
@@ -203,11 +317,7 @@ class _OnboardingSlide extends StatelessWidget {
           Text(
             data.description,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 15,
-              height: 1.4,
-              color: Color(0xFF6E6E6E),
-            ),
+            style: const TextStyle(fontSize: 15, height: 1.4, color: Color(0xFF6E6E6E)),
           ),
         ],
       ),
@@ -226,11 +336,7 @@ class _Dot extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       width: active ? 10 : 8,
       height: active ? 10 : 8,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color:
-        active ? const Color(0xFF6C3DF4) : const Color(0xFFD0D0D0),
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: active ? const Color(0xFF6C3DF4) : const Color(0xFFD0D0D0)),
     );
   }
 }

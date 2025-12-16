@@ -4,9 +4,7 @@ const String mediaBaseUrl = "http://67.217.247.72/"; //  DEVELOPMENT
 
 // Dynamic URL generator
 Uri getUrl(String url, Map<String, dynamic>? queryParameters) {
-  return Uri.parse(url).replace(
-    queryParameters: queryParameters,
-  );
+  return Uri.parse(url).replace(queryParameters: queryParameters);
 }
 
 ///AUTH
@@ -24,3 +22,4 @@ const String urlGetInsights = "${baseUrl}get_insights/";
 const String urlSaveNotificationStatus = "${baseUrl}update_notification_status/";
 const String urlSendOtp = "${baseUrl}send_email_otp/";
 const String urlForgotPassword = "${baseUrl}forgot_password/";
+const String urlSaveQuesAns = "${baseUrl}save_Q_and_A/";

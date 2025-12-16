@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:receipt_sync/utils/shared_prefs.dart';
@@ -52,6 +53,10 @@ Future<bool?> isInternetAvailable() async {
   }
 }
 
+String removeEmojis(String text) {
+  return text.replaceAll(RegExp(r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}]', unicode: true), '').trim();
+}
+
 showToast(String msg) async {
   await Fluttertoast.showToast(msg: msg, toastLength: Toast.LENGTH_LONG, gravity: ToastGravity.BOTTOM, backgroundColor: AppColors.secondary, textColor: Colors.white, fontSize: 16);
 }
@@ -103,17 +108,14 @@ Widget gradientImageIcon({required String icon, required double size}) {
 }
 
 String currency = "\$";
-Future <String> getCurrencySymbol() async {
-  currency = await  MySharedPref.readStringValue(AppConstants.currencySymbol)??"\$";
+
+Future<String> getCurrencySymbol() async {
+  currency = await MySharedPref.readStringValue(AppConstants.currencySymbol) ?? "\$";
   return currency;
 }
 
 class GradientText extends StatelessWidget {
-  const GradientText(
-      this.text, {
-         this.gradient,
-        this.style,
-      });
+  const GradientText(this.text, {this.gradient, this.style});
 
   final String text;
   final TextStyle? style;
@@ -123,7 +125,7 @@ class GradientText extends StatelessWidget {
   Widget build(BuildContext context) {
     return ShaderMask(
       blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) => (gradient??LinearGradient(colors: [AppColors.primary,AppColors.secondary],end: Alignment.bottomCenter,begin: Alignment.topCenter)).createShader(
+      shaderCallback: (bounds) => (gradient ?? LinearGradient(colors: [AppColors.primary, AppColors.secondary], end: Alignment.bottomCenter, begin: Alignment.topCenter)).createShader(
         Rect.fromLTWH(0, 0, bounds.width, bounds.height),
       ),
       child: Text(text, style: style),

@@ -6,6 +6,7 @@ class AppConstants {
   static String NOTI_COUNT = "NOTI_COUNT";
   static String refreshToken = "refreshToken";
   static String onBoarding = "onBoarding";
+  static String quesAns = "quesAnswers";
   static String currencySymbol = "currencySymbol";
   static String currencyCode = "currencyCode";
 
