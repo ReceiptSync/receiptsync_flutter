@@ -51,43 +51,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14),
           child: Column(
             children: [
-              // Skip
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  // TextButton(
-                  //   onPressed: _handleSkip,
-                  //   child: const Text(
-                  //     'Skip',
-                  //     style: TextStyle(fontSize: 16, color: Color(0xFF6C3DF4), fontWeight: FontWeight.w500),
-                  //   ),
-                  // ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      padding: EdgeInsets.all(8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    onPressed: () {},
-                    child: Row(
-                      spacing: 4,
-                      children: [
-                        Image.asset(AppAssets.engIc, height: 24),
-                        Text(
-                          "EN",
-                          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              // // Skip
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.end,
+              //   children: [
+              //     // TextButton(
+              //     //   onPressed: _handleSkip,
+              //     //   child: const Text(
+              //     //     'Skip',
+              //     //     style: TextStyle(fontSize: 16, color: Color(0xFF6C3DF4), fontWeight: FontWeight.w500),
+              //     //   ),
+              //     // ),
+              //     ElevatedButton(
+              //       style: ElevatedButton.styleFrom(
+              //         backgroundColor: Colors.white,
+              //         padding: EdgeInsets.all(8),
+              //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              //       ),
+              //       onPressed: () {},
+              //       child: Row(
+              //         spacing: 4,
+              //         children: [
+              //           Image.asset(AppAssets.engIc, height: 24),
+              //           Text(
+              //             "EN",
+              //             style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16),
+              //           ),
+              //         ],
+              //       ),
+              //     ),
+              //   ],
+              // ),
 
               //
               Expanded(child: Image.asset(AppAssets.getStartedImg, height: Get.height * 0.5)),
               const SizedBox(height: 18),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                padding: EdgeInsets.symmetric(horizontal: Get.width * 0.12),
                 child: Text(
                   "Receipt tracking made easy",
                   textAlign: TextAlign.center,
@@ -137,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 height: 50,
                 // margin: EdgeInsets.symmetric(horizontal: 15),
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+                  // style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
                   onPressed: _handleSkip,
                   child: Text(
                     'Get Started',

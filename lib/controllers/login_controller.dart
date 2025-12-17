@@ -133,6 +133,7 @@ class LoginController extends GetxController {
       if (token == null) {
         return;
       }
+      List<Map<String, dynamic>> _bodyList = [];
       List<Map<String, dynamic>> quesAnsList = await box.read(AppConstants.quesAns);
       if (quesAnsList.isNotEmpty) {
         quesAnsList.forEach((e) {
@@ -144,9 +145,13 @@ class LoginController extends GetxController {
 
           print(jsonEncode(answers));
         });
+
+        _bodyList.addAll(quesAnsList);
         // return;
       }
-      final body = jsonEncode({"user_id": userId, "gender": quesAnsList.first["answers"].first, "age": quesAnsList[1]["answers"].first, "data": quesAnsList});
+      _bodyList.removeRange(0, 2);
+      // _bodyList.removeLast();
+      final body = jsonEncode({"user_id": userId, "gender": quesAnsList.first["answers"].first, "age": quesAnsList[1]["answers"].first, "data": _bodyList});
       final res = await _api.requestPost(url: Uri.parse(urlSaveQuesAns), accessToken: token, parameters: body, context: context, showLoader: showLoader);
 
       if (res == null) {

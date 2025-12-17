@@ -3,9 +3,11 @@ import 'package:flutter/material.dart' hide CarouselController;
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 
 import '../../models/quetions_model.dart';
+import '../../utils/assets.dart';
 import '../../utils/constants.dart';
 import 'setup_loading_screen.dart';
 
@@ -32,22 +34,60 @@ class QuesAnsPage extends StatefulWidget {
 // enum QuestionType { single, multi }
 
 final List<QuestionsModel> questionnaire = [
-  QuestionsModel(id: 'q1', title: "What's your gender?", type: QuestionType.single, options: ["🧑‍🦰Male", "👩‍🦰Female", "⚧ Non-binary"]),
-  QuestionsModel(id: 'q2', title: "What's your age?", type: QuestionType.single, options: ["18-24", "25-34", "35-44", "45-54", "55+"]),
+  QuestionsModel(
+    id: 'q1',
+    image: AppAssets.receiptQue1Img,
+    alignCenter: true,
+    title: "What's your gender?",
+    type: QuestionType.single,
+    textBig: true,
+    options: ["🧑 Male", "👩 Female", " Non-binary"],
+    optionsImages: [
+      null,
+      null,
+      Image.asset(AppAssets.genderIc, height: Get.height * 0.037),
+    ],
+  ),
+  QuestionsModel(
+    id: 'q2',
+    image: AppAssets.receiptQue2Img,
+    alignCenter: true,
+    textBig: true,
+    title: "What's your age?",
+    type: QuestionType.single,
+    options: ["18-24", "25-34", "35-44", "45-54", "55+"],
+  ),
   QuestionsModel(
     id: 'q3',
     title: "How many receipts do you deal with monthly?",
     type: QuestionType.single,
     options: ['📊 1-10 receipts', '📊 10-25 receipts', '📊 25-50 receipts', '📊📊 50-100 receipts', '📊📊📊 100+ receipts'],
+    optionsImages: [
+      Image.asset(AppAssets.receiptStackIc, height: Get.height * 0.059),
+      Image.asset(AppAssets.receiptStack2Ic, height: Get.height * 0.059),
+      Image.asset(AppAssets.receiptStack2Ic, height: Get.height * 0.059),
+      Image.asset(AppAssets.receiptStack3Ic, height: Get.height * 0.059),
+      Image.asset(AppAssets.receiptStack4Ic, height: Get.height * 0.059),
+    ],
   ),
   QuestionsModel(
     id: 'q4',
+    image: AppAssets.receiptQue4Img,
     title: "Where did you hear about us?",
     type: QuestionType.single,
     options: ['Friend or family', 'Tiktok', 'Instagram', 'Google/App Store', 'Reddit/Online Community', 'Youtube/Podcast'],
+    optionsImages: [
+      Icon(Icons.people, color: AppColors.primary, size: Get.height * 0.039),
+      Image.asset(AppAssets.tikTokIc, color: AppColors.primary, height: Get.height * 0.036),
+      Image.asset(AppAssets.instaIc, color: AppColors.primary, height: Get.height * 0.036),
+      Image.asset(AppAssets.googleIc, color: AppColors.primary, height: Get.height * 0.036),
+      Image.asset(AppAssets.redditIc, color: AppColors.primary, height: Get.height * 0.036),
+      Image.asset(AppAssets.ytIc, color: AppColors.primary, height: Get.height * 0.032),
+    ],
   ),
   QuestionsModel(
     id: 'q5',
+    image: AppAssets.receiptQue5Img,
     title: "What have you tried before?",
     type: QuestionType.multi,
     options: [
@@ -61,12 +101,14 @@ final List<QuestionsModel> questionnaire = [
   ),
   QuestionsModel(
     id: 'q6',
+    image: AppAssets.receiptQue6Img,
     title: "What's your dream outcome?",
     type: QuestionType.multi,
     options: ['Save money on taxes', 'Organize my finances', 'Automate expense tracking', 'Simplify business reporting', 'Never lose a receipt', 'Achieve financial clarity'],
   ),
   QuestionsModel(
     id: 'q7',
+    image: AppAssets.receiptQue7Img,
     title: "What's your biggest struggle with receipts right now?",
     type: QuestionType.multi,
     options: [
@@ -80,12 +122,14 @@ final List<QuestionsModel> questionnaire = [
   ),
   QuestionsModel(
     id: 'q8',
+    image: AppAssets.receiptQue8Img,
     title: "How does this make you feel?",
     type: QuestionType.multi,
     options: ["😟 Stressed and anxious", "😩 Guilty and behind", "👎 Frustrated and overwhelmed", "💰 Worried about money", "😳 Embarrassed by my disorganization", "🧁 Afraid of missing deductions"],
   ),
   QuestionsModel(
     id: 'q9',
+    image: AppAssets.receiptQue9Img,
     title: "What have you lost because of this?",
     type: QuestionType.multi,
     options: [
@@ -99,6 +143,7 @@ final List<QuestionsModel> questionnaire = [
   ),
   QuestionsModel(
     id: 'q10',
+    image: AppAssets.receiptQue10Img,
     title: "What would make receipt tracking actually work for you?",
     type: QuestionType.multi,
     max: 3,
@@ -112,6 +157,7 @@ final List<QuestionsModel> questionnaire = [
       "No manual data entry",
     ],
   ),
+  QuestionsModel(id: 'q11', image: AppAssets.thankYouImg, title: "Thank you for trusting us", type: QuestionType.single, max: 1, options: []),
   // Question(
   //   id: 'q1',
   //   title: 'What brings you here today?',
@@ -221,7 +267,11 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
     Get.offAll(() => SetupLoadingScreen());
   }
 
-  void _handleContinue() async{
+  void _handleContinue() async {
+    if (_currentIndex == questionnaire.length - 1) {
+      await _handleSkip();
+      return;
+    }
     final list = (answers[current.id] as List<String>?) ?? [];
     if (list.isEmpty) {
       MySnackBar.warningSnackBar(title: "", message: 'Please select at least one option to continue.');
@@ -276,19 +326,6 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // Skip
-            // Row(
-            //   mainAxisAlignment: MainAxisAlignment.end,
-            //   children: [
-            //     TextButton(
-            //       onPressed: _handleSkip,
-            //       child: const Text(
-            //         'Skip',
-            //         style: TextStyle(fontSize: 16, color: Color(0xFF6C3DF4), fontWeight: FontWeight.w500),
-            //       ),
-            //     ),
-            //   ],
-            // ),
             const SizedBox(height: 28),
             // Dots indicator
             SizedBox(
@@ -315,7 +352,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                   pageSnapping: false,
                   scrollPhysics: NeverScrollableScrollPhysics(),
                   enlargeCenterPage: false,
-                  height: Get.height * 0.7,
+                  height: Get.height * 0.8,
                   onPageChanged: (index, reason) {
                     setState(() {
                       _currentIndex = index;
@@ -326,28 +363,74 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                 itemCount: questionnaire.length,
                 itemBuilder: (context, index, realIndex) {
                   final current = questionnaire[index];
+
+                  if (index == questionnaire.length - 1) {
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(height: 6),
+                        if (current.image != null) Image.asset(current.image.toString(), width: Get.width * 0.4, fit: BoxFit.contain),
+                        SizedBox(height: 12),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            current.title.toString(),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: (index != questionnaire.length - 1) ? Get.height * 0.027 : Get.height * 0.024, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        if (current.max != null) SizedBox(height: 8),
+                        if (current.max != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              "Now let's personalize ReceiptSync for you...",
+                              style: TextStyle(fontSize: Get.height * 0.016, color: Colors.grey, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                      ],
+                    );
+                  }
+
                   return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      SizedBox(height: 6),
+                      if (current.image != null) Image.asset(current.image.toString(), width: Get.width * 0.36, fit: BoxFit.contain),
                       SizedBox(height: 12),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(current.title.toString(), style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Text(
+                          current.title.toString(),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: (index != questionnaire.length - 2) ? Get.height * 0.034 : Get.height * 0.024, fontWeight: FontWeight.bold),
+                        ),
                       ),
-                      if(current.max!=null)SizedBox(height: 8),
-                      if(current.max!=null)Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text("Pick your top ${current.max}", style: TextStyle(fontSize: 16,color: Colors.grey, fontWeight: FontWeight.w500)),
-                      ),
-                      SizedBox(height: 12),
-                      if (index != questionnaire.length - 1)
+                      if (current.max != null) SizedBox(height: 8),
+                      if (current.max != null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            "Pick your top ${current.max}",
+                            style: TextStyle(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      SizedBox(height: Get.height * 0.039),
+                      if (index == 3 || index == 7)
                         Expanded(
-                          child: ListView.separated(
+                          child: GridView.builder(
                             itemCount: current.options.length,
                             padding: EdgeInsets.symmetric(horizontal: 16),
-                            separatorBuilder: (_, __) => SizedBox(height: 10),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: current.textBig ? 17 / 9 : 18.5 / 9,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10,
+                            ),
                             itemBuilder: (context, idx) {
                               final opt = current.options[idx];
+                              final optImg = current.optionsImages?[idx];
                               final selected = isSelected(opt);
 
                               return GestureDetector(
@@ -359,16 +442,25 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                                     border: Border.all(color: selected ? Colors.deepPurple : Colors.grey.shade300, width: selected ? 1 : 1.0),
                                     boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
                                   ),
-                                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
                                   child: Row(
+                                    mainAxisAlignment: current.alignCenter ? MainAxisAlignment.center : MainAxisAlignment.start,
                                     children: [
-                                      Icon(
-                                        current.type == QuestionType.single ? (selected ? Icons.check_circle : Icons.radio_button_off) : (selected ? Icons.check_box : Icons.check_box_outline_blank),
-                                        color: selected ? Colors.deepPurple : Colors.grey,
-                                      ),
-                                      SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(opt, style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+                                      if (current.showCheck ?? (current.type != QuestionType.single))
+                                        Icon(
+                                          current.type == QuestionType.single ? (selected ? Icons.check_circle : Icons.radio_button_off) : (selected ? Icons.check_box : Icons.check_box_outline_blank),
+                                          color: selected ? Colors.deepPurple : Colors.grey,
+                                        ),
+                                      if (optImg != null) Padding(padding: const EdgeInsets.only(left: 8.0), child: optImg),
+                                      Flexible(
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: Text(
+                                            opt,
+                                            textAlign: current.alignCenter ? TextAlign.center : TextAlign.start,
+                                            style: TextStyle(fontWeight: FontWeight.w500, fontSize: current.textBig ? Get.height * 0.017 : Get.height * 0.015),
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -379,12 +471,13 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                         )
                       else
                         Expanded(
-                          child: GridView.builder(
+                          child: ListView.separated(
                             itemCount: current.options.length,
                             padding: EdgeInsets.symmetric(horizontal: 16),
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 16 / 9, mainAxisSpacing: 10, crossAxisSpacing: 10),
-                            itemBuilder: (context, index) {
-                              final opt = current.options[index];
+                            separatorBuilder: (_, __) => SizedBox(height: 12),
+                            itemBuilder: (context, idx) {
+                              final opt = current.options[idx];
+                              final optImg = current.optionsImages?[idx];
                               final selected = isSelected(opt);
 
                               return GestureDetector(
@@ -398,18 +491,22 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                                   ),
                                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: current.alignCenter ? MainAxisAlignment.center : MainAxisAlignment.start,
                                     children: [
-                                      Expanded(
-                                        child: Text(opt, style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
-                                      ),
+                                      if (current.showCheck ?? (current.type != QuestionType.single))
+                                        Icon(
+                                          current.type == QuestionType.single ? (selected ? Icons.check_circle : Icons.radio_button_off) : (selected ? Icons.check_box : Icons.check_box_outline_blank),
+                                          color: selected ? Colors.deepPurple : Colors.grey,
+                                        ),
                                       SizedBox(width: 12),
-                                      Icon(
-                                        // current.type == QuestionType.single
-                                        //     ?
-                                        (selected ? Icons.check_circle : Icons.radio_button_off),
-                                        // : (selected ? Icons.check_box : Icons.check_box_outline_blank),
-                                        color: selected ? Colors.deepPurple : Colors.grey,
+                                      if (optImg != null) optImg,
+                                      SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          opt,
+                                          textAlign: current.alignCenter ? TextAlign.center : TextAlign.start,
+                                          style: TextStyle(fontWeight: FontWeight.w500, fontSize: current.textBig ? Get.height * 0.021 : Get.height * 0.018),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -418,15 +515,29 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                             },
                           ),
                         ),
+                      SizedBox(height: 24),
                     ],
                   );
                 },
               ),
             ),
 
-            const SizedBox(height: 24),
+            // const SizedBox(height: 24),
 
             // Continue button
+            if (_currentIndex == questionnaire.length - 1)
+              Container(
+                margin: EdgeInsets.only(left: 15, right: 15, bottom: 8),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    Icon(Icons.lock, color: AppColors.primary),
+                    Expanded(
+                      child: Text("Your privacy and security matter to us. We promise to always keep your personal information private and secure.", style: TextStyle(fontSize: Get.height * 0.0125)),
+                    ),
+                  ],
+                ),
+              ),
             Container(
               width: double.infinity,
               height: 50,

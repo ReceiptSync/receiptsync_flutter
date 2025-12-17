@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-import '../auth/register_via_social.dart';
+import 'package:receipt_sync/screens/onboarding_screens/summary_screen.dart';
 
 class SetupLoadingScreen extends StatefulWidget {
   const SetupLoadingScreen({super.key});
@@ -50,7 +49,7 @@ class _SetupLoadingScreenState extends State<SetupLoadingScreen> {
 
   void _goNext() {
     Future.delayed(const Duration(milliseconds: 300), () {
-      Get.offAll(() => const RegisterViaSocialScreen());
+      Get.offAll(() => const SummaryScreen());
     });
   }
 
