@@ -39,12 +39,12 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 Text(
                   'Imagine this...',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: Get.height * 0.024, fontWeight: FontWeight.bold, color: Colors.black),
+                  style: TextStyle(fontSize: Get.height * 0.028, fontWeight: FontWeight.bold, color: Colors.black),
                 ),
                 Text(
-                  'Based on your answer ReceiptSync will',
+                  'Based on your answer ReceiptSync will:',
                   textAlign: TextAlign.start,
-                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: FontWeight.w500, color: Colors.grey.shade600),
+                  style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w500, color: Colors.grey.shade600),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -55,7 +55,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       child: Text(
                         'Save you 8 hours per month (no more manual entry)',
                         textAlign: TextAlign.start,
-                        style: TextStyle(fontSize: Get.height * 0.015, fontWeight: FontWeight.w500, color: Colors.black),
+                        style: TextStyle(fontSize: Get.height * 0.019, fontWeight: FontWeight.w500, color: Colors.black),
                       ),
                     ),
                   ],
@@ -68,7 +68,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       child: Text(
                         'Never lose a receipt again (everything auto-backed up)',
                         textAlign: TextAlign.start,
-                        style: TextStyle(fontSize: Get.height * 0.015, fontWeight: FontWeight.w500, color: Colors.black),
+                        style: TextStyle(fontSize: Get.height * 0.019, fontWeight: FontWeight.w500, color: Colors.black),
                       ),
                     ),
                   ],
@@ -81,7 +81,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       child: Text(
                         'Be tax-ready year-round (organized by category)',
                         textAlign: TextAlign.start,
-                        style: TextStyle(fontSize: Get.height * 0.015, fontWeight: FontWeight.w500, color: Colors.black),
+                        style: TextStyle(fontSize: Get.height * 0.019, fontWeight: FontWeight.w500, color: Colors.black),
                       ),
                     ),
                   ],
@@ -94,7 +94,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       child: Text(
                         'Give you peace of mind (know exactly where your money goes)',
                         textAlign: TextAlign.start,
-                        style: TextStyle(fontSize: Get.height * 0.015, fontWeight: FontWeight.w500, color: Colors.black),
+                        style: TextStyle(fontSize: Get.height * 0.019, fontWeight: FontWeight.w500, color: Colors.black),
                       ),
                     ),
                   ],
@@ -103,12 +103,12 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 Text(
                   "That's 96 hours back per year.",
                   textAlign: TextAlign.start,
-                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: FontWeight.bold, color: Colors.black),
+                  style: TextStyle(fontSize: Get.height * 0.021, fontWeight: FontWeight.bold, color: Colors.black),
                 ),
                 Text(
                   " What would you do with that time?",
                   textAlign: TextAlign.start,
-                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: FontWeight.w500, color: Colors.black),
+                  style: TextStyle(fontSize: Get.height * 0.021, fontWeight: FontWeight.w500, color: Colors.black),
                 ),
               ],
             ),

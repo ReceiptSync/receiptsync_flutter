@@ -84,7 +84,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               // ),
 
               //
-              Expanded(child: Image.asset(AppAssets.getStartedImg, height: Get.height * 0.5)),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(46),
+                  child: Image.asset(AppAssets.onboardingGif, height: Get.height * 0.5),
+                ),
+              ),
               const SizedBox(height: 18),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: Get.width * 0.12),

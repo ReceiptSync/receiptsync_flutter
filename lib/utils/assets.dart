@@ -1,5 +1,8 @@
 class AppAssets {
   ///Icons
+  static const String onboardingGif = "assets/images/onboarding.gif";
+
+  ///Icons
   static const String logo = "assets/images/zivah-logo.png";
   static const String homeHeader = "assets/images/bottomNavBar-header.png";
   static const String googleIc = "assets/icons/google.png";

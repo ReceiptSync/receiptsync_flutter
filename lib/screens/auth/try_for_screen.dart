@@ -35,7 +35,7 @@ class _TryForScreenState extends State<TryForScreen> {
                 child: Text(
                   "✓ No Commitment - Cancel Anytime",
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.black, fontSize: Get.height * 0.018, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: Colors.black, fontSize: Get.height * 0.019, fontWeight: FontWeight.bold),
                 ),
               ),
 
@@ -86,14 +86,17 @@ class _TryForScreenState extends State<TryForScreen> {
                   child: Text(
                     'Try for \$0.00',
                     // _currentIndex == _slides.length - 1 ? 'Get Started' : 'Continue',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
                   ),
                 ),
               ),
 
               // signin
               const SizedBox(height: 14),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text("Just \$4.99 per month")]),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [Text("Just \$4.99 per month", style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))],
+              ),
 
               const SizedBox(height: 18),
             ],

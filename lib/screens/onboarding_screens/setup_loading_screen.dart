@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/screens/onboarding_screens/summary_screen.dart';
+import 'package:receipt_sync/utils/global.dart';
 
 class SetupLoadingScreen extends StatefulWidget {
   const SetupLoadingScreen({super.key});
@@ -162,7 +163,7 @@ class _SetupRow extends StatelessWidget {
 
     switch (state) {
       case SetupState.done:
-        icon = const Icon(Icons.check_circle, size: 22, color: Colors.black);
+        icon = const Icon(Icons.check_circle, size: 22, color: AppColors.primary);
         break;
       case SetupState.loading:
         icon = const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2));

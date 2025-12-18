@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/login_controller.dart';
+import '../../utils/assets.dart';
 
 class SocialProofScreen extends StatefulWidget {
   const SocialProofScreen({super.key});
@@ -46,7 +47,15 @@ class _SocialProofScreenState extends State<SocialProofScreen> {
             const SizedBox(height: 16),
 
             /// Avatars
-            Center(child: const _AvatarRow()),
+            Center(
+              child: const OverlappingRow(
+                items: [
+                  _Avatar(left: -40, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869141.jpg'),
+                  _Avatar(left: -15, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80'),
+                  _Avatar(left: 10, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869145.jpg'),
+                ],
+              ),
+            ),
 
             const SizedBox(height: 24),
 
@@ -105,7 +114,7 @@ class _RatingCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.emoji_events_outlined, size: 22),
+          Image.asset(AppAssets.ratingsLeafLeftIc, height: 70),
 
           const SizedBox(width: 12),
 
@@ -128,7 +137,7 @@ class _RatingCard extends StatelessWidget {
 
           const SizedBox(width: 12),
 
-          const Icon(Icons.emoji_events_outlined, size: 22),
+          Image.asset(AppAssets.ratingsLeafRightIc, height: 70),
         ],
       ),
     );
@@ -166,6 +175,26 @@ class _AvatarRow extends StatelessWidget {
   }
 }
 
+class OverlappingRow extends StatelessWidget {
+  final List<Widget> items;
+  final double overlap; // how much they overlap
+
+  const OverlappingRow({super.key, required this.items, this.overlap = 27});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 50, // height of items
+      width: 50 + (items.length - 1) * overlap,
+      child: Stack(
+        children: List.generate(items.length, (index) {
+          return Positioned(left: index * overlap, child: items[index]);
+        }),
+      ),
+    );
+  }
+}
+
 class _Avatar extends StatelessWidget {
   final double left;
   final String image;
@@ -174,7 +203,16 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CircleAvatar(radius: 20, backgroundImage: NetworkImage(image));
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: Colors.white, // border color
+          width: 2,
+        ),
+      ),
+      child: CircleAvatar(radius: 20, backgroundImage: NetworkImage(image), backgroundColor: Colors.blue),
+    );
   }
 }
 

@@ -61,13 +61,13 @@ final List<QuestionsModel> questionnaire = [
     id: 'q3',
     title: "How many receipts do you deal with monthly?",
     type: QuestionType.single,
-    options: ['📊 1-10 receipts', '📊 10-25 receipts', '📊 25-50 receipts', '📊📊 50-100 receipts', '📊📊📊 100+ receipts'],
+    options: ['📊  1-10 receipts', '📊  10-25 receipts', '📊  25-50 receipts', '📊📊  50-100 receipts', '📊📊📊  100+ receipts'],
     optionsImages: [
-      Image.asset(AppAssets.receiptStackIc, height: Get.height * 0.059),
-      Image.asset(AppAssets.receiptStack2Ic, height: Get.height * 0.059),
-      Image.asset(AppAssets.receiptStack2Ic, height: Get.height * 0.059),
-      Image.asset(AppAssets.receiptStack3Ic, height: Get.height * 0.059),
-      Image.asset(AppAssets.receiptStack4Ic, height: Get.height * 0.059),
+      Image.asset(AppAssets.receiptStackIc, height: Get.height * 0.065),
+      Image.asset(AppAssets.receiptStack2Ic, height: Get.height * 0.065),
+      Image.asset(AppAssets.receiptStack2Ic, height: Get.height * 0.065),
+      Image.asset(AppAssets.receiptStack3Ic, height: Get.height * 0.065),
+      Image.asset(AppAssets.receiptStack4Ic, height: Get.height * 0.065),
     ],
   ),
   QuestionsModel(
@@ -77,12 +77,12 @@ final List<QuestionsModel> questionnaire = [
     type: QuestionType.single,
     options: ['Friend or family', 'Tiktok', 'Instagram', 'Google/App Store', 'Reddit/Online Community', 'Youtube/Podcast'],
     optionsImages: [
-      Icon(Icons.people, color: AppColors.primary, size: Get.height * 0.039),
-      Image.asset(AppAssets.tikTokIc, color: AppColors.primary, height: Get.height * 0.036),
-      Image.asset(AppAssets.instaIc, color: AppColors.primary, height: Get.height * 0.036),
-      Image.asset(AppAssets.googleIc, color: AppColors.primary, height: Get.height * 0.036),
-      Image.asset(AppAssets.redditIc, color: AppColors.primary, height: Get.height * 0.036),
-      Image.asset(AppAssets.ytIc, color: AppColors.primary, height: Get.height * 0.032),
+      Icon(Icons.people, color: AppColors.primary, size: Get.height * 0.034),
+      Image.asset(AppAssets.tikTokIc, color: AppColors.primary, height: Get.height * 0.032),
+      Image.asset(AppAssets.instaIc, color: AppColors.primary, height: Get.height * 0.032),
+      Image.asset(AppAssets.googleIc, color: AppColors.primary, height: Get.height * 0.032),
+      Image.asset(AppAssets.redditIc, color: AppColors.primary, height: Get.height * 0.032),
+      Image.asset(AppAssets.ytIc, color: AppColors.primary, height: Get.height * 0.027),
     ],
   ),
   QuestionsModel(
@@ -336,7 +336,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                   questionnaire.length,
                   (index) => Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: _Dot(active: index <= _currentIndex),
+                    child: _Dot(passed: index < _currentIndex, active: index == _currentIndex),
                   ),
                 ),
               ),
@@ -404,7 +404,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                         child: Text(
                           current.title.toString(),
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: (index != questionnaire.length - 2) ? Get.height * 0.034 : Get.height * 0.024, fontWeight: FontWeight.bold),
+                          style: TextStyle(fontSize: (index != questionnaire.length - 2) ? Get.height * 0.036 : Get.height * 0.024, fontWeight: FontWeight.bold),
                         ),
                       ),
                       if (current.max != null) SizedBox(height: 8),
@@ -422,12 +422,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                           child: GridView.builder(
                             itemCount: current.options.length,
                             padding: EdgeInsets.symmetric(horizontal: 16),
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              childAspectRatio: current.textBig ? 17 / 9 : 18.5 / 9,
-                              mainAxisSpacing: 10,
-                              crossAxisSpacing: 10,
-                            ),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: (index == 7) ? 21 / 9 : 24 / 9, mainAxisSpacing: 10, crossAxisSpacing: 10),
                             itemBuilder: (context, idx) {
                               final opt = current.options[idx];
                               final optImg = current.optionsImages?[idx];
@@ -442,7 +437,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                                     border: Border.all(color: selected ? Colors.deepPurple : Colors.grey.shade300, width: selected ? 1 : 1.0),
                                     boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
                                   ),
-                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+                                  padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 6),
                                   child: Row(
                                     mainAxisAlignment: current.alignCenter ? MainAxisAlignment.center : MainAxisAlignment.start,
                                     children: [
@@ -451,14 +446,14 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                                           current.type == QuestionType.single ? (selected ? Icons.check_circle : Icons.radio_button_off) : (selected ? Icons.check_box : Icons.check_box_outline_blank),
                                           color: selected ? Colors.deepPurple : Colors.grey,
                                         ),
-                                      if (optImg != null) Padding(padding: const EdgeInsets.only(left: 8.0), child: optImg),
+                                      if (optImg != null) Padding(padding: const EdgeInsets.only(left: 6.0), child: optImg),
                                       Flexible(
                                         child: Padding(
-                                          padding: const EdgeInsets.only(left: 8.0),
+                                          padding: const EdgeInsets.only(left: 12.0),
                                           child: Text(
                                             opt,
                                             textAlign: current.alignCenter ? TextAlign.center : TextAlign.start,
-                                            style: TextStyle(fontWeight: FontWeight.w500, fontSize: current.textBig ? Get.height * 0.017 : Get.height * 0.015),
+                                            style: TextStyle(fontWeight: FontWeight.w500, fontSize: current.textBig ? Get.height * 0.021 : Get.height * 0.018),
                                           ),
                                         ),
                                       ),
@@ -480,6 +475,21 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                               final optImg = current.optionsImages?[idx];
                               final selected = isSelected(opt);
 
+                              var _start;
+                              var _end;
+
+                              if (index == 2) {
+                                final regExp = RegExp(r'(\d+\s*-\s*\d+|\d+\+)');
+                                final match = regExp.firstMatch(opt);
+
+                                if (match == null) {
+                                  return Text(opt);
+                                }
+
+                                _start = match.start;
+                                _end = match.end;
+                              }
+
                               return GestureDetector(
                                 onTap: () => toggleOption(opt),
                                 child: Container(
@@ -489,7 +499,14 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                                     border: Border.all(color: selected ? Colors.deepPurple : Colors.grey.shade300, width: selected ? 1 : 1.0),
                                     boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
                                   ),
-                                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: index < 2
+                                        ? (current.type != QuestionType.single)
+                                              ? 18
+                                              : 14
+                                        : 6,
+                                    horizontal: 12,
+                                  ),
                                   child: Row(
                                     mainAxisAlignment: current.alignCenter ? MainAxisAlignment.center : MainAxisAlignment.start,
                                     children: [
@@ -500,14 +517,28 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                                         ),
                                       SizedBox(width: 12),
                                       if (optImg != null) optImg,
-                                      SizedBox(width: 6),
-                                      Flexible(
-                                        child: Text(
-                                          opt,
-                                          textAlign: current.alignCenter ? TextAlign.center : TextAlign.start,
-                                          style: TextStyle(fontWeight: FontWeight.w500, fontSize: current.textBig ? Get.height * 0.021 : Get.height * 0.018),
-                                        ),
-                                      ),
+                                      if (optImg != null) SizedBox(width: 12),
+                                      index == 2
+                                          ? RichText(
+                                              text: TextSpan(
+                                                style: TextStyle(color: Colors.black, fontSize: Get.height * 0.019),
+                                                children: [
+                                                  TextSpan(text: opt.substring(0, _start)),
+                                                  TextSpan(
+                                                    text: opt.substring(_start, _end),
+                                                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.deepPurple.shade700),
+                                                  ),
+                                                  TextSpan(text: opt.substring(_end)),
+                                                ],
+                                              ),
+                                            )
+                                          : Flexible(
+                                              child: Text(
+                                                opt,
+                                                textAlign: current.alignCenter ? TextAlign.center : TextAlign.start,
+                                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: current.textBig ? Get.height * 0.022 : Get.height * 0.019),
+                                              ),
+                                            ),
                                     ],
                                   ),
                                 ),
@@ -634,19 +665,24 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
 
 class _Dot extends StatelessWidget {
   final bool active;
+  final bool passed;
 
-  const _Dot({Key? key, required this.active}) : super(key: key);
+  const _Dot({Key? key, required this.active, required this.passed}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      width: active ? 50 : 18,
+      width: passed
+          ? 20
+          : active
+          ? 50
+          : 18,
       height: 5,
       decoration: BoxDecoration(
         // shape: BoxShape.circle,
         borderRadius: BorderRadius.circular(20),
-        color: active ? const Color(0xFF6C3DF4) : const Color(0xFFD0D0D0),
+        color: (active || passed) ? const Color(0xFF6C3DF4) : const Color(0xFFD0D0D0),
       ),
     );
   }
