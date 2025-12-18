@@ -501,9 +501,9 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                                   ),
                                   padding: EdgeInsets.symmetric(
                                     vertical: index < 2
-                                        ? (current.type != QuestionType.single)
-                                              ? 18
-                                              : 14
+                                        ? 14
+                                        : (current.type == QuestionType.multi)
+                                        ? 10
                                         : 6,
                                     horizontal: 12,
                                   ),
