@@ -1,6 +1,6 @@
 class AppAssets {
   ///Icons
-  static const String onboardingGif = "assets/images/onboarding.gif";
+  // static const String onboardingGif = "assets/images/onboarding.gif";
 
   ///Icons
   static const String logo = "assets/images/zivah-logo.png";
@@ -48,4 +48,9 @@ class AppAssets {
   static const String thankYouImg = "assets/images/thank_you_img.png";
   static const String joyImg = "assets/images/joy.gif";
   static const String doneImg = "assets/images/done.gif";
+
+  // static const String getStartedVid = "assets/images/sdasadd.mp4";
+  // static const String getStartedVid2 = "assets/images/onboarding_vid.mp4";
+  // static const String getStartedVid3 = "assets/images/onborarding_vid3.mp4";
+  static const String getStartedVid4 = "assets/images/onboarding_vid4.mp4";
 }

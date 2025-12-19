@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:receipt_sync/screens/onboarding_screens/ques_ans_page.dart';
 import 'package:receipt_sync/utils/global.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../utils/assets.dart';
 import '../../utils/constants.dart';
@@ -19,6 +20,7 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final CarouselSliderController _carouselController = CarouselSliderController();
   int _currentIndex = 0;
+  late VideoPlayerController _controller;
 
   final List<_OnboardingData> _slides = const [
     _OnboardingData(
@@ -41,6 +43,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       circleColor: Color(0xFF81C784),
     ),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.asset(AppAssets.getStartedVid4)
+      ..initialize().then((_) {
+        _controller.play();
+        _controller.setLooping(true);
+        // Ensure the first frame is shown after the video is initialized, even before the play button has been pressed.
+        setState(() {});
+      });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,10 +100,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               //
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(46),
-                  child: Image.asset(AppAssets.onboardingGif, height: Get.height * 0.5),
+                  borderRadius: BorderRadius.circular(50),
+                  child: AspectRatio(aspectRatio: _controller.value.aspectRatio, child: VideoPlayer(_controller)),
+                  // child: Image.asset(AppAssets.onboardingGif, height: Get.height * 0.5),
                 ),
               ),
+              // Expanded(
+              //   child: Stack(
+              //     alignment: Alignment.center,
+              //     // fit: StackFit.expand,
+              //     children: [
+              //       Expanded(
+              //         child: ClipRRect(
+              //           borderRadius: BorderRadius.circular(46),
+              //           child: AspectRatio(aspectRatio: _controller.value.aspectRatio, child: VideoPlayer(_controller)),
+              //           // child: Image.asset(AppAssets.onboardingGif, height: Get.height * 0.5),
+              //         ),
+              //       ),
+              //       Container(
+              //         width: _controller.value.size.width,
+              //         height: _controller.value.size.height,
+              //         decoration: BoxDecoration(
+              //           border: Border.symmetric(
+              //             horizontal: BorderSide(width: _controller.value.size.width * 0.07, color: Colors.white),
+              //             vertical: BorderSide(width: _controller.value.size.height * 0.3, color: Colors.white),
+              //           ),
+              //           borderRadius: BorderRadius.circular(45),
+              //           color: Colors.transparent,
+              //         ),
+              //       ),
+              //       Container(
+              //         margin: EdgeInsets.symmetric(vertical: _controller.value.size.width * 0.06, horizontal: _controller.value.size.height * 0.29),
+              //         width: _controller.value.size.width,
+              //         height: _controller.value.size.height,
+              //         decoration: BoxDecoration(
+              //           border: Border.all(color: Colors.white),
+              //           borderRadius: BorderRadius.circular(45),
+              //           color: Colors.transparent,
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
               const SizedBox(height: 18),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: Get.width * 0.12),
