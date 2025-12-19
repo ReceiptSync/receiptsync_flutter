@@ -84,6 +84,7 @@ class AuthService {
         fullName = familyName.trim();
       }
       // Final return with safe fallback
+      print(jsonEncode({"email": email ?? "", "name": fullName ?? ""}));
       return {"email": email ?? "", "name": fullName ?? ""};
     } catch (e) {
       print(e);

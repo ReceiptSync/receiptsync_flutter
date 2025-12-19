@@ -75,7 +75,7 @@ final List<QuestionsModel> questionnaire = [
     image: AppAssets.receiptQue4Img,
     title: "Where did you hear about us?",
     type: QuestionType.single,
-    options: ['Friend or family', 'Tiktok', 'Instagram', 'Google/App Store', 'Reddit/Online Community', 'Youtube/Podcast'],
+    options: ['Friend or family', 'Tiktok', 'Instagram', 'Google/App Store', 'Reddit/Online Community', 'Youtube/Podcast', 'X/Twitter', 'Other'],
     optionsImages: [
       Icon(Icons.people, color: AppColors.primary, size: Get.height * 0.034),
       Image.asset(AppAssets.tikTokIc, color: AppColors.primary, height: Get.height * 0.032),
@@ -83,6 +83,8 @@ final List<QuestionsModel> questionnaire = [
       Image.asset(AppAssets.googleIc, color: AppColors.primary, height: Get.height * 0.032),
       Image.asset(AppAssets.redditIc, color: AppColors.primary, height: Get.height * 0.032),
       Image.asset(AppAssets.ytIc, color: AppColors.primary, height: Get.height * 0.027),
+      Image.asset(AppAssets.xIc, color: AppColors.primary, height: Get.height * 0.027),
+      Image.asset(AppAssets.otherIc, color: AppColors.primary, height: Get.height * 0.027),
     ],
   ),
   QuestionsModel(
@@ -274,7 +276,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
     }
     final list = (answers[current.id] as List<String>?) ?? [];
     if (list.isEmpty) {
-      MySnackBar.warningSnackBar(title: "", message: 'Please select at least one option to continue.');
+      MySnackBar.warningSnackBar(title: "", message: current.type == QuestionType.single ? 'Please select an option to continue.' : 'Please select at least one option to continue.');
       return;
     }
     if (_currentIndex < questionnaire.length - 1) {

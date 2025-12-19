@@ -19,6 +19,8 @@ class AppAssets {
   static const String redditIc = "assets/icons/reddit_ic.png";
   static const String tikTokIc = "assets/icons/tik_tok_ic.png";
   static const String instaIc = "assets/icons/insta_ic.png";
+  static const String xIc = "assets/icons/x_ic.png";
+  static const String otherIc = "assets/icons/other_social_ic.png";
 
   /// Images
   static const String getStartedImg = "assets/images/get_started_img.png";
