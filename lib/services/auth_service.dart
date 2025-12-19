@@ -70,7 +70,12 @@ class AuthService {
 
       // Create an OAuth credential for Firebase
       final oauthCredential = OAuthProvider('apple.com').credential(idToken: appleCredential.identityToken, rawNonce: rawNonce, accessToken: appleCredential.authorizationCode);
+      // print((oauthCredential));
+      // print((appleCredential));
       var cred = await _auth.signInWithCredential(oauthCredential);
+      // print((cred.user));
+      // print((cred.additionalUserInfo));
+      // print((cred.credential));
       String? email = cred.user?.email;
       String? givenName = appleCredential.givenName;
       String? familyName = appleCredential.familyName;

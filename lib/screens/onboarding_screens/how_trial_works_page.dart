@@ -215,11 +215,11 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
               children: [
                 Text(
                   title,
-                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: isSelected ? FontWeight.bold : FontWeight.w600),
+                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: isSelected ? FontWeight.bold : FontWeight.w500),
                 ),
                 Text(
                   subtitle,
-                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: isSelected ? FontWeight.bold : FontWeight.w600),
+                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: isSelected ? FontWeight.bold : FontWeight.w500),
                 ),
               ],
             ),
