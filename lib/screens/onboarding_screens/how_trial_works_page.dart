@@ -6,10 +6,22 @@ import 'package:receipt_sync/utils/global.dart';
 
 import '../bottomNavBar/bottom_nav_screen.dart';
 
-class TrialTimelinePage extends StatelessWidget {
+class TrialTimelinePage extends StatefulWidget {
   const TrialTimelinePage({super.key});
 
-  Widget stepItem({required IconData icon, required String title, required String subtitle, bool isLast = false}) {
+  @override
+  State<TrialTimelinePage> createState() => _TrialTimelinePageState();
+}
+
+// class PurchaseItem{
+//   final
+//   PurchaseItem();
+// }
+
+class _TrialTimelinePageState extends State<TrialTimelinePage> {
+  String itemSelected = "4.99";
+
+  Widget stepItem({required IconData icon, required String title, required String subtitle, bool isLast = false, String? value}) {
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,10 +51,25 @@ class TrialTimelinePage extends StatelessWidget {
                   style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w700, color: Colors.black87),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  subtitle,
-                  style: TextStyle(fontSize: Get.height * 0.018, color: Colors.black54),
-                ),
+                if (value != null)
+                  RichText(
+                    text: TextSpan(
+                      style: TextStyle(fontSize: Get.height * 0.018, color: Colors.black54),
+                      children: [
+                        TextSpan(text: "You'll be charged "),
+                        TextSpan(
+                          text: "\$${itemSelected}",
+                          style: TextStyle(fontSize: Get.height * 0.018, color: Colors.black, fontWeight: FontWeight.bold),
+                        ),
+                        TextSpan(text: "/month on [date]. Cancel anytime before to avoid charges."),
+                      ],
+                    ),
+                  )
+                else
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: Get.height * 0.018, color: Colors.black54),
+                  ),
               ],
             ),
           ),
@@ -110,17 +137,35 @@ class TrialTimelinePage extends StatelessWidget {
                           const SizedBox(height: 6),
                           stepItem(icon: Icons.notifications, title: 'In 6 days', subtitle: 'Get a reminder your trial is about to end'),
                           const SizedBox(height: 6),
-                          stepItem(icon: Icons.credit_card, title: 'In 7 days', subtitle: "You'll be charged \$9.99/month on [date]. Cancel anytime before to avoid charges.", isLast: true),
+                          stepItem(
+                            icon: Icons.credit_card,
+                            title: 'In 7 days',
+                            value: itemSelected,
+                            subtitle: "You'll be charged \$${itemSelected}/month on [date]. Cancel anytime before to avoid charges.",
+                            isLast: true,
+                          ),
                         ],
                       ),
                     ),
 
                     const SizedBox(height: 10),
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: _component(title: "Monthly", subtitle: "\$4.99/mon", isSelected: itemSelected == "4.99", onTap: () => setState(() => itemSelected = "4.99")),
+                        ),
+                        Expanded(
+                          child: _component(title: "Yearly", subtitle: "\$2.99/mon", isSelected: itemSelected == "2.99", onTap: () => setState(() => itemSelected = "2.99")),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
 
                     // Continue CTA
                     SizedBox(
                       width: double.infinity,
-                      height: 40,
+                      // height: 40,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
@@ -129,7 +174,10 @@ class TrialTimelinePage extends StatelessWidget {
                         onPressed: () {
                           Get.offAll(() => BottomNavScreen());
                         },
-                        child: const Text('Continue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        child: Text(
+                          'Continue',
+                          style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ),
                   ],
@@ -141,4 +189,45 @@ class TrialTimelinePage extends StatelessWidget {
       ),
     );
   }
+
+  // _component() {
+  _component({required String title, required String subtitle, required bool isSelected, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: isSelected ? AppColors.primary : Colors.grey.shade700, width: isSelected ? 1.5 : 1.0),
+          // boxShadow: isSelected ? [BoxShadow(color: primaryColor.withOpacity(0.1), blurRadius: 8, offset: const Offset(0, 4))] : [],
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            Icon(isSelected ? Icons.check_circle : Icons.circle_outlined, color: isSelected ? AppColors.primary : Colors.grey.shade700),
+            Column(
+              spacing: 2,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: isSelected ? FontWeight.bold : FontWeight.w600),
+                ),
+                Text(
+                  subtitle,
+                  style: TextStyle(fontSize: Get.height * 0.018, fontWeight: isSelected ? FontWeight.bold : FontWeight.w600),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  toggleOption(val) async {}
 }
