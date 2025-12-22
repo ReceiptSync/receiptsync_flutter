@@ -172,7 +172,7 @@ class HomeController extends GetxController {
     int? userId = await MySharedPref.readIntValue(AppConstants.userId);
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
 
-    homeScreenReceipts.removeWhere((e) => e.merchantId == receiptId);
+    scannedReceipts.removeWhere((e) => e.merchantId == receiptId);
 
     if (token == null) {
       return false;
