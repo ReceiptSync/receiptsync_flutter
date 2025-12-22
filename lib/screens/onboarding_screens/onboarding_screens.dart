@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../utils/assets.dart';
 import '../../utils/constants.dart';
+import '../auth/login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({Key? key}) : super(key: key);
@@ -217,7 +218,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   Text("Already have an account ? "),
                   InkWell(
-                    onTap: () {},
+                    onTap: () => Get.to(() => LoginScreen(from: "login")),
                     child: Text(
                       "Sign In",
                       style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),

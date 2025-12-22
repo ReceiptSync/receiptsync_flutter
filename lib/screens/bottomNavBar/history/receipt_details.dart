@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/models/repsonse/scan_receipt_data_responseModel.dart';
@@ -48,8 +50,33 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   @override
   void initState() {
     // TODO: implement initState
-
+    print(jsonEncode(widget.receipt.toJson()));
     super.initState();
+  }
+
+  void _onDeleteReceipt() {
+    // show confirmation or perform sign out
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Receipt'),
+        content: const Text('Are you sure you want to delete this receipt?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              // final _result = await
+              _homeController.deleteReceiptFun(widget.receipt.merchantId.toString());
+              // if (_result) {
+              Get.back();
+              // }
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -76,14 +103,12 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                   // edit
                   const SizedBox(width: 5),
                   // delete
-                  // if (widget.from == 'detail')
-                  //   InkWell(
-                  //     onTap: () {
-                  //       // delete action
-                  //     },
-                  //     borderRadius: BorderRadius.circular(20),
-                  //     child: Padding(padding: EdgeInsets.all(6.0), child: Icon(CupertinoIcons.delete, size: 24)),
-                  //   ),
+                  if (widget.from == 'detail')
+                    InkWell(
+                      onTap: _onDeleteReceipt,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Padding(padding: EdgeInsets.all(6.0), child: Icon(CupertinoIcons.delete, size: 24)),
+                    ),
                 ],
               ),
             ),

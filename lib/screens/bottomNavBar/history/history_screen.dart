@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -9,11 +7,6 @@ import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import '../../../models/repsonse/scan_receipt_data_responseModel.dart';
-import '../../../network/api_clients.dart';
-import '../../../network/api_constant.dart';
-import '../../../utils/constants.dart';
-import '../../../utils/shared_prefs.dart' show MySharedPref;
-
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -26,48 +19,44 @@ class _HistoryScreenState extends State<HistoryScreen> {
   // start with empty list — will be populated from API
   HomeController _homeController = Get.put(HomeController());
 
-  DateTime? from ;
-  DateTime? to ;
+  DateTime? from;
+
+  DateTime? to;
+
   String? category;
-  int page =1;
+  int page = 1;
   bool loading = false;
   ScrollController _scrollController = ScrollController();
-
 
   @override
   void initState() {
     super.initState();
     getData();
     _homeController.fetchCategories();
-    _scrollController.addListener((){
-      if(loading || _homeController.historyDataEnd ) return;
-      if(_scrollController.position.pixels == _scrollController.position.maxScrollExtent){
-        page +=1;
+    _scrollController.addListener(() {
+      if (loading || _homeController.historyDataEnd) return;
+      if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+        page += 1;
         getData();
       }
     });
-
-
   }
 
   getData() async {
-    if(_homeController.scannedReceipts.isEmpty)
-    setState(() {
-      loading = true;
-    });
-    await _homeController.fetchHistory(category:category,from: from,to: to,page: page );
-    if(mounted)
-    setState(() {
-      loading = false;
-    });
+    if (_homeController.scannedReceipts.isEmpty)
+      setState(() {
+        loading = true;
+      });
+    await _homeController.fetchHistory(category: category, from: from, to: to, page: page);
+    if (mounted)
+      setState(() {
+        loading = false;
+      });
   }
 
-
   Future<void> _onRefresh() async {
-    await _homeController.fetchHistory(category:category,from: from,to: to,page: page );
-    setState(() {
-
-    });
+    await _homeController.fetchHistory(category: category, from: from, to: to, page: page);
+    setState(() {});
   }
 
   @override
@@ -92,15 +81,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
                   InkWell(
                     onTap: () async {
-
-
-                      final result = await showFilterBottomSheet(
-                        context: context,
-                        initialFrom: from,
-                        initialTo: to,
-                        initialCategory: category,
-                        categories: _homeController.categories,
-                      );
+                      final result = await showFilterBottomSheet(context: context, initialFrom: from, initialTo: to, initialCategory: category, categories: _homeController.categories);
 
                       if (result != null) {
                         final DateTime? from = result['from'] as DateTime?;
@@ -111,10 +92,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         this.from = from;
                         this.to = to;
                         this.category = category;
-                        await _homeController.fetchHistory(category:category,from: from,to: to,page: page );
-                        setState(() {
-
-                        });
+                        await _homeController.fetchHistory(category: category, from: from, to: to, page: page);
+                        setState(() {});
                       } else {
                         print('Filter cancelled or reset');
                       }
@@ -130,7 +109,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                       child: const Icon(Icons.tune, size: 20, color: Colors.black54),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -139,40 +118,37 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _onRefresh,
-                child:
-                loading
+                child: loading
                     ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: const [
-                    SizedBox(height: 50),
-                    Center(child: CircularProgressIndicator()),
-                  ],
-                )
-                    :   _homeController.scannedReceipts.isEmpty && category == null&& from == null && to == null
-                    ?  EmptyHistoryPage()
-                :  _homeController.scannedReceipts.isEmpty
-                    ?
-                ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: const [
-                    SizedBox(height: 50),
-                    Center(child: Text("No history") ),
-                  ],
-                )
-
-                :
-                ListView.separated(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  itemCount: _homeController.scannedReceipts.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final item = _homeController.scannedReceipts[index];
-                    return _ReceiptCard(item: item);
-                  },
-                ),
-
-
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: const [
+                          SizedBox(height: 50),
+                          Center(child: CircularProgressIndicator()),
+                        ],
+                      )
+                    : _homeController.scannedReceipts.isEmpty && category == null && from == null && to == null
+                    ? EmptyHistoryPage()
+                    : _homeController.scannedReceipts.isEmpty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: const [
+                          SizedBox(height: 50),
+                          Center(child: Text("No history")),
+                        ],
+                      )
+                    : ListView.separated(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        itemCount: _homeController.scannedReceipts.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final item = _homeController.scannedReceipts[index];
+                          return _ReceiptCard(
+                            item: item,
+                            // onTap: () => Get.to(() => ReceiptDetailScreen(receipt: item, from: "detail"))!.then((value) => getData()),
+                          );
+                        },
+                      ),
               ),
             ),
           ],
@@ -181,17 +157,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-
   /// Shows a filter bottom sheet and returns a map:
   /// {'from': DateTime?, 'to': DateTime?, 'category': String?}
-  Future<Map<String, dynamic>?> showFilterBottomSheet({
-    required BuildContext context,
-    DateTime? initialFrom,
-    DateTime? initialTo,
-    String? initialCategory,
-    required List<String> categories,
-  })
-  {
+  Future<Map<String, dynamic>?> showFilterBottomSheet({required BuildContext context, DateTime? initialFrom, DateTime? initialTo, String? initialCategory, required List<String> categories}) {
     DateTime? from = initialFrom;
     DateTime? to = initialTo;
     String? category = initialCategory;
@@ -202,261 +170,211 @@ class _HistoryScreenState extends State<HistoryScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) {
         // Use StatefulBuilder to manage local state inside the sheet
-        return StatefulBuilder(builder: (context, setState) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            final TextStyle labelStyle = const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF212121));
+            final TextStyle valueStyle = const TextStyle(fontSize: 15, color: Color(0xFF424242));
 
+            // Single range picker that sets both `from` and `to`.
+            Future<void> pickRange(BuildContext ctx) async {
+              final DateTime now = DateTime.now();
+              final DateTimeRange? initialRange = DateTimeRange(start: from ?? now.subtract(Duration(days: 30)), end: to ?? now);
 
-          final TextStyle labelStyle = const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF212121),
-          );
-          final TextStyle valueStyle = const TextStyle(
-            fontSize: 15,
-            color: Color(0xFF424242),
-          );
+              final picked = await showDateRangePicker(context: ctx, initialDateRange: initialRange, firstDate: DateTime(2000), lastDate: DateTime.now());
 
-          // Single range picker that sets both `from` and `to`.
-          Future<void> pickRange(BuildContext ctx) async {
-            final DateTime now = DateTime.now();
-            final DateTimeRange? initialRange =
-                 DateTimeRange(start: from ?? now.subtract(Duration(days: 30)), end: to ?? now);
+              if (picked != null) {
+                setState(() {
+                  from = picked.start;
+                  to = picked.end;
+                });
+              }
+            }
 
-            final picked = await showDateRangePicker(
-              context: ctx,
-              initialDateRange: initialRange,
-              firstDate: DateTime(2000),
-              lastDate: DateTime.now(),
-            );
-
-            if (picked != null) {
+            void reset() {
               setState(() {
-                from = picked.start;
-                to = picked.end;
+                from = null;
+                to = null;
+                category = null;
               });
             }
-          }
 
-          void reset() {
-            setState(() {
-              from = null;
-              to = null;
-              category = null;
-            });
-          }
-
-          void apply() {
-            // basic validation: if both set, ensure from <= to
-            if (from != null && to != null && from!.isAfter(to!)) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Start date must be before end date')),
-              );
-              return;
+            void apply() {
+              // basic validation: if both set, ensure from <= to
+              if (from != null && to != null && from!.isAfter(to!)) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Start date must be before end date')));
+                return;
+              }
+              Navigator.of(context).pop({'from': from, 'to': to, 'category': category});
             }
-            Navigator.of(context).pop({
-              'from': from,
-              'to': to,
-              'category': category,
-            });
-          }
 
-          String rangeLabel() {
-            if (from == null && to == null) return 'Select from and to dates';
-            if (from != null && to == null) return formatDate(from!);
-            if (from == null && to != null) return formatDate(to!);
-            // both non-null
-            return '${formatDate(from!)} — ${formatDate(to!)}';
-          }
+            String rangeLabel() {
+              if (from == null && to == null) return 'Select from and to dates';
+              if (from != null && to == null) return formatDate(from!);
+              if (from == null && to != null) return formatDate(to!);
+              // both non-null
+              return '${formatDate(from!)} — ${formatDate(to!)}';
+            }
 
-          // sheet content
-          return DraggableScrollableSheet(
-            initialChildSize: 0.48,
-            minChildSize: 0.30,
-            maxChildSize: 0.9,expand: false,
-            builder: (context, scrollController) => Container(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-              ),
-              child: SingleChildScrollView(
-                controller: scrollController,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // drag handle
-                    Center(
-                      child: Container(
-                        width: 48,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE0E0E0),
-                          borderRadius: BorderRadius.circular(2),
+            // sheet content
+            return DraggableScrollableSheet(
+              initialChildSize: 0.48,
+              minChildSize: 0.30,
+              maxChildSize: 0.9,
+              expand: false,
+              builder: (context, scrollController) => Container(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                ),
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // drag handle
+                      Center(
+                        child: Container(
+                          width: 48,
+                          height: 4,
+                          decoration: BoxDecoration(color: const Color(0xFFE0E0E0), borderRadius: BorderRadius.circular(2)),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
+                      const SizedBox(height: 12),
 
-                    // Header row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Filters',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF212121),
+                      // Header row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Filters',
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF212121)),
                           ),
-                        ),
-                        TextButton(
-                          onPressed: reset,
-                          child: const Text(
-                            'Reset',
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Range selector row (single calendar)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => pickRange(context),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF4F6FA),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    "Date range",
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Color(0xFF9E9E9E),
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    rangeLabel(),
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF212121),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Category dropdown
-                    Text('Category', style: labelStyle),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFECECEC)),
-                        color: Colors.white,
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String?>(
-                          isExpanded: true,
-                          value: category,
-                          hint: const Text('Select category', style: TextStyle(color: Color(0xFF9E9E9E))),
-                          items: [
-                            DropdownMenuItem<String?>(value: null, child: Text('All')),
-                            ...categories.map((c) => DropdownMenuItem(
-                              value: c,
-                              child: Text(c),
-                            )),
-                          ],
-                          onChanged: (v) => setState(() => category = v),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Buttons
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.of(context).pop(null),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              side: const BorderSide(color: Color(0xFFE0E0E0)),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
+                          TextButton(
+                            onPressed: reset,
                             child: const Text(
-                              'Cancel',
-                              style: TextStyle(fontSize: 15, color: Color(0xFF616161)),
+                              'Reset',
+                              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: apply,
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              backgroundColor: AppColors.primary,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Range selector row (single calendar)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => pickRange(context),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                decoration: BoxDecoration(color: const Color(0xFFF4F6FA), borderRadius: BorderRadius.circular(16)),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      "Date range",
+                                      style: TextStyle(fontSize: 13, color: Color(0xFF9E9E9E), fontWeight: FontWeight.w500),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      rangeLabel(),
+                                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF212121)),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            child: const Text('Apply', style: TextStyle(fontSize: 15, color: Colors.white)),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Category dropdown
+                      Text('Category', style: labelStyle),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFECECEC)),
+                          color: Colors.white,
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String?>(
+                            isExpanded: true,
+                            value: category,
+                            hint: const Text('Select category', style: TextStyle(color: Color(0xFF9E9E9E))),
+                            items: [
+                              DropdownMenuItem<String?>(value: null, child: Text('All')),
+                              ...categories.map((c) => DropdownMenuItem(value: c, child: Text(c))),
+                            ],
+                            onChanged: (v) => setState(() => category = v),
                           ),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Buttons
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.of(context).pop(null),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                side: const BorderSide(color: Color(0xFFE0E0E0)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              child: const Text('Cancel', style: TextStyle(fontSize: 15, color: Color(0xFF616161))),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: apply,
+                              style: ElevatedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                backgroundColor: AppColors.primary,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              child: const Text('Apply', style: TextStyle(fontSize: 15, color: Colors.white)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        });
+            );
+          },
+        );
       },
     );
   }
 
-
   String formatDate(DateTime d) => DateFormat("d MMM yyyy").format(d);
-
 }
 
 class _ReceiptCard extends StatelessWidget {
   final ScanData item;
+  final void Function()? onTap;
 
-
-  const _ReceiptCard({required this.item});
+  const _ReceiptCard({required this.item, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {
-        // Navigate to details using the item returned from the server
-        Get.to(
-              () => ReceiptDetailScreen(
-            receipt: item,
-            from: "detail",
-          ),
-        );
-      },
+      onTap:
+          onTap ??
+          () {
+            // Navigate to details using the item returned from the server
+            Get.to(() => ReceiptDetailScreen(receipt: item, from: "detail"));
+          },
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -483,12 +401,12 @@ class _ReceiptCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.merchantName??"",
+                    item.merchantName ?? "",
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.black87),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    (item.currency ==null||item.currency == "" ? currency : item.currency!.replaceAll(r"$", "\$"))+ (item.totalAmount??0).toString(),
+                    (item.currency == null || item.currency == "" ? currency : item.currency!.replaceAll(r"$", "\$")) + (item.totalAmount ?? 0).toString(),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -498,20 +416,20 @@ class _ReceiptCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(item.purchaseDate??"", style: const TextStyle(fontSize: 12, color: Colors.black45)),
-                      if(item.category != null && item.category!.isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(color: AppColors.primary.withAlpha(60), borderRadius: BorderRadius.circular(20)),
-                        child: Row(
-                          children: [
-                            Text(
-                              item.category??"",
-                              style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w500),
-                            ),
-                          ],
+                      Text(item.purchaseDate ?? "", style: const TextStyle(fontSize: 12, color: Colors.black45)),
+                      if (item.category != null && item.category!.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(color: AppColors.primary.withAlpha(60), borderRadius: BorderRadius.circular(20)),
+                          child: Row(
+                            children: [
+                              Text(
+                                item.category ?? "",
+                                style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w500),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],
@@ -524,7 +442,6 @@ class _ReceiptCard extends StatelessWidget {
   }
 }
 
-
 class EmptyHistoryPage extends StatelessWidget {
   const EmptyHistoryPage({super.key});
 
@@ -535,47 +452,37 @@ class EmptyHistoryPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset(AppAssets.historyImg,width: Get.width),
+          Image.asset(AppAssets.historyImg, width: Get.width),
           SizedBox(height: 20),
           Text(
             "No Receipts Yet",
             textAlign: TextAlign.center,
-            style: TextStyle(
-
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 8),
           Text(
             "Start scanning your receipts to see them here. All your expenses will be organized automatically.",
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 14, fontWeight: FontWeight.w500),
           ),
           SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: (){},
+              onPressed: () {},
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF23884E),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
-              child:  Text(
+              child: Text(
                 "Scan your First Receipt",
                 style: TextStyle(fontSize: 16, color: Colors.white, fontFamily: myFontFamily, fontWeight: FontWeight.w500),
               ),
             ),
           ),
-
         ],
       ),
     );
   }
 }
-

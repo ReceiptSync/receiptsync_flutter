@@ -16,6 +16,7 @@ const String urlExtractReceiptData = "${baseUrl}scan_image_and_extract_data/";
 const String urlExportToExcel = "${baseUrl}export_to_excel/";
 const String urlConnectGoogleAccount = "${baseUrl}connect_google_account/";
 const String urlGetReceipts = "${baseUrl}get_reciept_history/";
+const String urlDeleteReceipts = "${baseUrl}delete_receipt/";
 const String urlGetCategories = "${baseUrl}get_categories/";
 const String urlSaveCurrency = "${baseUrl}save_currency_code/";
 const String urlGetInsights = "${baseUrl}get_insights/";

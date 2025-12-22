@@ -2,16 +2,15 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:currency_picker/currency_picker.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
-import 'package:flutter/material.dart';
 
 import '../models/repsonse/login_responseModel.dart';
 import '../models/repsonse/scan_receipt_data_responseModel.dart';
 import '../network/api_clients.dart';
 import '../network/api_constant.dart';
-import '../screens/bottomNavBar/history/receipt_details.dart';
 import '../screens/bottomNavBar/home/insights.dart';
 import '../utils/constants.dart';
 import '../utils/shared_prefs.dart';
@@ -35,16 +34,7 @@ class HomeController extends GetxController {
   RxBool insightsLoading = true.obs;
   String? insightsError;
 
-  final List<Color> _colorPalette = [
-    Colors.orange,
-    const Color(0xFF7E57C2),
-    const Color(0xFF8BC34A),
-    const Color(0xFFFFC928),
-    Colors.blue,
-    Colors.purple,
-    Colors.teal,
-    Colors.redAccent,
-  ];
+  final List<Color> _colorPalette = [Colors.orange, const Color(0xFF7E57C2), const Color(0xFF8BC34A), const Color(0xFFFFC928), Colors.blue, Colors.purple, Colors.teal, Colors.redAccent];
 
   bool historyDataEnd = false;
 
@@ -54,13 +44,7 @@ class HomeController extends GetxController {
 
     var images = {"scan_image": imagesPath};
 
-    final res = await _api.requestMultipart(
-      url: Uri.parse(urlExtractReceiptData),
-      param: param,
-      context: Get.context!,
-      showLoader: false,
-      files: images,
-    );
+    final res = await _api.requestMultipart(url: Uri.parse(urlExtractReceiptData), param: param, context: Get.context!, showLoader: false, files: images);
 
     if (res != null) {
       log(jsonEncode(res));
@@ -78,13 +62,7 @@ class HomeController extends GetxController {
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
 
     var param = {"user_id": userId, "data": receipt.toJson()};
-    final res = await _api.requestPost(
-      url: Uri.parse(urlExportToExcel),
-      parameters: jsonEncode(param),
-      context: Get.context!,
-      showLoader: true,
-      accessToken: token,
-    );
+    final res = await _api.requestPost(url: Uri.parse(urlExportToExcel), parameters: jsonEncode(param), context: Get.context!, showLoader: true, accessToken: token);
 
     if (res != null) {
       log(jsonEncode(res));
@@ -99,17 +77,11 @@ class HomeController extends GetxController {
   Future<bool> saveCurrency(String curr) async {
     int? userId = await MySharedPref.readIntValue(AppConstants.userId);
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-    if(token == null) {
+    if (token == null) {
       return false;
     }
     var param = {"user_id": userId, "currency": curr};
-    final res = await _api.requestPost(
-      url: Uri.parse(urlSaveCurrency),
-      parameters: jsonEncode(param),
-      context: Get.context!,
-      showLoader: false,
-      accessToken: token,
-    );
+    final res = await _api.requestPost(url: Uri.parse(urlSaveCurrency), parameters: jsonEncode(param), context: Get.context!, showLoader: false, accessToken: token);
 
     if (res != null) {
       log(jsonEncode(res));
@@ -124,17 +96,11 @@ class HomeController extends GetxController {
   Future<bool> saveNotificationStatus(bool status) async {
     int? userId = await MySharedPref.readIntValue(AppConstants.userId);
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-    if(token == null) {
+    if (token == null) {
       return false;
     }
     var param = {"user_id": userId, "is_notification": status};
-    final res = await _api.requestPost(
-      url: Uri.parse(urlSaveNotificationStatus),
-      parameters: jsonEncode(param),
-      context: Get.context!,
-      showLoader: false,
-      accessToken: token,
-    );
+    final res = await _api.requestPost(url: Uri.parse(urlSaveNotificationStatus), parameters: jsonEncode(param), context: Get.context!, showLoader: false, accessToken: token);
 
     if (res != null) {
       log(jsonEncode(res));
@@ -150,8 +116,8 @@ class HomeController extends GetxController {
     try {
       int? userId = await MySharedPref.readIntValue(AppConstants.userId);
       String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-      if(token == null) {
-        return ;
+      if (token == null) {
+        return;
       }
       final param = {
         'user_id': userId,
@@ -162,7 +128,8 @@ class HomeController extends GetxController {
       };
 
       final res = await _api.requestPost(
-        url: Uri.parse(urlGetReceipts), // replace with actual endpoint constant
+        url: Uri.parse(urlGetReceipts),
+        // replace with actual endpoint constant
         parameters: jsonEncode(param),
         context: Get.context!,
         showLoader: false,
@@ -192,7 +159,6 @@ class HomeController extends GetxController {
           }
 
           historyDataEnd = !res['has_next'];
-
         } else {
           // show message
           MySnackBar.errorSnackBar(title: "Failed", message: res['message']?.toString() ?? 'Failed to load receipts');
@@ -202,17 +168,43 @@ class HomeController extends GetxController {
     } finally {}
   }
 
+  Future<bool> deleteReceiptFun(String receiptId) async {
+    int? userId = await MySharedPref.readIntValue(AppConstants.userId);
+    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+
+    homeScreenReceipts.removeWhere((e) => e.merchantId == receiptId);
+
+    if (token == null) {
+      return false;
+    }
+    var param = {"user_id": userId, "receipt_id": receiptId};
+    final res = await _api.requestPost(url: Uri.parse(urlDeleteReceipts), parameters: jsonEncode(param), context: Get.context!, showLoader: false, accessToken: token);
+
+    if (res != null) {
+      log(jsonEncode(res));
+
+      if (res['status'] == 200) {
+        // fetchHistory();
+        return true;
+      } else {
+        MySnackBar.errorSnackBar(title: "Failed", message: res['message']?.toString() ?? 'Failed to delete receipts');
+      }
+    }
+    return false;
+  }
+
   Future<void> fetchCategories() async {
     try {
       int? userId = await MySharedPref.readIntValue(AppConstants.userId);
       String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-      if(token == null) {
+      if (token == null) {
         return;
       }
       final param = {'user_id': userId};
 
       final res = await _api.requestPost(
-        url: Uri.parse(urlGetCategories), // replace with actual endpoint constant
+        url: Uri.parse(urlGetCategories),
+        // replace with actual endpoint constant
         parameters: jsonEncode(param),
         context: Get.context!,
         showLoader: false,
@@ -236,14 +228,15 @@ class HomeController extends GetxController {
     try {
       int? userId = await MySharedPref.readIntValue(AppConstants.userId);
       String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
-      if(token == null) {
+      if (token == null) {
         return;
       }
 
       final param = {'user_id': userId};
 
       final res = await _api.requestPost(
-        url: Uri.parse(urlGetProfile), // replace with actual endpoint constant
+        url: Uri.parse(urlGetProfile),
+        // replace with actual endpoint constant
         parameters: jsonEncode(param),
         context: Get.context!,
         showLoader: false,
@@ -257,10 +250,7 @@ class HomeController extends GetxController {
 
           // save tokens
           await MySharedPref.saveStringValue(AppConstants.currencySymbol, userModel.currency ?? "USD");
-          await MySharedPref.saveStringValue(
-            AppConstants.currencySymbol,
-            CurrencyService().findByCode(userModel.currency ?? "USD")!.symbol,
-          );
+          await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency ?? "USD")!.symbol);
           await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected, userModel.isGoogleConnected!);
           await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
         } else {
@@ -271,33 +261,24 @@ class HomeController extends GetxController {
     } finally {}
   }
 
-
-
-
-  Future<void> fetchInsights({required bool showLoader,required String month, required String year}) async {
-if(showLoader)
-    insightsLoading.value = true;
+  Future<void> fetchInsights({required bool showLoader, required String month, required String year}) async {
+    if (showLoader) insightsLoading.value = true;
     insightsError = null;
 
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
     int? userId = await MySharedPref.readIntValue(AppConstants.userId);
-    if(token == null) {
+    if (token == null) {
       insightsLoading.value = false;
       insightsError = null;
       return;
     }
     try {
       // replace with your real base url
-        var param = {
-          'user_id': userId,
-          'month': month.substring(0,3),
-          'year': year,
-        };
+      var param = {'user_id': userId, 'month': month.substring(0, 3), 'year': year};
 
-      final resp = await  ApiClients().requestPost(url: Uri.parse(urlGetInsights), parameters: jsonEncode(param),accessToken: token,context: Get.context,);
+      final resp = await ApiClients().requestPost(url: Uri.parse(urlGetInsights), parameters: jsonEncode(param), accessToken: token, context: Get.context);
 
-
-      if(resp!= null) {
+      if (resp != null) {
         // the API returns { "status":200, "data": { ... } }
         if (resp['status'] != 200) {
           throw Exception('API returned status ${resp['status']}');
@@ -316,22 +297,14 @@ if(showLoader)
           final c = cats[i] as Map<String, dynamic>;
           final amount = (c['total_amount_sum'] ?? 0).toDouble();
           final color = _colorPalette[i % _colorPalette.length];
-          return CategoryModel(
-            name: (c['category'] ?? 'Unknown').toString(),
-            amount: amount,
-            color: color,
-          );
+          return CategoryModel(name: (c['category'] ?? 'Unknown').toString(), amount: amount, color: color);
         });
 
         // Map months
         final List<dynamic> monthsRaw = (data['last_5_months_data_list'] ?? []) as List<dynamic>;
         monthlySpendings = monthsRaw.map((m) {
           final mm = m as Map<String, dynamic>;
-          return MonthlyModel(
-            label: (mm['month'] ?? '').toString(),
-            amount: (mm['spent'] ?? 0).toDouble(),
-            color: _colorPalette[monthlySpendings.length % _colorPalette.length],
-          );
+          return MonthlyModel(label: (mm['month'] ?? '').toString(), amount: (mm['spent'] ?? 0).toDouble(), color: _colorPalette[monthlySpendings.length % _colorPalette.length]);
         }).toList();
 
         // If API didn't give colors for months, assign from palette (ensure at least some months are present)
@@ -344,16 +317,11 @@ if(showLoader)
           totalSpending = insightsCategories.fold(0.0, (s, c) => s + c.amount);
         }
 
-
-          insightsLoading.value = false;
-
+        insightsLoading.value = false;
       }
     } catch (e) {
-
-        insightsLoading.value = false;
-        insightsError = e.toString();
-
+      insightsLoading.value = false;
+      insightsError = e.toString();
     }
   }
-
 }
