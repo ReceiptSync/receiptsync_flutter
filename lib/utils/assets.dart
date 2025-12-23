@@ -48,6 +48,7 @@ class AppAssets {
   static const String receiptQue9Img = "assets/images/receipt_que_9.png";
   static const String receiptQue10Img = "assets/images/receipt_que_10.png";
   static const String thankYouImg = "assets/images/thank_you_img.png";
+  static const String tryForImg = "assets/images/try_for_img.png";
   static const String joyImg = "assets/images/joy.gif";
   static const String doneImg = "assets/images/done.gif";
 

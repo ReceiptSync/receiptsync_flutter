@@ -218,7 +218,7 @@ class HomeController extends GetxController {
         // adapt parsing if your API shape is different
         final status = res['status'];
         if (status == 200) {
-          categories = (res["categories"] as List).whereType<String>().toList();
+          categories = (res["categories"] as List).whereType<String>().where((e) => e.isNotEmpty).toList();
           log(categories.toString());
         }
       }

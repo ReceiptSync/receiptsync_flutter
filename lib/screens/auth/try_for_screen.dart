@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../utils/assets.dart';
 import '../onboarding_screens/how_trial_works_page.dart';
 
 class TryForScreen extends StatefulWidget {
@@ -27,8 +28,14 @@ class _TryForScreenState extends State<TryForScreen> {
                   style: TextStyle(color: Colors.black, fontSize: Get.height * 0.03, fontWeight: FontWeight.bold),
                 ),
               ),
+              const SizedBox(height: 12),
               //
-              Expanded(child: Image.asset("assets/images/image (53) 1 (1).png", height: Get.height * 0.5)),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Image.asset(AppAssets.tryForImg, height: Get.height * 0.5),
+                ),
+              ),
               const SizedBox(height: 18),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18.0),
