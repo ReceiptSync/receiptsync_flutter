@@ -1,20 +1,10 @@
-
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_connect/http/src/utils/utils.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:receipt_sync/controllers/home_controller.dart';
-import 'package:receipt_sync/network/api_clients.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-
-import '../../../network/api_constant.dart';
-import '../../../utils/constants.dart';
-import '../../../utils/shared_prefs.dart';
 
 // ----------------------------
 // Insight screen + API model
@@ -32,27 +22,15 @@ class _InsightScreenState extends State<InsightScreen> {
   int _bottomIndex = 2;
 
   final Color purple = AppColors.primary;
+
   String formatDate(DateTime d) => DateFormat("d MMM yyyy").format(d);
 
-  int? selectedMonthIndex = DateTime.now().month -1;
+  int? selectedMonthIndex = DateTime.now().month - 1;
   int? selectedYear = DateTime.now().year;
 
   bool showFilterLoader = false;
 
-  final List<String> months = const [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
+  final List<String> months = const ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   List<int> get years {
     final now = DateTime.now();
@@ -62,34 +40,24 @@ class _InsightScreenState extends State<InsightScreen> {
   }
 
   String monthLabel() => selectedMonthIndex != null ? months[selectedMonthIndex!] : 'Select month';
+
   String yearLabel() => selectedYear != null ? selectedYear!.toString() : 'Select year';
   DateTime? from;
   DateTime? to;
-bool isLogin = false;
-
-
+  bool isLogin = false;
 
   @override
   void initState() {
-    _homeController.fetchInsights(showLoader: true,month: monthLabel(), year: yearLabel());
+    _homeController.fetchInsights(showLoader: true, month: monthLabel(), year: yearLabel());
     super.initState();
-
   }
-
-
-
 
   Future<void> pickDate(BuildContext ctx, bool isFrom) async {
     final DateTime initial = isFrom ? (from ?? DateTime.now()) : (to ?? DateTime.now());
     final DateTime firstDate = DateTime(2000);
     final DateTime lastDate = DateTime(2100);
 
-    final picked = await showDatePicker(
-      context: ctx,
-      initialDate: initial,
-      firstDate: firstDate,
-      lastDate: lastDate,
-    );
+    final picked = await showDatePicker(context: ctx, initialDate: initial, firstDate: firstDate, lastDate: lastDate);
     if (picked != null) {
       setState(() {
         if (isFrom) {
@@ -131,29 +99,23 @@ bool isLogin = false;
             position: PopupMenuPosition.under,
             onSelected: (index) async {
               setState(() {
-                 showFilterLoader = true;
+                showFilterLoader = true;
                 selectedMonthIndex = index;
               });
 
-             await  _homeController.fetchInsights(showLoader: false,month: monthLabel(), year: yearLabel());
+              await _homeController.fetchInsights(showLoader: false, month: monthLabel(), year: yearLabel());
               setState(() {
                 showFilterLoader = false;
               });
             },
             color: Colors.white,
 
-            itemBuilder: (context) => List<PopupMenuEntry<int>>.generate(
-              months.length,
-                  (i) => PopupMenuItem<int>(
-                value: i,
-                child: Text(months[i]),
-              ),
-            ),
+            itemBuilder: (context) => List<PopupMenuEntry<int>>.generate(months.length, (i) => PopupMenuItem<int>(value: i, child: Text(months[i]))),
             child: Stack(
               children: [
                 Container(
-                  padding: const EdgeInsets.only(left: 10, top: 5,bottom: 5, right: 4),
-                  margin: const EdgeInsets.symmetric( vertical: 8),
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5, right: 4),
+                  margin: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
@@ -167,34 +129,25 @@ bool isLogin = false;
                     children: [
                       Text(
                         monthLabel(),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF212121),
-                        ),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF212121)),
                       ),
                       Spacer(),
-                      Icon(Icons.keyboard_arrow_down)
-
+                      Icon(Icons.keyboard_arrow_down),
                     ],
                   ),
                 ),
-                 Positioned(
-                   // top: -5,
-                   left: 10,
-                   child: Container(
-                     padding: EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-                     decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(100)),
-                     child: Text(
+                Positioned(
+                  // top: -5,
+                  left: 10,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(100)),
+                    child: Text(
                       "Month",
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFF9E9E9E),
-                        fontWeight: FontWeight.w500,
-                      ),
-                                     ),
-                   ),
-                 ),
+                      style: TextStyle(fontSize: 10, color: Color(0xFF9E9E9E), fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -206,32 +159,23 @@ bool isLogin = false;
           child: PopupMenuButton<int>(
             onSelected: (year) async {
               setState(() {
-                 showFilterLoader = true;
+                showFilterLoader = true;
                 selectedYear = year;
               });
 
-            await   _homeController.fetchInsights(showLoader: false,month: monthLabel(), year: yearLabel());
+              await _homeController.fetchInsights(showLoader: false, month: monthLabel(), year: yearLabel());
               setState(() {
                 showFilterLoader = false;
               });
-              },
+            },
             position: PopupMenuPosition.under,
             color: Colors.white,
-            itemBuilder: (context) => years
-                .map(
-                  (y) => PopupMenuItem<int>(
-                value: y,
-                child: Text(y.toString()),
-              ),
-            )
-                .toList(),
-            child:
-
-            Stack(
+            itemBuilder: (context) => years.map((y) => PopupMenuItem<int>(value: y, child: Text(y.toString()))).toList(),
+            child: Stack(
               children: [
                 Container(
-                  padding: const EdgeInsets.only(left: 10, top: 5,bottom: 5, right: 4),
-                  margin: const EdgeInsets.symmetric( vertical: 8),
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5, right: 4),
+                  margin: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
@@ -245,15 +189,10 @@ bool isLogin = false;
                     children: [
                       Text(
                         yearLabel(),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF212121),
-                        ),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF212121)),
                       ),
                       Spacer(),
-                      Icon(Icons.keyboard_arrow_down)
-
+                      Icon(Icons.keyboard_arrow_down),
                     ],
                   ),
                 ),
@@ -262,21 +201,15 @@ bool isLogin = false;
                   left: 10,
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-                    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(100)),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(100)),
                     child: Text(
                       "Year",
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFF9E9E9E),
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: TextStyle(fontSize: 10, color: Color(0xFF9E9E9E), fontWeight: FontWeight.w500),
                     ),
                   ),
                 ),
               ],
             ),
-
-
           ),
         ),
       ],
@@ -284,22 +217,19 @@ bool isLogin = false;
   }
 
   Widget _buildSummaryCards() {
-    if(showFilterLoader){
+    if (showFilterLoader) {
       return Row(
         children: [
           Expanded(
             child: Shimmer.fromColors(
-                baseColor: Colors.grey,
-                highlightColor: Colors.grey.shade300,
-                child: _infoSmallCard(Icons.receipt_long, "Total Receipts", _homeController.totalReceipts.toString())),
+              baseColor: Colors.grey,
+              highlightColor: Colors.grey.shade300,
+              child: _infoSmallCard(Icons.receipt_long, "Total Receipts", _homeController.totalReceipts.toString()),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Shimmer.fromColors(
-            
-                baseColor: Colors.grey,
-                highlightColor: Colors.grey.shade300,
-                child: _infoSmallCard(Icons.category, "Categories", _homeController.categoriesCount.toString())),
+            child: Shimmer.fromColors(baseColor: Colors.grey, highlightColor: Colors.grey.shade300, child: _infoSmallCard(Icons.category, "Categories", _homeController.categoriesCount.toString())),
           ),
         ],
       );
@@ -316,7 +246,7 @@ bool isLogin = false;
   Widget _infoSmallCard(IconData icon, String label, String value) {
     Color innerColor = AppColors.primary;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.primary.withAlpha(20),
         borderRadius: BorderRadius.circular(12),
@@ -330,10 +260,15 @@ bool isLogin = false;
           Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-
               // const SizedBox(height: 2),
-              Text(value, style:  TextStyle(fontSize: 22, fontWeight: FontWeight.bold,color: innerColor)),
-              Text(label, style:  TextStyle(fontSize: 14, color:Colors.black,fontWeight: FontWeight.w500)),
+              Text(
+                value,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: innerColor),
+              ),
+              Text(
+                label,
+                style: TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.w500),
+              ),
             ],
           ),
         ],
@@ -343,23 +278,49 @@ bool isLogin = false;
 
   Widget _buildDonutChartCard() {
     return _chartCard(
-      title: _homeController.insightsCategories.isEmpty?"":"Spending by Category",
+      title: _homeController.insightsCategories.isEmpty ? "" : "Spending by Category",
       child: Column(
         children: [
-          if(showFilterLoader)
-          SizedBox(
-            height: Get.height * 0.22,
-            child: Shimmer.fromColors(
-              baseColor: Colors.grey,
-              highlightColor: Colors.grey.shade300,
+          if (showFilterLoader)
+            SizedBox(
+              height: Get.height * 0.22,
+              child: Shimmer.fromColors(
+                baseColor: Colors.grey,
+                highlightColor: Colors.grey.shade300,
 
+                child: SfCircularChart(
+                  margin: EdgeInsets.zero,
+                  borderWidth: 0,
+                  legend: const Legend(isVisible: false),
+                  series: <DoughnutSeries<CategoryModel, String>>[
+                    DoughnutSeries<CategoryModel, String>(
+                      animationDuration: 0,
+                      dataSource: _homeController.insightsCategories,
+                      xValueMapper: (data, _) => data.name,
+                      yValueMapper: (data, _) => data.amount,
+                      pointColorMapper: (data, _) => data.color,
+                      innerRadius: '50%',
+                      dataLabelMapper: (data, _) {
+                        final pct = _homeController.totalSpending > 0 ? (data.amount / _homeController.totalSpending * 100) : 0.0;
+                        return '${pct.toStringAsFixed(0)}%';
+                      },
+                      dataLabelSettings: const DataLabelSettings(isVisible: true),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else if (_homeController.insightsCategories.isEmpty)
+            SizedBox()
+          else
+            SizedBox(
+              height: Get.height * 0.22,
               child: SfCircularChart(
                 margin: EdgeInsets.zero,
                 borderWidth: 0,
                 legend: const Legend(isVisible: false),
                 series: <DoughnutSeries<CategoryModel, String>>[
                   DoughnutSeries<CategoryModel, String>(
-                    animationDuration: 0,
                     dataSource: _homeController.insightsCategories,
                     xValueMapper: (data, _) => data.name,
                     yValueMapper: (data, _) => data.amount,
@@ -374,31 +335,6 @@ bool isLogin = false;
                 ],
               ),
             ),
-          )else if( _homeController.insightsCategories.isEmpty)
-            SizedBox()else
-
-          SizedBox(
-            height: Get.height * 0.22,
-            child: SfCircularChart(
-              margin: EdgeInsets.zero,
-              borderWidth: 0,
-              legend: const Legend(isVisible: false),
-              series: <DoughnutSeries<CategoryModel, String>>[
-                DoughnutSeries<CategoryModel, String>(
-                  dataSource: _homeController.insightsCategories,
-                  xValueMapper: (data, _) => data.name,
-                  yValueMapper: (data, _) => data.amount,
-                  pointColorMapper: (data, _) => data.color,
-                  innerRadius: '50%',
-                  dataLabelMapper: (data, _) {
-                    final pct = _homeController.totalSpending > 0 ? (data.amount / _homeController.totalSpending * 100) : 0.0;
-                    return '${pct.toStringAsFixed(0)}%';
-                  },
-                  dataLabelSettings: const DataLabelSettings(isVisible: true),
-                ),
-              ],
-            ),
-          ),
 
           Wrap(
             spacing: 10,
@@ -406,18 +342,18 @@ bool isLogin = false;
             children: _homeController.insightsCategories
                 .map(
                   (c) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(color: c.color, shape: BoxShape.circle),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(color: c.color, shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(c.name == "" ? "Unnamed" : c.name, style: TextStyle(fontSize: 12)),
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                  Text(c.name == ""? "Unnamed": c.name, style: TextStyle(fontSize: 12)),
-                ],
-              ),
-            )
+                )
                 .toList(),
           ),
         ],
@@ -426,8 +362,7 @@ bool isLogin = false;
   }
 
   Widget _buildBarChartCard() {
-
-    return  Container(
+    return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -437,6 +372,7 @@ bool isLogin = false;
         boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 6))],
       ),
       child: Column(
+        spacing: 6,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("Previous Months Spending", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
@@ -463,9 +399,7 @@ bool isLogin = false;
           ),
         ],
       ),
-    )
-
-   ;
+    );
   }
 
   Widget _chartCard({required String title, required Widget child}) {
@@ -494,14 +428,13 @@ bool isLogin = false;
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-
-       title:  Padding(
-         padding: const EdgeInsets.only(left: 20),
-         child: Text(
+        title: Padding(
+          padding: const EdgeInsets.only(left: 20),
+          child: Text(
             'Expense Analysis',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
           ),
-       ),
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -509,18 +442,15 @@ bool isLogin = false;
             SizedBox(height: 10),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: ()async {
-                  await _homeController.fetchInsights(showLoader: false,month: monthLabel(), year: yearLabel());
+                onRefresh: () async {
+                  await _homeController.fetchInsights(showLoader: false, month: monthLabel(), year: yearLabel());
                   return;
                 },
                 child: SingleChildScrollView(
                   // physics: BouncingScrollPhysics(),
                   child: Obx(
-                    ()=> Column(
+                    () => Column(
                       children: [
-
-
-
                         if (_homeController.insightsLoading.value) ...[
                           const SizedBox(height: 20),
                           const Center(child: CircularProgressIndicator()),
@@ -528,9 +458,11 @@ bool isLogin = false;
                           const SizedBox(height: 20),
                           Text('Error: ${_homeController.insightsError}'),
                           const SizedBox(height: 8),
-                          ElevatedButton(onPressed:()=> _homeController.fetchInsights(showLoader: true,month: monthLabel(), year: yearLabel()),
+                          ElevatedButton(
+                            onPressed: () => _homeController.fetchInsights(showLoader: true, month: monthLabel(), year: yearLabel()),
 
-                              child:  Text('Retry',style: TextStyle(color: Colors.white),)),
+                            child: Text('Retry', style: TextStyle(color: Colors.white)),
+                          ),
                         ] else ...[
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
@@ -545,18 +477,20 @@ bool isLogin = false;
                                 const SizedBox(height: 18),
                                 _buildFilters(),
                                 const SizedBox(height: 10),
-                                if( showFilterLoader)
-                                Shimmer.fromColors(
-                                  baseColor: Colors.grey,
-                                  highlightColor: Colors.grey.shade300,
-                                  child: Text(
+                                if (showFilterLoader)
+                                  Shimmer.fromColors(
+                                    baseColor: Colors.grey,
+                                    highlightColor: Colors.grey.shade300,
+                                    child: Text(
+                                      '$currency${_homeController.totalSpending.toStringAsFixed(2)}',
+                                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: purple),
+                                    ),
+                                  )
+                                else
+                                  Text(
                                     '$currency${_homeController.totalSpending.toStringAsFixed(2)}',
                                     style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: purple),
                                   ),
-                                ) else Text(
-                                  '$currency${_homeController.totalSpending.toStringAsFixed(2)}',
-                                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: purple),
-                                ),
                                 const SizedBox(height: 18),
                                 _buildSummaryCards(),
                                 const SizedBox(height: 12),
@@ -565,7 +499,6 @@ bool isLogin = false;
                               ],
                             ),
                           ),
-
 
                           const SizedBox(height: 16),
                           _buildBarChartCard(),
@@ -604,10 +537,6 @@ class MonthlyModel {
   MonthlyModel({required this.label, required this.amount, required this.color});
 
   MonthlyModel copyWith({String? label, double? amount, Color? color}) {
-    return MonthlyModel(
-      label: label ?? this.label,
-      amount: amount ?? this.amount,
-      color: color ?? this.color,
-    );
+    return MonthlyModel(label: label ?? this.label, amount: amount ?? this.amount, color: color ?? this.color);
   }
 }

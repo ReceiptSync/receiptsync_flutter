@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:receipt_sync/controllers/home_controller.dart';
 import 'package:receipt_sync/screens/bottomNavBar/history/receipt_details.dart';
@@ -7,6 +11,8 @@ import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import '../../../models/repsonse/scan_receipt_data_responseModel.dart';
+import '../../scanner_pages/extacting_data_from_image_screen.dart';
+import '../home/home_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -145,7 +151,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           final item = _homeController.scannedReceipts[index];
                           return _ReceiptCard(
                             item: item,
-                            // onTap: () => Get.to(() => ReceiptDetailScreen(receipt: item, from: "detail"))!.then((value) => getData()),
+                            onTap: () => Get.to(() => ReceiptDetailScreen(receipt: item, from: "detail"))!.then((value) => getData()),
                           );
                         },
                       ),
@@ -442,6 +448,10 @@ class _ReceiptCard extends StatelessWidget {
   }
 }
 
+final DocumentScanner _scanner = DocumentScanner(
+  options: DocumentScannerOptions(mode: ScannerMode.base, isGalleryImport: true, documentFormat: DocumentFormat.jpeg, pageLimit: 5),
+);
+
 class EmptyHistoryPage extends StatelessWidget {
   const EmptyHistoryPage({super.key});
 
@@ -469,7 +479,68 @@ class EmptyHistoryPage extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () async {
+                if (Platform.isIOS) {
+                  Get.bottomSheet(
+                    Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            height: 5,
+                            width: 50,
+                            margin: EdgeInsets.only(bottom: 15),
+                            decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10)),
+                          ),
+                          Text("Scan Document", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                          SizedBox(height: 20),
+                          ListTile(
+                            leading: Icon(Icons.camera_alt, color: AppColors.primary),
+                            title: Text("Scan from Camera"),
+                            onTap: () async {
+                              Get.back();
+                              List<String>? images = await scanDocument();
+
+                              if (images == null) {
+                                return;
+                              }
+                              // Get.to(() => StitchingProcessingScreen(images: images));
+                              Get.to(() => ExtractingReceiptScreen(images: images));
+                            },
+                          ),
+                          ListTile(
+                            leading: Icon(Icons.photo_library, color: Colors.green),
+                            title: Text("Pick from Gallery"),
+                            onTap: () async {
+                              Get.back();
+                              var image = await ImagePicker.platform.getImageFromSource(source: ImageSource.gallery);
+                              if (image != null) {
+                                Get.to(() => ExtractingReceiptScreen(images: [image.path]));
+                                // Get.to(() => StitchingProcessingScreen(images: [image.path]));
+                              }
+                            },
+                          ),
+                          SizedBox(height: 10),
+                        ],
+                      ),
+                    ),
+                  );
+                } else {
+                  DocumentScanningResult result = await _scanner.scanDocument();
+                  // final pdf = result.pdf; // A PDF object.
+                  final images = result.images; // A list with the paths to the images.
+                  if (images.isEmpty) {
+                    return;
+                  }
+                  Get.to(() => ExtractingReceiptScreen(images: images));
+                  // Get.to(() => StitchingProcessingScreen(images: images));
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF23884E),
                 padding: const EdgeInsets.symmetric(vertical: 14),

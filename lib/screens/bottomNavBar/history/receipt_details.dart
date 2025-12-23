@@ -67,9 +67,8 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
             onPressed: () async {
               Navigator.pop(ctx);
               // final _result = await
-              _homeController.deleteReceiptFun(widget.receipt.merchantId.toString());
+              await _homeController.deleteReceiptFun(widget.receipt.merchantId.toString(), showLoader: true);
               // if (_result) {
-              Get.back();
               // }
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),

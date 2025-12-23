@@ -168,26 +168,28 @@ class HomeController extends GetxController {
     } finally {}
   }
 
-  Future<bool> deleteReceiptFun(String receiptId) async {
+  Future<bool> deleteReceiptFun(String receiptId, {bool showLoader = false}) async {
     int? userId = await MySharedPref.readIntValue(AppConstants.userId);
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
 
     scannedReceipts.removeWhere((e) => e.merchantId == receiptId);
+    update(scannedReceipts);
 
     if (token == null) {
       return false;
     }
     var param = {"user_id": userId, "receipt_id": receiptId};
-    final res = await _api.requestPost(url: Uri.parse(urlDeleteReceipts), parameters: jsonEncode(param), context: Get.context!, showLoader: false, accessToken: token);
+    final res = await _api.requestPost(url: Uri.parse(urlDeleteReceipts), parameters: jsonEncode(param), context: Get.context!, showLoader: showLoader, accessToken: token);
 
     if (res != null) {
       log(jsonEncode(res));
+      Get.back();
 
       if (res['status'] == 200) {
-        // fetchHistory();
+        MySnackBar.successSnackBar(title: "Success", message: res['message'] ?? 'Receipt deleted');
         return true;
       } else {
-        MySnackBar.errorSnackBar(title: "Failed", message: res['message']?.toString() ?? 'Failed to delete receipts');
+        MySnackBar.warningSnackBar(title: "Failed", message: res['message'] ?? 'Failed to delete receipt');
       }
     }
     return false;
@@ -216,7 +218,7 @@ class HomeController extends GetxController {
         // adapt parsing if your API shape is different
         final status = res['status'];
         if (status == 200) {
-          categories = res["categories"].cast<String>();
+          categories = (res["categories"] as List).whereType<String>().toList();
           log(categories.toString());
         }
       }
