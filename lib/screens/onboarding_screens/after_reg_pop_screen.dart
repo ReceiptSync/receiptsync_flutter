@@ -51,7 +51,11 @@ class _SocialProofScreenState extends State<SocialProofScreen> {
               child: const OverlappingRow(
                 items: [
                   _Avatar(left: -40, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869141.jpg'),
-                  _Avatar(left: -15, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80'),
+                  _Avatar(
+                    left: -15,
+                    image:
+                        'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80',
+                  ),
                   _Avatar(left: 10, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869145.jpg'),
                 ],
               ),
@@ -165,9 +169,18 @@ class _AvatarRow extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: const [
-            _Avatar(left: -40, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80'),
-            _Avatar(left: -15, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80'),
-            _Avatar(left: 10, image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80'),
+            _Avatar(
+              left: -40,
+              image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80',
+            ),
+            _Avatar(
+              left: -15,
+              image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80',
+            ),
+            _Avatar(
+              left: 10,
+              image: 'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80',
+            ),
           ],
         ),
       ),
@@ -231,7 +244,12 @@ class _TestimonialCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CircleAvatar(radius: 20, backgroundImage: NetworkImage('https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80')),
+          const CircleAvatar(
+            radius: 20,
+            backgroundImage: NetworkImage(
+              'https://img.freepik.com/free-psd/3d-rendering-hair-style-avatar-design_23-2151869153.jpg?semt=ais_hybrid&w=740&q=80',
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -241,7 +259,10 @@ class _TestimonialCard extends StatelessWidget {
                 SizedBox(height: 4),
                 _StarRow(),
                 SizedBox(height: 6),
-                Text('Saved me \$2,000 in tax deductions!\nThis app is a game-changer.', style: TextStyle(fontSize: 14, height: 1.35, color: Colors.black87)),
+                Text(
+                  'Saved me \$2,000 in tax deductions!\nThis app is a game-changer.',
+                  style: TextStyle(fontSize: 14, height: 1.35, color: Colors.black87),
+                ),
               ],
             ),
           ),

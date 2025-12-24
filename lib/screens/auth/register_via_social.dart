@@ -32,7 +32,14 @@ class _RegisterViaSocialScreenState extends State<RegisterViaSocialScreen> {
       final name = userCredential?.user?.displayName ?? '';
 
       if (email != null) {
-        await _loginController.loginWithSocial(provider: 'GOOGLE', email: email, fullName: name, context: context, showLoader: true, from: widget.from);
+        await _loginController.loginWithSocial(
+          provider: 'GOOGLE',
+          email: email,
+          fullName: name,
+          context: context,
+          showLoader: true,
+          from: widget.from,
+        );
       }
     } catch (e) {
     } finally {}
@@ -46,7 +53,14 @@ class _RegisterViaSocialScreenState extends State<RegisterViaSocialScreen> {
       final name = userCredential?["name"] ?? '';
 
       if (email != null) {
-        await _loginController.loginWithSocial(provider: 'APPLE', email: email, fullName: name, context: context, showLoader: true, from: widget.from);
+        await _loginController.loginWithSocial(
+          provider: 'APPLE',
+          email: email,
+          fullName: name,
+          context: context,
+          showLoader: true,
+          from: widget.from,
+        );
       }
     } catch (e) {
     } finally {}

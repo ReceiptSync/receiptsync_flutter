@@ -55,5 +55,5 @@ class AppAssets {
   // static const String getStartedVid = "assets/images/sdasadd.mp4";
   // static const String getStartedVid2 = "assets/images/onboarding_vid.mp4";
   // static const String getStartedVid3 = "assets/images/onborarding_vid3.mp4";
-  static const String getStartedVid4 = "assets/images/onboarding_vid4.mp4";
+  static const String getStarted = "assets/images/get_started.png";
 }

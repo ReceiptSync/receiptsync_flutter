@@ -94,12 +94,12 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
                 children: [
                   // BackButton(),
                   SizedBox(),
-                  IconButton(
-                    onPressed: () {
-                      Get.to(() => TrialPromoPage());
-                    },
-                    icon: Icon(Icons.clear),
-                  ),
+                  // IconButton(
+                  //   onPressed: () {
+                  //     Get.to(() => TrialPromoPage());
+                  //   },
+                  //   icon: Icon(Icons.clear),
+                  // ),
                 ],
               ),
             ),

@@ -1,6 +1,7 @@
 // controllers/login_controller.dart
 
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +26,13 @@ class LoginController extends GetxController {
   var user = Rxn<UserModel>();
 
   /// ------------------ EMAIL LOGIN ------------------
-  Future<void> loginWithEmail({required String email, required String password, required BuildContext context, bool showLoader = true, String from = "login"}) async {
+  Future<void> loginWithEmail({
+    required String email,
+    required String password,
+    required BuildContext context,
+    bool showLoader = true,
+    String from = "login",
+  }) async {
     final payload = jsonEncode({"email": email, "password": password});
 
     try {
@@ -54,7 +61,7 @@ class LoginController extends GetxController {
 
         bool oneDayFreeTrialUsed = false;
         if (!oneDayFreeTrialUsed) {
-          Get.off(() => SocialProofScreen());
+          Get.off(() => TryForScreen());
           //   Get.off(() => TrialTimelinePage());
           return;
         }
@@ -75,7 +82,14 @@ class LoginController extends GetxController {
   }
 
   /// ------------------ REGISTER (MANUAL) ------------------
-  Future<void> registerUser({required String fullName, required String email, required String password, required BuildContext context, bool showLoader = true, String from = "login"}) async {
+  Future<void> registerUser({
+    required String fullName,
+    required String email,
+    required String password,
+    required BuildContext context,
+    bool showLoader = true,
+    String from = "login",
+  }) async {
     final body = jsonEncode({"full_name": fullName, "email": email, "password": password});
 
     try {
@@ -134,29 +148,50 @@ class LoginController extends GetxController {
         return;
       }
       List<Map<String, dynamic>> _bodyList = [];
-      List<Map<String, dynamic>> quesAnsList = await box.read(AppConstants.quesAns);
-      if (quesAnsList.isNotEmpty) {
-        quesAnsList.forEach((e) {
-          final List answers = List.from(e["answers"]); // copy to avoid side effects
+      List<Map<String, dynamic>> quesAnsList = [];
+      try {
+        quesAnsList = await box.read(AppConstants.quesAns);
+        if (quesAnsList.isNotEmpty) {
+          quesAnsList.forEach((e) {
+            final List answers = List.from(e["answers"]); // copy to avoid side effects
 
-          if (answers.isNotEmpty) {
-            answers[0] = removeEmojis(answers[0].toString());
-          }
+            if (answers.isNotEmpty) {
+              answers[0] = removeEmojis(answers[0].toString());
+            }
 
-          print(jsonEncode(answers));
-        });
+            print(jsonEncode(answers));
+          });
 
-        _bodyList.addAll(quesAnsList);
-        // return;
+          _bodyList.addAll(quesAnsList);
+          // return;
+        }
+      } catch (e) {
+        // TODO
+        print("Q n ans >>>>>>>>>>> ");
+        Get.offAll(() => TryForScreen());
+        return;
       }
       _bodyList.removeRange(0, 2);
       // _bodyList.removeLast();
-      final body = jsonEncode({"user_id": userId, "gender": quesAnsList.first["answers"].first, "age": quesAnsList[1]["answers"].first, "data": _bodyList});
-      final res = await _api.requestPost(url: Uri.parse(urlSaveQuesAns), accessToken: token, parameters: body, context: context, showLoader: showLoader);
+      final body = jsonEncode({
+        "user_id": userId,
+        "gender": quesAnsList.first["answers"].first,
+        "age": quesAnsList[1]["answers"].first,
+        "data": _bodyList,
+      });
+      final res = await _api.requestPost(
+        url: Uri.parse(urlSaveQuesAns),
+        accessToken: token,
+        parameters: body,
+        context: context,
+        showLoader: showLoader,
+      );
 
       if (res == null) {
         return;
       }
+
+      log(res.toString());
 
       // LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
       if (res["status"] == 200) {
@@ -173,7 +208,14 @@ class LoginController extends GetxController {
   }
 
   /// ------------------ SOCIAL LOGIN ------------------
-  Future<void> loginWithSocial({required String provider, required String email, String? fullName, required BuildContext context, bool showLoader = true, String from = "login"}) async {
+  Future<void> loginWithSocial({
+    required String provider,
+    required String email,
+    String? fullName,
+    required BuildContext context,
+    bool showLoader = true,
+    String from = "login",
+  }) async {
     final payload = jsonEncode({"email": email, "login_type": provider.toUpperCase(), if (fullName != null) "full_name": fullName});
 
     try {
@@ -234,7 +276,13 @@ class LoginController extends GetxController {
     final payload = jsonEncode({"user_id": userId, "auth_token": authCode});
 
     try {
-      final res = await _api.requestPost(url: Uri.parse(urlConnectGoogleAccount), parameters: payload, context: Get.context, showLoader: true, accessToken: token);
+      final res = await _api.requestPost(
+        url: Uri.parse(urlConnectGoogleAccount),
+        parameters: payload,
+        context: Get.context,
+        showLoader: true,
+        accessToken: token,
+      );
 
       if (res == null) {
         return;
@@ -255,7 +303,9 @@ class LoginController extends GetxController {
 
             // Navigate after success
             if (from == "scan") {
-              Get.until((route) => route.settings.name == "/ReceiptDetail" || route.settings.name == "/ReceiptSavedScreen" || route.isFirst);
+              Get.until(
+                (route) => route.settings.name == "/ReceiptDetail" || route.settings.name == "/ReceiptSavedScreen" || route.isFirst,
+              );
             } else if (from == "reconnect") {
               Get.back();
               MySnackBar.successSnackBar(title: "Success", message: res['msg']);
@@ -277,7 +327,13 @@ class LoginController extends GetxController {
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
     final payload = jsonEncode({"email": email, "request_type": from});
     try {
-      final res = await _api.requestPost(url: Uri.parse(urlSendOtp), parameters: payload, context: Get.context, showLoader: true, accessToken: token);
+      final res = await _api.requestPost(
+        url: Uri.parse(urlSendOtp),
+        parameters: payload,
+        context: Get.context,
+        showLoader: true,
+        accessToken: token,
+      );
 
       if (res == null) {
         return null;

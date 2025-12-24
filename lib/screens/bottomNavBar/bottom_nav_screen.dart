@@ -19,18 +19,18 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
   final Color _selectedColor = AppColors.primary;
   final Color _unselectedColor = Colors.grey;
 
-  late  List<Widget> _pages;
+  late List<Widget> _pages;
   @override
   void initState() {
     // TODO: implement initState
     getCurrencySymbol();
     _pages = [
-      HomeScreen(callBack: (index){
-        _currentIndex = index;
-        setState(() {
-
-        });
-      }),
+      HomeScreen(
+        callBack: (index) {
+          _currentIndex = index;
+          setState(() {});
+        },
+      ),
       const HistoryScreen(),
       const InsightScreen(),
       const SettingsScreen(),
@@ -45,45 +45,23 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(
-            top: BorderSide(color: Color(0xFFE0E0E0), width: 1),
-          ),
+          border: Border(top: BorderSide(color: Color(0xFFE0E0E0), width: 1)),
         ),
         padding: const EdgeInsets.only(top: 0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildNavItem(
-              index: 0,
-              icon: Icons.qr_code_2,
-              label: 'Scan',
-            ),
-            _buildNavItem(
-              index: 1,
-              icon: Icons.access_time,
-              label: 'History',
-            ),
-            _buildNavItem(
-              index: 2,
-              icon: Icons.bar_chart,
-              label: 'Insights',
-            ),
-            _buildNavItem(
-              index: 3,
-              icon: Icons.settings,
-              label: 'Settings',
-            ),
+            _buildNavItem(index: 0, icon: Icons.qr_code_2, label: 'Scan'),
+            _buildNavItem(index: 1, icon: Icons.access_time, label: 'History'),
+            _buildNavItem(index: 2, icon: Icons.bar_chart, label: 'Insights'),
+            _buildNavItem(index: 3, icon: Icons.settings, label: 'Settings'),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildNavItem({
-    required int index,
-    required IconData icon,
-    required String label,
-  }) {
+  Widget _buildNavItem({required int index, required IconData icon, required String label}) {
     final bool isSelected = _currentIndex == index;
 
     return Expanded(
@@ -101,23 +79,16 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
               curve: Curves.easeOut,
               height: 3,
               margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: isSelected ? _selectedColor : Colors.transparent,
-                borderRadius: BorderRadius.circular(2),
-              ),
+              decoration: BoxDecoration(color: isSelected ? _selectedColor : Colors.transparent, borderRadius: BorderRadius.circular(2)),
             ),
-            Icon(
-              icon,
-              size: 28,
-              color: isSelected ? _selectedColor : _unselectedColor,
-            ),
+            Icon(icon, size: 28, color: isSelected ? _selectedColor : _unselectedColor),
             const SizedBox(height: 5),
             Text(
               label,
               style: TextStyle(
                 fontSize: 12,
                 letterSpacing: 1,
-                fontWeight: isSelected ? FontWeight.w600: FontWeight.w500,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: isSelected ? _selectedColor : _unselectedColor,
               ),
             ),
