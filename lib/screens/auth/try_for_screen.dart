@@ -81,7 +81,6 @@ class _TryForScreenState extends State<TryForScreen> {
               //   ),
               // ),
               const SizedBox(height: 24),
-
               // Continue button
               Container(
                 width: double.infinity,

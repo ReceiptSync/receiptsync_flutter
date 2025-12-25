@@ -8,13 +8,14 @@ import 'package:receipt_sync/firebase_options.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/screens/onboarding_screens/onboarding_screens.dart';
 import 'package:receipt_sync/screens/onboarding_screens/slash_screen.dart';
+import 'package:receipt_sync/services/subsciption_service.dart';
 import 'package:receipt_sync/utils/global.dart';
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await SubscriptionService.instance.initialize();
   runApp(MyApp());
 }
 

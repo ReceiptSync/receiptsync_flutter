@@ -51,6 +51,7 @@ class Assets {
   static const String imagesRegWithSocial = 'assets/images/_reg_with_social.png';
   static const String imagesSheet = 'assets/images/sheet.png';
   static const String imagesSplashLogo = 'assets/images/splash_logo.png';
+  static const String imagesStar = 'assets/images/star.png';
   static const String imagesThankYouImg = 'assets/images/thank_you_img.png';
   static const String imagesTryForImg = 'assets/images/try_for_img.png';
 

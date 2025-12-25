@@ -51,6 +51,7 @@ class AppAssets {
   static const String tryForImg = "assets/images/try_for_img.png";
   static const String joyImg = "assets/images/joy.gif";
   static const String doneImg = "assets/images/done.gif";
+  static const String star = "assets/images/star.png";
 
   // static const String getStartedVid = "assets/images/sdasadd.mp4";
   // static const String getStartedVid2 = "assets/images/onboarding_vid.mp4";
