@@ -1,12 +1,10 @@
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
-
 import '../models/repsonse/login_responseModel.dart';
 import '../models/repsonse/scan_receipt_data_responseModel.dart';
 import '../network/api_clients.dart';
@@ -34,17 +32,31 @@ class HomeController extends GetxController {
   RxBool insightsLoading = true.obs;
   String? insightsError;
 
-  final List<Color> _colorPalette = [Colors.orange, const Color(0xFF7E57C2), const Color(0xFF8BC34A), const Color(0xFFFFC928), Colors.blue, Colors.purple, Colors.teal, Colors.redAccent];
+  final List<Color> _colorPalette = [
+    Colors.orange,
+    const Color(0xFF7E57C2),
+    const Color(0xFF8BC34A),
+    const Color(0xFFFFC928),
+    Colors.blue,
+    Colors.purple,
+    Colors.teal,
+    Colors.redAccent,
+  ];
 
   bool historyDataEnd = false;
 
   Future<ScanDataResponseModel?> extractData(List<String> imagesPath) async {
     int? userId = await MySharedPref.readIntValue(AppConstants.userId);
     var param = {"user_id": userId};
-
     var images = {"scan_image": imagesPath};
 
-    final res = await _api.requestMultipart(url: Uri.parse(urlExtractReceiptData), param: param, context: Get.context!, showLoader: false, files: images);
+    final res = await _api.requestMultipart(
+      url: Uri.parse(urlExtractReceiptData),
+      param: param,
+      context: Get.context!,
+      showLoader: false,
+      files: images,
+    );
 
     if (res != null) {
       log(jsonEncode(res));
@@ -62,7 +74,13 @@ class HomeController extends GetxController {
     String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
 
     var param = {"user_id": userId, "data": receipt.toJson()};
-    final res = await _api.requestPost(url: Uri.parse(urlExportToExcel), parameters: jsonEncode(param), context: Get.context!, showLoader: true, accessToken: token);
+    final res = await _api.requestPost(
+      url: Uri.parse(urlExportToExcel),
+      parameters: jsonEncode(param),
+      context: Get.context!,
+      showLoader: true,
+      accessToken: token,
+    );
 
     if (res != null) {
       log(jsonEncode(res));
@@ -81,7 +99,13 @@ class HomeController extends GetxController {
       return false;
     }
     var param = {"user_id": userId, "currency": curr};
-    final res = await _api.requestPost(url: Uri.parse(urlSaveCurrency), parameters: jsonEncode(param), context: Get.context!, showLoader: false, accessToken: token);
+    final res = await _api.requestPost(
+      url: Uri.parse(urlSaveCurrency),
+      parameters: jsonEncode(param),
+      context: Get.context!,
+      showLoader: false,
+      accessToken: token,
+    );
 
     if (res != null) {
       log(jsonEncode(res));
@@ -100,7 +124,13 @@ class HomeController extends GetxController {
       return false;
     }
     var param = {"user_id": userId, "is_notification": status};
-    final res = await _api.requestPost(url: Uri.parse(urlSaveNotificationStatus), parameters: jsonEncode(param), context: Get.context!, showLoader: false, accessToken: token);
+    final res = await _api.requestPost(
+      url: Uri.parse(urlSaveNotificationStatus),
+      parameters: jsonEncode(param),
+      context: Get.context!,
+      showLoader: false,
+      accessToken: token,
+    );
 
     if (res != null) {
       log(jsonEncode(res));
@@ -179,7 +209,13 @@ class HomeController extends GetxController {
       return false;
     }
     var param = {"user_id": userId, "receipt_id": receiptId};
-    final res = await _api.requestPost(url: Uri.parse(urlDeleteReceipts), parameters: jsonEncode(param), context: Get.context!, showLoader: showLoader, accessToken: token);
+    final res = await _api.requestPost(
+      url: Uri.parse(urlDeleteReceipts),
+      parameters: jsonEncode(param),
+      context: Get.context!,
+      showLoader: showLoader,
+      accessToken: token,
+    );
 
     if (res != null) {
       log(jsonEncode(res));
@@ -252,7 +288,10 @@ class HomeController extends GetxController {
 
           // save tokens
           await MySharedPref.saveStringValue(AppConstants.currencySymbol, userModel.currency ?? "USD");
-          await MySharedPref.saveStringValue(AppConstants.currencySymbol, CurrencyService().findByCode(userModel.currency ?? "USD")!.symbol);
+          await MySharedPref.saveStringValue(
+            AppConstants.currencySymbol,
+            CurrencyService().findByCode(userModel.currency ?? "USD")!.symbol,
+          );
           await MySharedPref.saveBooleanValue(AppConstants.isGoogleConnected, userModel.isGoogleConnected!);
           await MySharedPref.saveStringValue(AppConstants.userData, jsonEncode(userModel.toJson()));
         } else {
@@ -278,7 +317,12 @@ class HomeController extends GetxController {
       // replace with your real base url
       var param = {'user_id': userId, 'month': month.substring(0, 3), 'year': year};
 
-      final resp = await ApiClients().requestPost(url: Uri.parse(urlGetInsights), parameters: jsonEncode(param), accessToken: token, context: Get.context);
+      final resp = await ApiClients().requestPost(
+        url: Uri.parse(urlGetInsights),
+        parameters: jsonEncode(param),
+        accessToken: token,
+        context: Get.context,
+      );
 
       if (resp != null) {
         // the API returns { "status":200, "data": { ... } }
@@ -306,7 +350,11 @@ class HomeController extends GetxController {
         final List<dynamic> monthsRaw = (data['last_5_months_data_list'] ?? []) as List<dynamic>;
         monthlySpendings = monthsRaw.map((m) {
           final mm = m as Map<String, dynamic>;
-          return MonthlyModel(label: (mm['month'] ?? '').toString(), amount: (mm['spent'] ?? 0).toDouble(), color: _colorPalette[monthlySpendings.length % _colorPalette.length]);
+          return MonthlyModel(
+            label: (mm['month'] ?? '').toString(),
+            amount: (mm['spent'] ?? 0).toDouble(),
+            color: _colorPalette[monthlySpendings.length % _colorPalette.length],
+          );
         }).toList();
 
         // If API didn't give colors for months, assign from palette (ensure at least some months are present)

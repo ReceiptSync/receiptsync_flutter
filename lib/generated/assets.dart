@@ -10,9 +10,11 @@ class Assets {
   static const String iconsGenderIc = 'assets/icons/gender_ic.png';
   static const String iconsGoogle = 'assets/icons/google.png';
   static const String iconsInstaIc = 'assets/icons/insta_ic.png';
+  static const String iconsOpenFolder = 'assets/icons/open_folder.png';
   static const String iconsOtherSocialIc = 'assets/icons/other_social_ic.png';
   static const String iconsRatingLeafLeft = 'assets/icons/rating_leaf_left.png';
   static const String iconsRatingLeafRight = 'assets/icons/rating_leaf_right.png';
+  static const String iconsReceiptIcon = 'assets/icons/receipt_icon.png';
   static const String iconsReceiptsStack2Ic = 'assets/icons/receipts_stack2_ic.png';
   static const String iconsReceiptsStack3Ic = 'assets/icons/receipts_stack3_ic.png';
   static const String iconsReceiptsStack4Ic = 'assets/icons/receipts_stack4_ic.png';

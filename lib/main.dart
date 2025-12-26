@@ -33,8 +33,7 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_)=>
-    getAppVersion());
+    WidgetsBinding.instance.addPostFrameCallback((_) => getAppVersion());
   }
 
   getAppVersion() async {
@@ -50,7 +49,9 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark));
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark),
+    );
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Stack(
@@ -58,16 +59,15 @@ class _MyAppState extends State<MyApp> {
           GetMaterialApp(
             title: 'Receipt Sync',
             debugShowCheckedModeBanner: false,
-            builder:
-                (context, child) => SafeArea(
-                  top: false,
-                  child: GestureDetector(
-                    onTap: () {
-                      FocusScope.of(context).unfocus();
-                    },
-                    child: child!,
-                  ),
-                ),
+            builder: (context, child) => SafeArea(
+              top: false,
+              child: GestureDetector(
+                onTap: () {
+                  FocusScope.of(context).unfocus();
+                },
+                child: child!,
+              ),
+            ),
             theme: ThemeData(
               primarySwatch: Colors.deepPurple,
               primaryColor: AppColors.primary,
@@ -83,13 +83,18 @@ class _MyAppState extends State<MyApp> {
                 titleSpacing: 0,
                 systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: Colors.transparent),
               ),
-              cardTheme: CardThemeData(elevation: 2, surfaceTintColor: Colors.white, color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              cardTheme: CardThemeData(
+                elevation: 2,
+                surfaceTintColor: Colors.white,
+                color: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
               elevatedButtonTheme: ElevatedButtonThemeData(
                 style: ElevatedButton.styleFrom(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-                  backgroundColor:AppColors.primary,
-                  textStyle: TextStyle(color: Colors.white)
+                  backgroundColor: AppColors.primary,
+                  textStyle: TextStyle(color: Colors.white),
                 ),
               ),
               dialogTheme: DialogThemeData(backgroundColor: Colors.white, surfaceTintColor: Colors.white),

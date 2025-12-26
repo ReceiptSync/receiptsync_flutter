@@ -5,6 +5,7 @@ import 'package:receipt_sync/controllers/home_controller.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+import '../../../utils/assets.dart';
 
 // ----------------------------
 // Insight screen + API model
@@ -220,56 +221,182 @@ class _InsightScreenState extends State<InsightScreen> {
     if (showFilterLoader) {
       return Row(
         children: [
+          // Expanded(
+          //   child: Shimmer.fromColors(
+          //     baseColor: Colors.grey,
+          //     highlightColor: Colors.grey.shade300,
+          //     child: _infoSmallCard(Icons.receipt_long, "Total Receipts", _homeController.totalReceipts.toString()),
+          //   ),
+          // ),
+          // const SizedBox(width: 12),
+          // Expanded(
+          //   child: Shimmer.fromColors(baseColor: Colors.grey, highlightColor: Colors.grey.shade300, child: _infoSmallCard(Icons.category, "Categories", _homeController.categoriesCount.toString())),
+          // ),
+
           Expanded(
             child: Shimmer.fromColors(
               baseColor: Colors.grey,
               highlightColor: Colors.grey.shade300,
-              child: _infoSmallCard(Icons.receipt_long, "Total Receipts", _homeController.totalReceipts.toString()),
+              child: _infoSmallCard(
+                Image.asset(
+                  AppAssets.receipt_icon, // your asset image path
+                  height: 37,
+                  width: 37,
+                  fit: BoxFit.contain,
+                ),
+                "Total Receipts:",
+                _homeController.totalReceipts.toString(),
+                AppColors.primary
+              ),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Shimmer.fromColors(baseColor: Colors.grey, highlightColor: Colors.grey.shade300, child: _infoSmallCard(Icons.category, "Categories", _homeController.categoriesCount.toString())),
+            child: Shimmer.fromColors(
+              baseColor: Colors.grey,
+              highlightColor: Colors.grey.shade300,
+              child: _infoSmallCard(
+                Image.asset(
+                  AppAssets.open_folder, // your asset image path
+                  height: 37,
+                  width: 37,
+                  fit: BoxFit.contain,
+                ),
+                "Categories:",
+                _homeController.categoriesCount.toString(),
+                Colors.cyan,
+              ),
+            ),
           ),
         ],
       );
     }
     return Row(
       children: [
-        Expanded(child: _infoSmallCard(Icons.receipt_long, "Total Receipts", _homeController.totalReceipts.toString())),
+        Expanded(
+          child: _infoSmallCard(
+            Image.asset(
+              AppAssets.receipt_icon, // your asset path
+              height: 35,
+              width: 35,
+              fit: BoxFit.contain,
+            ),
+            "Total Receipts:",
+            _homeController.categoriesCount.toString(),
+              AppColors.primary
+          ),
+        ),
+        // Expanded(child: _infoSmallCard(Icons.receipt_long, "Total Receipts", _homeController.totalReceipts.toString())),
         const SizedBox(width: 12),
-        Expanded(child: _infoSmallCard(Icons.category, "Categories", _homeController.categoriesCount.toString())),
+        Expanded(
+          child: _infoSmallCard(
+            Image.asset(
+              AppAssets.open_folder, // your asset path
+              height: 35,
+              width: 35,
+              color: AppColors.warning,
+              fit: BoxFit.contain,
+            ),
+            "Categories:",
+            _homeController.categoriesCount.toString(),
+              AppColors.warning
+          ),
+        ),
+
+        // Expanded(child: _infoSmallCard(Icons.category, "Categories", _homeController.categoriesCount.toString())),
       ],
     );
   }
 
-  Widget _infoSmallCard(IconData icon, String label, String value) {
+  // Widget _infoSmallCard(IconData icon, String label, String value) {
+  //   Color innerColor = AppColors.primary;
+  //   return Container(
+  //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+  //     decoration: BoxDecoration(
+  //       color: AppColors.primary.withAlpha(20),
+  //       borderRadius: BorderRadius.circular(12),
+  //       // boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 6))],
+  //     ),
+  //     child:
+  //
+  //     // Row(
+  //     //   mainAxisAlignment: MainAxisAlignment.center,
+  //     //   children: [
+  //     //     Icon(icon, color:   innerColor, size: 25),
+  //     //     // const SizedBox(width: 10),
+  //     //     Column(
+  //     //       crossAxisAlignment: CrossAxisAlignment.center,
+  //     //       children: [
+  //     //         // const SizedBox(height: 2),
+  //     //         // Text(
+  //     //         //   value,
+  //     //         //   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: innerColor),
+  //     //         // ),
+  //     //         Text(
+  //     //           label,
+  //     //           style: TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.w500),
+  //     //         ),
+  //     //         Text(
+  //     //           value,
+  //     //           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: innerColor),
+  //     //         ),
+  //     //       ],
+  //     //     ),
+  //     //   ],
+  //     // ),
+  //
+  //
+  //   );
+  // }
+  Widget _infoSmallCard(
+      Widget iconWidget,
+      String label,
+      String value,
+      Color? labelColor,
+      ) {
     Color innerColor = AppColors.primary;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.primary.withAlpha(20),
         borderRadius: BorderRadius.circular(12),
-        // boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 6))],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Icon(icon, color:   innerColor, size: 25),
-          // const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // const SizedBox(height: 2),
-              Text(
-                value,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: innerColor),
-              ),
-              Text(
-                label,
-                style: TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.w500),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: iconWidget,
+          ),
+          const SizedBox(width: 5),
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:  TextStyle(
+                    fontSize: 13,
+                    color: labelColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color:   AppColors.text,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

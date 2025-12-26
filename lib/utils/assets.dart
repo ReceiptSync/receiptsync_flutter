@@ -21,6 +21,10 @@ class AppAssets {
   static const String instaIc = "assets/icons/insta_ic.png";
   static const String xIc = "assets/icons/x_ic.png";
   static const String otherIc = "assets/icons/other_social_ic.png";
+  static const String open_folder = "assets/icons/open_folder.png";
+  static const String receipt_icon = "assets/icons/receipt_icon.png";
+
+
 
   /// Images
   static const String getStartedImg = "assets/images/get_started_img.png";
@@ -52,6 +56,7 @@ class AppAssets {
   static const String joyImg = "assets/images/joy.gif";
   static const String doneImg = "assets/images/done.gif";
   static const String star = "assets/images/star.png";
+
 
   // static const String getStartedVid = "assets/images/sdasadd.mp4";
   // static const String getStartedVid2 = "assets/images/onboarding_vid.mp4";
