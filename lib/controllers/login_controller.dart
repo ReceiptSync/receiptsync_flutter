@@ -341,6 +341,7 @@ class LoginController extends GetxController {
       if (res['status'] == 200) {
         showToast("OTP sent");
         // MySnackBar.successSnackBar(title: "OTP sent", message: "OTP sent to $email");
+        debugPrint("OTP received from API: ${res['otp']}");
         return res['otp'];
       } else {
         MySnackBar.errorSnackBar(title: "Failed", message: res['msg'] ?? "Failed to send OTP");

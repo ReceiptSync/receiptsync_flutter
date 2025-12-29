@@ -1,9 +1,15 @@
+
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import '../screens/bottomNavBar/bottom_nav_screen.dart';
+import '../utils/my_snackbars.dart';
 
 class SubscriptionService {
-  // Singleton
   SubscriptionService._privateConstructor();
   static final SubscriptionService instance = SubscriptionService._privateConstructor();
 
@@ -13,14 +19,25 @@ class SubscriptionService {
   List<ProductDetails> products = [];
   bool isPremiumUser = false;
 
-  /// Product IDs (can use same string for both platforms if you want)
-  /// Make sure these exist in Play Console & App Store Connect
-  static const Set<String> productIds = {
-    'IOS_ReceiptSync_Pro_monthly_9.99', // Android & iOS
-    'IOS_ReceiptSync_Pro_Annual_39.99', // Android & iOS
-  };
+  // PRODUCT IDS
+  // Android product IDs (Play Console)
+  static const Set<String> _androidProductIds = {'receiptsync_pro_monthly', 'receiptsync_pro_annual'};
 
-  /// Initialize IAP system
+  // iOS product IDs (App Store Connect)
+  static const Set<String> _iosProductIds = {'IOS_ReceiptSync_Pro_monthly_9.99', 'IOS_ReceiptSync_Pro_Annual_39.99'};
+
+  // Get correct product IDs based on platform
+  Set<String> get _productIds {
+    if (Platform.isAndroid) {
+      return _androidProductIds;
+    } else if (Platform.isIOS) {
+      return _iosProductIds;
+    }
+    return {};
+  }
+
+  //INITIALIZE
+
   Future<void> initialize() async {
     final bool available = await _iap.isAvailable();
     if (!available) {
@@ -28,40 +45,42 @@ class SubscriptionService {
       return;
     }
 
-    await _loadProducts();
     _listenToPurchases();
+    await _loadProducts();
     await restorePurchases();
   }
 
-  /// Load product details from store
+  // LOAD PRODUCTS
   Future<void> _loadProducts() async {
-    final ProductDetailsResponse response = await _iap.queryProductDetails(productIds);
+    final ProductDetailsResponse response = await _iap.queryProductDetails(_productIds);
+
+    debugPrint('Requested Product IDs: $_productIds');
+    debugPrint('Found Products: ${response.productDetails.length}');
+    debugPrint('Not Found IDs: ${response.notFoundIDs}');
 
     if (response.error != null) {
       debugPrint('Error fetching products: ${response.error!.message}');
     }
 
     if (response.productDetails.isEmpty) {
-      debugPrint('No products found. Check product IDs & store configuration.');
+      debugPrint('No products found. Check Play Console / App Store setup.');
     }
 
     products = response.productDetails;
 
-    // Debug log to confirm products are loaded
     for (var p in products) {
       debugPrint('Loaded product: ${p.id} | ${p.title} | ${p.price}');
     }
   }
 
-  /// Subscribe to a product
+  // SUBSCRIBE
   void subscribe(ProductDetails product) {
     final PurchaseParam param = PurchaseParam(productDetails: product);
 
-    // For subscriptions, always use buyNonConsumable
     _iap.buyNonConsumable(purchaseParam: param);
   }
 
-  /// Listen to purchase updates
+  // PURCHASE LISTENER
   void _listenToPurchases() {
     _purchaseSub = _iap.purchaseStream.listen(
       (purchases) {
@@ -75,26 +94,49 @@ class SubscriptionService {
     );
   }
 
-  /// Handle individual purchase
+  //HANDLE PURCHASE
+
+  // Future<void> _handlePurchase(PurchaseDetails purchase) async {
+  //   if (purchase.status == PurchaseStatus.purchased ||
+  //       purchase.status == PurchaseStatus.restored) {
+  //     isPremiumUser = true;
+  //
+  //     if (purchase.pendingCompletePurchase) {
+  //       await _iap.completePurchase(purchase);
+  //     }
+  //
+  //     debugPrint('Purchase successful: ${purchase.productID}');
+  //   } else if (purchase.status == PurchaseStatus.error) {
+  //     debugPrint('Purchase error: ${purchase.error}');
+  //   }
+  // }
   Future<void> _handlePurchase(PurchaseDetails purchase) async {
+    final subscriptionService = SubscriptionService.instance;
+
     if (purchase.status == PurchaseStatus.purchased || purchase.status == PurchaseStatus.restored) {
       isPremiumUser = true;
 
       if (purchase.pendingCompletePurchase) {
         await _iap.completePurchase(purchase);
       }
+
       debugPrint('Purchase successful: ${purchase.productID}');
-    } else if (purchase.status == PurchaseStatus.error) {
-      debugPrint('Purchase error: ${purchase.error}');
+
+      // Navigate to BottomNavScreen after successful purchase
+      Get.offAll(() => BottomNavScreen());
+    } else if (purchase.status == PurchaseStatus.error || purchase.status == PurchaseStatus.canceled) {
+      debugPrint('Purchase error: ${purchase.error ?? 'User canceled'}');
+
+      MySnackBar.errorSnackBar(title: "Purchase Failed", message: purchase.error?.message ?? "You did not complete the purchase");
+
     }
   }
 
-  /// Restore previous purchases
+  // RESTORE PURCHASES
   Future<void> restorePurchases() async {
     await _iap.restorePurchases();
   }
 
-  /// Dispose listeners when not needed
   void dispose() {
     _purchaseSub.cancel();
   }
