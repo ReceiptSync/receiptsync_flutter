@@ -5,6 +5,7 @@ class Assets {
   static const String fontsSFPRODISPLAYBOLD = 'assets/fonts/SFPRODISPLAYBOLD.OTF';
   static const String fontsSFPRODISPLAYMEDIUM = 'assets/fonts/SFPRODISPLAYMEDIUM.OTF';
   static const String fontsSFPRODISPLAYREGULAR = 'assets/fonts/SFPRODISPLAYREGULAR.OTF';
+  static const String iconsAppIcon = 'assets/icons/app_icon.png';
   static const String iconsApple = 'assets/icons/apple.png';
   static const String iconsEngIc = 'assets/icons/eng_ic.png';
   static const String iconsGenderIc = 'assets/icons/gender_ic.png';

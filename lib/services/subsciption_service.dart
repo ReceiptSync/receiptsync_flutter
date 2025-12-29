@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -128,7 +127,6 @@ class SubscriptionService {
       debugPrint('Purchase error: ${purchase.error ?? 'User canceled'}');
 
       MySnackBar.errorSnackBar(title: "Purchase Failed", message: purchase.error?.message ?? "You did not complete the purchase");
-
     }
   }
 
@@ -141,3 +139,112 @@ class SubscriptionService {
     _purchaseSub.cancel();
   }
 }
+
+// api working
+// import 'dart:async';
+// import 'dart:convert';
+// import 'dart:io';
+// import 'package:flutter/material.dart';
+// import 'package:get/get.dart';
+// import 'package:in_app_purchase/in_app_purchase.dart';
+// import '../controllers/subscription_controller.dart';
+// import '../network/api_clients.dart';
+// import '../network/api_constant.dart';
+// import '../screens/bottomNavBar/bottom_nav_screen.dart';
+// import '../utils/constants.dart';
+// import '../utils/my_snackbars.dart';
+// import '../utils/shared_prefs.dart';
+//
+// class SubscriptionService {
+//   SubscriptionService._privateConstructor();
+//   static final SubscriptionService instance = SubscriptionService._privateConstructor();
+//   final ApiClients _api = ApiClients();
+//   SubscriptionController _subCtrl = Get.put(SubscriptionController());
+//   final InAppPurchase _iap = InAppPurchase.instance;
+//   late StreamSubscription<List<PurchaseDetails>> _purchaseSub;
+//
+//   List<ProductDetails> products = [];
+//   bool isPremiumUser = false;
+//
+//   static const Set<String> _androidProductIds = {'receiptsync_pro_monthly', 'receiptsync_pro_annual'};
+//
+//   static const Set<String> _iosProductIds = {'IOS_ReceiptSync_Pro_monthly_9.99', 'IOS_ReceiptSync_Pro_Annual_39.99'};
+//
+//   Set<String> get _productIds => Platform.isAndroid ? _androidProductIds : _iosProductIds;
+//
+//   // ---------------- INITIALIZE ----------------
+//
+//   Future<void> initialize() async {
+//     if (!await _iap.isAvailable()) {
+//       debugPrint('IAP not available');
+//       return;
+//     }
+//
+//     _listenToPurchases();
+//     await _loadProducts();
+//     await restorePurchases();
+//   }
+//
+//   // ---------------- LOAD PRODUCTS ----------------
+//
+//   Future<void> _loadProducts() async {
+//     final response = await _iap.queryProductDetails(_productIds);
+//
+//     products = response.productDetails;
+//
+//     for (var p in products) {
+//       debugPrint('Loaded product: ${p.id} | ${p.title} | ${p.price}');
+//     }
+//   }
+//
+//   // ---------------- SUBSCRIBE ----------------
+//
+//   void subscribe(ProductDetails product) {
+//     final param = PurchaseParam(productDetails: product);
+//     _iap.buyNonConsumable(purchaseParam: param);
+//   }
+//
+//   // ---------------- PURCHASE LISTENER ----------------
+//
+//   void _listenToPurchases() {
+//     _purchaseSub = _iap.purchaseStream.listen((purchases) {
+//       for (final purchase in purchases) {
+//         _handlePurchase(purchase);
+//       }
+//     });
+//   }
+//
+//   // ---------------- HANDLE PURCHASE ----------------
+//
+//   Future<void> _handlePurchase(PurchaseDetails purchase) async {
+//     if (purchase.status == PurchaseStatus.purchased || purchase.status == PurchaseStatus.restored) {
+//       if (purchase.pendingCompletePurchase) {
+//         await _iap.completePurchase(purchase);
+//       }
+//
+//       // final subController = Get.put(SubscriptionController());
+//       final success = await _subCtrl.saveSubscription(
+//         productId: purchase.productID,
+//         planType: purchase.productID.contains("annual") ? "annual" : "monthly",
+//         receipt: purchase.verificationData.localVerificationData,
+//       );
+//
+//       if (success) {
+//         isPremiumUser = true;
+//         Get.offAll(() => BottomNavScreen());
+//       } else {
+//         MySnackBar.errorSnackBar(title: "Error", message: "Unable to verify subscription");
+//       }
+//     } else if (purchase.status == PurchaseStatus.error || purchase.status == PurchaseStatus.canceled) {
+//       MySnackBar.errorSnackBar(title: "Purchase Failed", message: purchase.error?.message ?? "Purchase cancelled");
+//     }
+//   }
+//
+//   Future<void> restorePurchases() async {
+//     await _iap.restorePurchases();
+//   }
+//
+//   void dispose() {
+//     _purchaseSub.cancel();
+//   }
+// }
