@@ -24,3 +24,5 @@ const String urlSaveNotificationStatus = "${baseUrl}update_notification_status/"
 const String urlSendOtp = "${baseUrl}send_email_otp/";
 const String urlForgotPassword = "${baseUrl}forgot_password/";
 const String urlSaveQuesAns = "${baseUrl}save_Q_and_A/";
+const String urlSaveSubscription = "${baseUrl}save_subscription/";
+const String urlgetSubscription = "${baseUrl}subscription_status/";

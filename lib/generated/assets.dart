@@ -16,6 +16,7 @@ class Assets {
   static const String iconsRatingLeafLeft = 'assets/icons/rating_leaf_left.png';
   static const String iconsRatingLeafRight = 'assets/icons/rating_leaf_right.png';
   static const String iconsReceiptIcon = 'assets/icons/receipt_icon.png';
+  static const String iconsReceiptSync = 'assets/icons/receipt_sync.png';
   static const String iconsReceiptsStack2Ic = 'assets/icons/receipts_stack2_ic.png';
   static const String iconsReceiptsStack3Ic = 'assets/icons/receipts_stack3_ic.png';
   static const String iconsReceiptsStack4Ic = 'assets/icons/receipts_stack4_ic.png';

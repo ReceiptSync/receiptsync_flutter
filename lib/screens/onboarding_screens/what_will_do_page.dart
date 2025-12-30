@@ -18,19 +18,12 @@ class WhatWillDoPage extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.green[600],
             borderRadius: BorderRadius.circular(6),
-            boxShadow: [
-              BoxShadow(color: Colors.green[600]!, blurRadius: 4, offset: const Offset(0, 2)),
-            ],
+            boxShadow: [BoxShadow(color: Colors.green[600]!, blurRadius: 4, offset: const Offset(0, 2))],
           ),
           child: const Icon(Icons.check, color: Colors.white, size: 18),
         ),
         const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(fontSize: 16),
-          ),
-        ),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 16))),
       ],
     );
   }
@@ -67,9 +60,7 @@ class WhatWillDoPage extends StatelessWidget {
                     //   begin: Alignment.topLeft,
                     //   end: Alignment.bottomRight,
                     // ),
-                    boxShadow: [
-                      BoxShadow(color: Colors.purple.withOpacity(0.18), blurRadius: 18, offset: const Offset(0, 8)),
-                    ],
+                    boxShadow: [BoxShadow(color: Colors.purple.withOpacity(0.18), blurRadius: 18, offset: const Offset(0, 8))],
                   ),
                   child: Container(
                     margin: const EdgeInsets.all(6), // inner white inset
@@ -77,7 +68,7 @@ class WhatWillDoPage extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color:  AppColors.primary, width: 2),
+                      border: Border.all(color: AppColors.primary, width: 2),
                     ),
                     width: double.infinity,
                     child: Column(
@@ -137,7 +128,7 @@ class WhatWillDoPage extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () {
                       // TODO: wire up action
-                   Get.off(()=> LoginScreen());
+                      Get.off(() => LoginScreen());
                     },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 0),
@@ -163,10 +154,10 @@ class WhatWillDoPage extends StatelessWidget {
                           children: [
                             const Text(
                               'START FREE TRIAL',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.6,color: Colors.white),
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.6, color: Colors.white),
                             ),
                             SizedBox(width: 10),
-                            Icon(Icons.arrow_forward_rounded,color: Colors.white,)
+                            Icon(Icons.arrow_forward_rounded, color: Colors.white),
                           ],
                         ),
                       ),

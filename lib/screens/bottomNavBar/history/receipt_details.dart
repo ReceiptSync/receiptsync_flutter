@@ -37,7 +37,9 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
   Future<void> _openEditItems() async {
     // push EditItemsPage and wait for returned updated list
-    final result = await Navigator.of(context).push<List<Items>>(MaterialPageRoute(builder: (_) => EditItemsPage(items: widget.receipt.items!)));
+    final result = await Navigator.of(
+      context,
+    ).push<List<Items>>(MaterialPageRoute(builder: (_) => EditItemsPage(items: widget.receipt.items!)));
 
     if (result != null) {
       setState(() {
@@ -98,9 +100,26 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                     child: const Padding(padding: EdgeInsets.all(6.0), child: Icon(Icons.arrow_back, size: 25)),
                   ),
                   const Spacer(),
-
+                  if (widget.from == 'detail')
+                    Center(
+                      child: TextButton(
+                        onPressed: () {
+                          // log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
+                          if (widget.receipt.googleSheetUrl == null || widget.receipt.googleSheetUrl == "") {
+                            showToast("No Google Sheet found");
+                            return;
+                          }
+                          launchUrl(Uri.parse(widget.receipt.googleSheetUrl!));
+                        },
+                        child: const Text(
+                          'View in Google Sheets',
+                          style: TextStyle(color: Color(0xFF6D2DAA), fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                    ),
                   // edit
-                  const SizedBox(width: 5),
+                  // const SizedBox(width: 5),
+                  const Spacer(),
                   // delete
                   if (widget.from == 'detail')
                     InkWell(
@@ -130,7 +149,12 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                       ),
                       child: CarouselSlider.builder(
                         itemCount: widget.receipt.images!.length,
-                        options: CarouselOptions(viewportFraction: 0.9, enableInfiniteScroll: false, enlargeCenterPage: false, height: double.infinity),
+                        options: CarouselOptions(
+                          viewportFraction: 0.9,
+                          enableInfiniteScroll: false,
+                          enlargeCenterPage: false,
+                          height: double.infinity,
+                        ),
                         itemBuilder: (context, index, realIndex) {
                           return Row(
                             mainAxisSize: MainAxisSize.min,
@@ -153,7 +177,11 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                                             fit: BoxFit.contain,
                                             progressIndicatorBuilder: (context, _, progress) {
                                               return Shimmer.fromColors(
-                                                child: Container(width: double.infinity, height: double.infinity, color: Colors.transparent),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: double.infinity,
+                                                  color: Colors.transparent,
+                                                ),
                                                 baseColor: Colors.grey.shade300,
                                                 highlightColor: Colors.grey.shade100,
                                               );
@@ -181,7 +209,9 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                         if (widget.from == 'scan')
                           InkWell(
                             onTap: () async {
-                              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => EditTransactionScreen(initial: widget.receipt)));
+                              await Navigator.of(
+                                context,
+                              ).push(MaterialPageRoute(builder: (_) => EditTransactionScreen(initial: widget.receipt)));
                               setState(() {});
                             },
                             borderRadius: BorderRadius.circular(20),
@@ -259,7 +289,11 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ...List.generate(widget.receipt.items!.length, (index) => Text(widget.receipt.items![index].toString(), style: const TextStyle(fontSize: 14, color: Colors.black87))),
+                          ...List.generate(
+                            widget.receipt.items!.length,
+                            (index) =>
+                                Text(widget.receipt.items![index].toString(), style: const TextStyle(fontSize: 14, color: Colors.black87)),
+                          ),
                         ],
                       ),
                     ),
@@ -277,7 +311,11 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                               bool exported = await _homeController.exportToSheets(widget.receipt);
                               if (exported) {
                                 Get.off(
-                                  () => ReceiptSavedScreen(merchant: widget.receipt.merchantName ?? "", date: widget.receipt.purchaseDate ?? "", amount: (widget.receipt.totalAmount ?? 0).toString()),
+                                  () => ReceiptSavedScreen(
+                                    merchant: widget.receipt.merchantName ?? "",
+                                    date: widget.receipt.purchaseDate ?? "",
+                                    amount: (widget.receipt.totalAmount ?? 0).toString(),
+                                  ),
                                 );
                               }
                             }
@@ -314,23 +352,25 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
                     const SizedBox(height: 5),
 
-                    if (widget.from == 'detail')
-                      Center(
-                        child: TextButton(
-                          onPressed: () {
-                            // log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
-                            if (widget.receipt.googleSheetUrl == null || widget.receipt.googleSheetUrl == "") {
-                              showToast("No Google Sheet found");
-                              return;
-                            }
-                            launchUrl(Uri.parse(widget.receipt.googleSheetUrl!));
-                          },
-                          child: const Text(
-                            'View in Google Sheets',
-                            style: TextStyle(color: Color(0xFF6D2DAA), fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                      ),
+                    //
+                    // if (widget.from == 'detail')
+                    //   Center(
+                    //     child: TextButton(
+                    //       onPressed: () {
+                    //         // log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
+                    //         if (widget.receipt.googleSheetUrl == null || widget.receipt.googleSheetUrl == "") {
+                    //           showToast("No Google Sheet found");
+                    //           return;
+                    //         }
+                    //         launchUrl(Uri.parse(widget.receipt.googleSheetUrl!));
+                    //       },
+                    //       child: const Text(
+                    //         'View in Google Sheets',
+                    //         style: TextStyle(color: Color(0xFF6D2DAA), fontWeight: FontWeight.w500),
+                    //       ),
+                    //     ),
+                    //   ),
+                    //
                     const SizedBox(height: 26),
                   ],
                 ),

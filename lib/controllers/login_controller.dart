@@ -287,7 +287,8 @@ class LoginController extends GetxController {
       if (res == null) {
         return;
       }
-
+      // Print the entire response in console
+      debugPrint("Google Connect API Response: ${jsonEncode(res)}");
       // LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
       if (res['status'] == 200) {
         if (res['is_google_connected']) {
