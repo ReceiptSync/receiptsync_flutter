@@ -52,19 +52,20 @@ class SubscriptionController extends GetxController {
   }
 
   /// FETCH SUBSCRIPTION STATUS
+
   Future<Map<String, dynamic>?> fetchSubscriptionStatus() async {
     try {
       final token = await MySharedPref.readStringValue(AppConstants.accessToken);
 
       final res = await _api.requestGet(url: Uri.parse(urlgetSubscription), context: Get.context, accessToken: token);
 
-      if (res != null && res['status'] == 200) {
-        subscriptionData.value = res;
+      if (res != null) {
         return res;
       }
     } catch (e) {
       log("Fetch subscription error: $e");
     }
+
     return null;
   }
 }

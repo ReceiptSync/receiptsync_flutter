@@ -348,6 +348,7 @@ import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 import '../../../controllers/subscription_controller.dart';
 import '../../../models/repsonse/scan_receipt_data_responseModel.dart';
+import '../../onboarding_screens/subsciption_page.dart';
 import '../../scanner_pages/extacting_data_from_image_screen.dart';
 import '../../scanner_pages/stitching_screen.dart';
 import '../history/receipt_details.dart';
@@ -398,42 +399,25 @@ class _HomeScreenState extends State<HomeScreen> {
   // subscription working
   void checkSubscriptionStatus(Map<String, dynamic> res) {
     final bool isActive = res['is_active'] ?? false;
+    if (!isActive) {
+      // _showExpiredPopup();
+      Get.to(() => SubsciptionPage());
+      print("Subscription not active");
+      return;
+    }
+
     final DateTime? subscriptionEnd = res['subscription_end_date'] != null ? DateTime.parse(res['subscription_end_date']) : null;
 
     // If subscription is not active → block
-    if (!isActive) {
-      _showExpiredPopup();
-      return;
-    }
 
     // If subscription end date passed → block
     if (subscriptionEnd != null && DateTime.now().isAfter(subscriptionEnd)) {
-      _showExpiredPopup();
+      // _showExpiredPopup();
+      print("Subscription end date");
+      Get.to(() => SubsciptionPage());
       return;
     }
-
     // Otherwise user is active → do nothing
-  }
-
-  void _showExpiredPopup() {
-    Get.dialog(
-      AlertDialog(
-        title: const Text("Subscription Expired"),
-        content: const Text("Your subscription has ended. Please renew."),
-        actions: [TextButton(onPressed: () => Get.back(), child: const Text("OK"))],
-      ),
-      barrierDismissible: false,
-    );
-  }
-
-  void _showLastDayPopup() {
-    Get.dialog(
-      AlertDialog(
-        title: const Text("Last Day"),
-        content: const Text("Your subscription expires today."),
-        actions: [TextButton(onPressed: () => Get.back(), child: const Text("OK"))],
-      ),
-    );
   }
 
   @override

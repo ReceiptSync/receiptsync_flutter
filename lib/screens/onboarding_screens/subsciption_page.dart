@@ -61,131 +61,135 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
       return "";
     }
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 30),
-
-                    // Title
-                    Text(
-                      'Unlock ReceiptSync to \n reach your goals faster.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: Get.height * 0.036, fontWeight: FontWeight.bold, color: Colors.black87),
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    // Timeline card
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-
-                      child: Column(
-                        children: [
-                          stepItem(
-                            // icon: Icons.check_circle,
-                            title: 'Easy receipt scanning',
-                            subtitle: 'Track your expenses with just a picture',
-                          ),
-                          const SizedBox(height: 6),
-                          stepItem(
-                            // icon: Icons.check_circle_outline,
-                            title: 'Sync with Google Sheets',
-                            subtitle: 'All your data automatically organized',
-                          ),
-                          const SizedBox(height: 6),
-                          stepItem(
-                            // icon: Icons.credit_card,
-                            title: 'Smart expenses insights',
-                            subtitle: 'Stay on track with personalized analytics and reminders',
-                          ),
-                        ],
+    return WillPopScope(
+      onWillPop: () async {
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(height: Get.height * 0.065),
+                      // Title
+                      Text(
+                        'Unlock ReceiptSync to \n reach your goals faster.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: Get.height * 0.036, fontWeight: FontWeight.bold, color: Colors.black87),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _component(
-                            title: "Monthly",
-                            subtitle: monthlyProduct != null ? "${monthlyProduct.price}" : "Loading...",
-                            isSelected: itemSelected == "monthly",
-                            onTap: () => setState(() => itemSelected = "monthly"),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _component(
-                            title: "Yearly",
-                            subtitle: yearlyProduct != null ? "${yearlyProduct.price}" : "Loading...",
-                            isSelected: itemSelected == "yearly",
-                            onTap: () => setState(() => itemSelected = "yearly"),
-                            badge: "3 DAYS FREE",
-                          ),
-                        ),
-                      ],
-                    ),
 
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      const SizedBox(height: 15),
+
+                      // Timeline card
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+
+                        child: Column(
+                          children: [
+                            stepItem(
+                              // icon: Icons.check_circle,
+                              title: 'Easy receipt scanning',
+                              subtitle: 'Track your expenses with just a picture',
+                            ),
+                            const SizedBox(height: 6),
+                            stepItem(
+                              // icon: Icons.check_circle_outline,
+                              title: 'Sync with Google Sheets',
+                              subtitle: 'All your data automatically organized',
+                            ),
+                            const SizedBox(height: 6),
+                            stepItem(
+                              // icon: Icons.credit_card,
+                              title: 'Smart expenses insights',
+                              subtitle: 'Stay on track with personalized analytics and reminders',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
                         children: [
-                          Icon(Icons.check_circle, color: Colors.black, size: Get.height * 0.028),
-
+                          Expanded(
+                            child: _component(
+                              title: "Monthly",
+                              subtitle: monthlyProduct != null ? "${monthlyProduct.price}" : "Loading...",
+                              isSelected: itemSelected == "monthly",
+                              onTap: () => setState(() => itemSelected = "monthly"),
+                            ),
+                          ),
                           const SizedBox(width: 8),
-
-                          Text(
-                            "No Commitment - Cancel Anytime",
-                            style: TextStyle(color: Colors.black, fontSize: Get.height * 0.019, fontWeight: FontWeight.bold),
+                          Expanded(
+                            child: _component(
+                              title: "Yearly",
+                              subtitle: yearlyProduct != null ? "${yearlyProduct.price}" : "Loading...",
+                              isSelected: itemSelected == "yearly",
+                              onTap: () => setState(() => itemSelected = "yearly"),
+                              badge: "3 DAYS FREE",
+                            ),
                           ),
                         ],
                       ),
-                    ),
 
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-                        ),
-                        onPressed: () {
-                          if (itemSelected == "monthly" && monthlyProduct != null) {
-                            subscriptionService.subscribe(monthlyProduct);
-                          } else if (itemSelected == "yearly" && yearlyProduct != null) {
-                            subscriptionService.subscribe(yearlyProduct);
-                          } else {
-                            MySnackBar.errorSnackBar(title: "Failed", message: "Please select a plan");
-                          }
-                        },
-                        child: Text(
-                          'Start My Journey',
-                          style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
+                      const SizedBox(height: 20),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Icon(Icons.check_circle, color: Colors.black, size: Get.height * 0.028),
+
+                            const SizedBox(width: 8),
+
+                            Text(
+                              "No Commitment - Cancel Anytime",
+                              style: TextStyle(color: Colors.black, fontSize: Get.height * 0.019, fontWeight: FontWeight.bold),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [Text("Just \$4.99 per month", style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))],
-                    ),
-                  ],
+
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                          ),
+                          onPressed: () {
+                            if (itemSelected == "monthly" && monthlyProduct != null) {
+                              subscriptionService.subscribe(monthlyProduct);
+                            } else if (itemSelected == "yearly" && yearlyProduct != null) {
+                              subscriptionService.subscribe(yearlyProduct);
+                            } else {
+                              MySnackBar.errorSnackBar(title: "Failed", message: "Please select a plan");
+                            }
+                          },
+                          child: Text(
+                            'Start My Journey',
+                            style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [Text("Just \$4.99 per month", style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
