@@ -1,8 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../services/subsciption_service.dart';
 import '../../utils/global.dart';
 import '../../utils/my_snackbars.dart';
@@ -84,7 +84,7 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                         style: TextStyle(fontSize: Get.height * 0.036, fontWeight: FontWeight.bold, color: Colors.black87),
                       ),
 
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 5),
 
                       // Timeline card
                       Container(
@@ -121,6 +121,7 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                               title: "Monthly",
                               subtitle: monthlyProduct != null ? "${monthlyProduct.price}" : "Loading...",
                               isSelected: itemSelected == "monthly",
+                              badge: "3 DAYS FREE",
                               onTap: () => setState(() => itemSelected = "monthly"),
                             ),
                           ),
@@ -137,7 +138,7 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                         ],
                       ),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 10),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 18.0),
                         child: Row(
@@ -156,7 +157,7 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                         ),
                       ),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 10),
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton(
@@ -182,7 +183,29 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                       const SizedBox(height: 10),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [Text("Just \$4.99 per month", style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))],
+                        children: [
+                          Text(
+                            "Just ${SubscriptionService.instance.products.firstWhereOrNull((e) => e.id.contains('monthly'))?.price ?? "0"}  per month",
+                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        children: [
+                          Text("By continuing, you agree to Apple’s Standard EULA and our ", style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
+                          GestureDetector(
+                            onTap: () {
+                              launchUrl(Uri.parse("http://67.217.247.72/privacy_policy/"));
+                            },
+                            child: Text(
+                              "Privacy Policy",
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.blue.shade700, decorationColor: Colors.blue.shade700, decoration: TextDecoration.underline),
+                            ),
+                          ),
+                          Text(".", style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
+                        ],
                       ),
                     ],
                   ),

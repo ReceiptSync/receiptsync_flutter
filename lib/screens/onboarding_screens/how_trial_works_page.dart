@@ -239,12 +239,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:receipt_sync/screens/onboarding_screens/trial_promo_page.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../services/subsciption_service.dart';
 import '../../utils/my_snackbars.dart';
-import '../bottomNavBar/bottom_nav_screen.dart';
 
 class TrialTimelinePage extends StatefulWidget {
   const TrialTimelinePage({super.key});
@@ -298,11 +298,11 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
                 decoration: BoxDecoration(color: Colors.deepPurple.shade50, shape: BoxShape.circle),
                 child: Icon(icon, color: Colors.deepPurple, size: 22),
               ),
-              if (!isLast) Container(width: 2, height: 40, margin: const EdgeInsets.only(top: 6), color: Colors.deepPurple.shade100),
+              if (!isLast) Container(width: 2, height: 40, margin: const EdgeInsets.only(top: 3), color: Colors.deepPurple.shade100),
             ],
           ),
 
-          const SizedBox(width: 16),
+          const SizedBox(width: 10),
 
           // Right column: texts
           Expanded(
@@ -313,7 +313,7 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
                   title,
                   style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w700, color: Colors.black87),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 0),
                 // if (value != null)
                 //   RichText(
                 //     text: TextSpan(
@@ -349,10 +349,10 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
     final selectedPrice = itemSelected == "monthly" ? monthlyProduct?.price : yearlyProduct?.price;
     String getBillingText() {
       if (itemSelected == "monthly" && monthlyProduct != null) {
-        return "You'll be charged ${monthlyProduct.price}/month on [date]. Cancel anytime before to avoid charges.";
+        return "You'll be charged ${monthlyProduct.price}/month. Cancel anytime before to avoid charges.";
       }
       if (itemSelected == "yearly" && yearlyProduct != null) {
-        return "You'll be charged ${yearlyProduct.price}/year on [date]. Cancel anytime before to avoid charges.";
+        return "You'll be charged ${yearlyProduct.price}/year. Cancel anytime before to avoid charges.";
       }
       return "";
     }
@@ -382,13 +382,13 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Image.asset(AppAssets.receipt1Img, height: Get.height * 0.2),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 12),
 
                     // Title
                     Text(
@@ -397,12 +397,12 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
                       style: TextStyle(fontSize: Get.height * 0.03, fontWeight: FontWeight.bold, color: Colors.black87),
                     ),
 
-                    const SizedBox(height: 15),
+                    const SizedBox(height: 5),
 
                     // Timeline card
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                       // decoration: BoxDecoration(
                       //   color: Colors.white,
                       //   borderRadius: BorderRadius.circular(16),
@@ -411,16 +411,10 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
                       child: Column(
                         children: [
                           stepItem(icon: Icons.card_giftcard, title: 'Today', subtitle: 'Get unlimited access to all ReceiptSync features'),
-                          const SizedBox(height: 6),
-                          stepItem(icon: Icons.notifications, title: 'In 6 days', subtitle: 'Get a reminder your trial is about to end'),
-                          const SizedBox(height: 6),
-                          stepItem(
-                            icon: Icons.credit_card,
-                            title: 'In 7 days',
-                            value: itemSelected,
-                            subtitle: getBillingText(),
-                            isLast: true,
-                          ),
+                          const SizedBox(height: 3),
+                          stepItem(icon: Icons.notifications, title: 'In 2 days', subtitle: 'Get a reminder your trial is about to end'),
+                          const SizedBox(height: 3),
+                          stepItem(icon: Icons.credit_card, title: 'In 3 days', value: itemSelected, subtitle: getBillingText(), isLast: true),
                         ],
                       ),
                     ),
@@ -446,39 +440,24 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
                         ),
                       ],
                     ),
-
-                    // Row(
-                    //   spacing: 8,
-                    //   children: [
-                    //     Expanded(
-                    //       child: _component(title: "Monthly", subtitle: "\$4.99/mon", isSelected: itemSelected == "4.99", onTap: () => setState(() => itemSelected = "4.99")),
-                    //     ),
-                    //     Expanded(
-                    //       child: _component(title: "Yearly", subtitle: "\$2.99/mon", isSelected: itemSelected == "2.99", onTap: () => setState(() => itemSelected = "2.99")),
-                    //     ),
-                    //   ],
-                    // ),
                     const SizedBox(height: 10),
-
-                    // Continue CTA
-                    // SizedBox(
-                    //   width: double.infinity,
-                    //   // height: 40,
-                    //   child: FilledButton(
-                    //     style: FilledButton.styleFrom(
-                    //       backgroundColor: AppColors.primary,
-                    //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-                    //     ),
-                    //     onPressed: () {
-                    //       Get.offAll(() => BottomNavScreen());
-                    //     },
-                    //     child: Text(
-                    //       'Continue',
-                    //       style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
-                    //     ),
-                    //   ),
-                    // ),
-                    //
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        Text("By continuing, you agree to Apple’s Standard EULA and our ", style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
+                        GestureDetector(
+                          onTap: () {
+                            launchUrl(Uri.parse("http://67.217.247.72/privacy_policy/"));
+                          },
+                          child: Text(
+                            "Privacy Policy",
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.blue.shade700, decorationColor: Colors.blue.shade700, decoration: TextDecoration.underline),
+                          ),
+                        ),
+                        Text(".", style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
@@ -508,9 +487,7 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
           ],
         ),
       ),
-
     );
-
   }
 
   // _component() {

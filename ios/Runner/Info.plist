@@ -33,7 +33,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera Permission Description</string>
+	<string>We use your camera to scan and capture receipts so you can automatically save, organize, and track your expenses.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app requires access to your photo library to select and upload images.</string>
 	<key>NSMicrophoneUsageDescription</key>

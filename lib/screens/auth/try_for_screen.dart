@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/services/subsciption_service.dart';
 
 import '../../utils/assets.dart';
 import '../onboarding_screens/how_trial_works_page.dart';
@@ -101,7 +102,12 @@ class _TryForScreenState extends State<TryForScreen> {
               const SizedBox(height: 14),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [Text("Just \$4.99 per month", style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))],
+                children: [
+                  Text(
+                    "Just ${SubscriptionService.instance.products.firstWhereOrNull((e) => e.id.contains('monthly'))?.price ?? "0"} per month",
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 18),

@@ -142,18 +142,14 @@
 
 ////// new working code
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+
 import '../controllers/subscription_controller.dart';
-import '../network/api_clients.dart';
-import '../network/api_constant.dart';
 import '../screens/bottomNavBar/bottom_nav_screen.dart';
-import '../utils/constants.dart';
-import '../utils/my_snackbars.dart';
-import '../utils/shared_prefs.dart';
 
 class SubscriptionService {
   SubscriptionService._();
@@ -167,7 +163,7 @@ class SubscriptionService {
   List<ProductDetails> products = [];
 
   static const _androidIds = {'receiptsync_pro_monthly', 'receiptsync_pro_annual'};
-  static const _iosIds = {'IOS_ReceiptSync_Pro_monthly_9.99', 'IOS_ReceiptSync_Pro_Annual_39.99'};
+  static const _iosIds = {'monthly_plan', 'yearly_plan'};
 
   Set<String> get _productIds => Platform.isAndroid ? _androidIds : _iosIds;
 
@@ -193,8 +189,8 @@ class SubscriptionService {
     }
   }
 
-  void subscribe(ProductDetails product) {
-    _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: product));
+  void subscribe(ProductDetails product) async {
+    await _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: product));
   }
 
   // Future<void> _handlePurchase(List<PurchaseDetails> purchases) async {
@@ -261,7 +257,7 @@ class SubscriptionService {
         // 3️⃣ Send purchase to backend
         final success = await _controller.saveSubscription(
           productId: purchase.productID,
-          planType: purchase.productID.contains("annual") ? "annual" : "monthly",
+          planType: purchase.productID.contains("annual") || purchase.productID.contains("yearly") ? "annual" : "monthly",
           receipt: purchase.verificationData.localVerificationData,
           purchaseDate: purchaseDate,
         );
