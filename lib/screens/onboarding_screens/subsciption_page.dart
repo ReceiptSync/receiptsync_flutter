@@ -165,19 +165,23 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                             backgroundColor: AppColors.primary,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
-                          onPressed: () {
-                            if (itemSelected == "monthly" && monthlyProduct != null) {
-                              subscriptionService.subscribe(monthlyProduct);
-                            } else if (itemSelected == "yearly" && yearlyProduct != null) {
-                              subscriptionService.subscribe(yearlyProduct);
-                            } else {
-                              MySnackBar.errorSnackBar(title: "Failed", message: "Please select a plan");
-                            }
-                          },
-                          child: Text(
-                            'Start My Journey',
-                            style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
-                          ),
+                          onPressed: SubscriptionService.instance.isPurchasing.value
+                              ? null
+                              : () {
+                                  if (itemSelected == "monthly" && monthlyProduct != null) {
+                                    subscriptionService.subscribe(monthlyProduct);
+                                  } else if (itemSelected == "yearly" && yearlyProduct != null) {
+                                    subscriptionService.subscribe(yearlyProduct);
+                                  } else {
+                                    MySnackBar.errorSnackBar(title: "Failed", message: "Please select a plan");
+                                  }
+                                },
+                          child: SubscriptionService.instance.isPurchasing.value
+                              ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : Text(
+                                  'Start My Journey',
+                                  style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
+                                ),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -201,7 +205,13 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                             },
                             child: Text(
                               "Privacy Policy",
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.blue.shade700, decorationColor: Colors.blue.shade700, decoration: TextDecoration.underline),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.blue.shade700,
+                                decorationColor: Colors.blue.shade700,
+                                decoration: TextDecoration.underline,
+                              ),
                             ),
                           ),
                           Text(".", style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),

@@ -159,7 +159,7 @@ class SubscriptionService {
   final SubscriptionController _controller = Get.put(SubscriptionController());
 
   StreamSubscription<List<PurchaseDetails>>? _sub;
-
+  RxBool isPurchasing = false.obs;
   List<ProductDetails> products = [];
 
   static const _androidIds = {'receiptsync_pro_monthly', 'receiptsync_pro_annual'};
@@ -190,6 +190,7 @@ class SubscriptionService {
   }
 
   void subscribe(ProductDetails product) async {
+    isPurchasing.value = true;
     await _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: product));
   }
 
@@ -249,6 +250,10 @@ class SubscriptionService {
     for (final purchase in purchases) {
       // 1️⃣ Ignore pending
       if (purchase.status == PurchaseStatus.pending) return;
+
+      if (purchase.status == PurchaseStatus.error || purchase.status == PurchaseStatus.canceled) {
+        isPurchasing.value = false;
+      }
 
       // 2️⃣ Only handle successful purchases
       if (purchase.status == PurchaseStatus.purchased || purchase.status == PurchaseStatus.restored) {
