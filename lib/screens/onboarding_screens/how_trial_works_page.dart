@@ -458,38 +458,34 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
                       ],
                     ),
                     const SizedBox(height: 5),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-                        ),
-                        onPressed: SubscriptionService.instance.isPurchasing.value
-                            ? null : () {
-                          if (itemSelected == "monthly" && monthlyProduct != null) {
-                            subscriptionService.subscribe(monthlyProduct);
-                          } else if (itemSelected == "yearly" && yearlyProduct != null) {
-                            subscriptionService.subscribe(yearlyProduct);
-                          } else {
-                            MySnackBar.errorSnackBar(title: "Failed", message: "Please select a plan");
-                          }
-                        },
-                        child: SubscriptionService.instance.isPurchasing.value
-                            ? const SizedBox(
-                          width: 12,
-                          height: 12,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+                    Obx(() {
+                      return SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
-                        )
-                            : Text(
-                          'Continue',
-                          style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
+                          onPressed: SubscriptionService.instance.isPurchasing.value
+                              ? null
+                              : () {
+                                  if (itemSelected == "monthly" && monthlyProduct != null) {
+                                    subscriptionService.subscribe(monthlyProduct);
+                                  } else if (itemSelected == "yearly" && yearlyProduct != null) {
+                                    subscriptionService.subscribe(yearlyProduct);
+                                  } else {
+                                    MySnackBar.errorSnackBar(title: "Failed", message: "Please select a plan");
+                                  }
+                                },
+                          child: SubscriptionService.instance.isPurchasing.value
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : Text(
+                                  'Continue',
+                                  style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
+                                ),
                         ),
-                      ),
-                    ),
+                      );
+                    }),
                   ],
                 ),
               ),

@@ -162,117 +162,70 @@ class SubscriptionService {
   RxBool isPurchasing = false.obs;
   List<ProductDetails> products = [];
 
+  bool _initialized = false;
+
   static const _androidIds = {'receiptsync_pro_monthly', 'receiptsync_pro_annual'};
   static const _iosIds = {'monthly_plan', 'yearly_plan'};
 
   Set<String> get _productIds => Platform.isAndroid ? _androidIds : _iosIds;
 
+  // 🔥 Initialize ONLY ONCE
   Future<void> initialize() async {
+    if (_initialized) return;
+
     if (!await _iap.isAvailable()) return;
 
-    _sub = _iap.purchaseStream.listen(_handlePurchase);
+    _initialized = true;
+
+    _sub = _iap.purchaseStream.listen(
+      _handlePurchase,
+      onError: (error) {
+        debugPrint("Purchase stream error: $error");
+        isPurchasing.value = false;
+      },
+    );
 
     final response = await _iap.queryProductDetails(_productIds);
     products = response.productDetails;
+  }
 
+  // 🔥 Do NOT restore on app launch
+  Future<void> restorePurchases() async {
     await _iap.restorePurchases();
-    await _loadProducts();
   }
 
-  Future<void> _loadProducts() async {
-    final response = await _iap.queryProductDetails(_productIds);
-
-    products = response.productDetails;
-
-    for (var p in products) {
-      debugPrint('Loaded product: ${p.id} | ${p.title} | ${p.price}');
-    }
-  }
-
-  void subscribe(ProductDetails product) async {
+  // 🔥 Do NOT await buy call
+  void subscribe(ProductDetails product) {
     isPurchasing.value = true;
-    await _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: product));
+
+    final param = PurchaseParam(productDetails: product);
+    _iap.buyNonConsumable(purchaseParam: param);
+
+    // 🔥 Failsafe: reset loader if Apple sheet is closed silently
+    Future.delayed(const Duration(seconds: 5), () {
+      if (isPurchasing.value) {
+        debugPrint("⚠️ StoreKit timeout — resetting loader");
+        isPurchasing.value = false;
+      }
+    });
   }
 
-  // Future<void> _handlePurchase(List<PurchaseDetails> purchases) async {
-  //   for (final purchase in purchases) {
-  //     if (purchase.status == PurchaseStatus.pending) return;
-  //
-  //     if (purchase.status == PurchaseStatus.purchased ||
-  //         purchase.status == PurchaseStatus.restored) {
-  //       final purchaseDate =
-  //       DateTime.fromMillisecondsSinceEpoch(int.parse(purchase.transactionDate!));
-  //
-  //       final success = await _controller.saveSubscription(
-  //         productId: purchase.productID,
-  //         planType: purchase.productID.contains("annual") ? "annual" : "monthly",
-  //         receipt: purchase.verificationData.localVerificationData,
-  //         purchaseDate: purchaseDate,
-  //       );
-  //
-  //       if (success && purchase.pendingCompletePurchase) {
-  //         await _iap.completePurchase(purchase);
-  //       }
-  //     }
-  //   }
-  // }
-  // Future<void> _handlePurchase(List<PurchaseDetails> purchases) async {
-  //   for (final purchase in purchases) {
-  //
-  //     if (purchase.status == PurchaseStatus.pending) return;
-  //
-  //     if (purchase.status == PurchaseStatus.purchased ||
-  //         purchase.status == PurchaseStatus.restored) {
-  //
-  //       final purchaseDate = DateTime.fromMillisecondsSinceEpoch(
-  //         int.parse(purchase.transactionDate!),
-  //       );
-  //
-  //       final success = await _controller.saveSubscription(
-  //         productId: purchase.productID,
-  //         planType: purchase.productID.contains("annual") ? "annual" : "monthly",
-  //         receipt: purchase.verificationData.localVerificationData,
-  //         purchaseDate: purchaseDate,
-  //       );
-  //
-  //       if (success) {
-  //         if (purchase.pendingCompletePurchase) {
-  //           await _iap.completePurchase(purchase);
-  //         }
-  //
-  //         // 🔥 Navigate ONLY ONCE after success
-  //         Get.offAll(() => BottomNavScreen());
-  //       }
-  //     }
-  //   }
-  // }
+  // 🔥 Purchase handler
   Future<void> _handlePurchase(List<PurchaseDetails> purchases) async {
     for (final purchase in purchases) {
-
-      // Ignore pending, but keep listening
       if (purchase.status == PurchaseStatus.pending) continue;
 
-      // Stop loader on error or cancel
-      if (purchase.status == PurchaseStatus.error ||
-          purchase.status == PurchaseStatus.canceled) {
+      if (purchase.status == PurchaseStatus.error || purchase.status == PurchaseStatus.canceled) {
         isPurchasing.value = false;
         continue;
       }
 
-      // Handle success
-      if (purchase.status == PurchaseStatus.purchased ||
-          purchase.status == PurchaseStatus.restored) {
-
-        final purchaseDate = DateTime.fromMillisecondsSinceEpoch(
-          int.parse(purchase.transactionDate!),
-        );
+      if (purchase.status == PurchaseStatus.purchased || purchase.status == PurchaseStatus.restored) {
+        final purchaseDate = DateTime.fromMillisecondsSinceEpoch(int.parse(purchase.transactionDate!));
 
         final success = await _controller.saveSubscription(
           productId: purchase.productID,
-          planType: purchase.productID.contains("annual") ||
-              purchase.productID.contains("yearly")
-              ? "annual"
-              : "monthly",
+          planType: purchase.productID.contains("annual") || purchase.productID.contains("yearly") ? "annual" : "monthly",
           receipt: purchase.verificationData.localVerificationData,
           purchaseDate: purchaseDate,
         );
@@ -289,4 +242,8 @@ class SubscriptionService {
     }
   }
 
+  void dispose() {
+    _sub?.cancel();
+    _initialized = false;
+  }
 }

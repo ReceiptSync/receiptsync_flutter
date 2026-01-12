@@ -91,7 +91,7 @@ class _TryForScreenState extends State<TryForScreen> {
                   // style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                   onPressed: () => Get.to(() => TrialTimelinePage()),
                   child: Text(
-                    'Try for \$0.00',
+                    'Start Free Trial',
                     // _currentIndex == _slides.length - 1 ? 'Get Started' : 'Continue',
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
                   ),
