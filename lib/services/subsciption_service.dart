@@ -248,35 +248,45 @@ class SubscriptionService {
   // }
   Future<void> _handlePurchase(List<PurchaseDetails> purchases) async {
     for (final purchase in purchases) {
-      // 1️⃣ Ignore pending
-      if (purchase.status == PurchaseStatus.pending) return;
 
-      if (purchase.status == PurchaseStatus.error || purchase.status == PurchaseStatus.canceled) {
+      // Ignore pending, but keep listening
+      if (purchase.status == PurchaseStatus.pending) continue;
+
+      // Stop loader on error or cancel
+      if (purchase.status == PurchaseStatus.error ||
+          purchase.status == PurchaseStatus.canceled) {
         isPurchasing.value = false;
+        continue;
       }
 
-      // 2️⃣ Only handle successful purchases
-      if (purchase.status == PurchaseStatus.purchased || purchase.status == PurchaseStatus.restored) {
-        final purchaseDate = DateTime.fromMillisecondsSinceEpoch(int.parse(purchase.transactionDate!));
+      // Handle success
+      if (purchase.status == PurchaseStatus.purchased ||
+          purchase.status == PurchaseStatus.restored) {
 
-        // 3️⃣ Send purchase to backend
+        final purchaseDate = DateTime.fromMillisecondsSinceEpoch(
+          int.parse(purchase.transactionDate!),
+        );
+
         final success = await _controller.saveSubscription(
           productId: purchase.productID,
-          planType: purchase.productID.contains("annual") || purchase.productID.contains("yearly") ? "annual" : "monthly",
+          planType: purchase.productID.contains("annual") ||
+              purchase.productID.contains("yearly")
+              ? "annual"
+              : "monthly",
           receipt: purchase.verificationData.localVerificationData,
           purchaseDate: purchaseDate,
         );
 
-        // 4️⃣ Complete transaction (IMPORTANT)
         if (success && purchase.pendingCompletePurchase) {
           await _iap.completePurchase(purchase);
         }
 
-        // 5️⃣ Navigate user after success
         if (success) {
+          isPurchasing.value = false;
           Get.offAll(() => BottomNavScreen());
         }
       }
     }
   }
+
 }
