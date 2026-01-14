@@ -12,6 +12,7 @@ import 'package:receipt_sync/utils/global.dart';
 import '../../../models/repsonse/login_responseModel.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/shared_prefs.dart';
+import '../../onboarding_screens/subsciption_page.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -187,7 +188,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _settingsTile(
                         label: 'Subscriptions',
                         onTap: () {
-                          Get.to(() => SubcriptionsScreen());
+                          Get.to(() => SubsciptionPage(canPop: true,));
                         },
                       ),
                       // _divider(),

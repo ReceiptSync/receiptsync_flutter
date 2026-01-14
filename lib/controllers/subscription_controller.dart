@@ -35,6 +35,7 @@ class SubscriptionController extends GetxController {
       final res = await _api.requestPost(
         url: Uri.parse(urlSaveSubscription),
         parameters: payload,
+        showLoader: true,
         context: Get.context,
         accessToken: token,
       );

@@ -231,7 +231,7 @@ class SubscriptionService {
         );
 
         if (success && purchase.pendingCompletePurchase) {
-          await _iap.completePurchase(purchase);
+          _iap.completePurchase(purchase);
         }
 
         if (success) {

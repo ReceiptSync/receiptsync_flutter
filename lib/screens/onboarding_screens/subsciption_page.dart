@@ -8,7 +8,8 @@ import '../../utils/global.dart';
 import '../../utils/my_snackbars.dart';
 
 class SubsciptionPage extends StatefulWidget {
-  const SubsciptionPage({super.key});
+  bool canPop;
+  SubsciptionPage({super.key, required this.canPop});
 
   @override
   State<SubsciptionPage> createState() => _SubsciptionPageState();
@@ -61,10 +62,8 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
       return "";
     }
 
-    return WillPopScope(
-      onWillPop: () async {
-        return false;
-      },
+    return PopScope(
+      canPop: widget.canPop,
       child: Scaffold(
         backgroundColor: Colors.white,
         body: SafeArea(
@@ -72,10 +71,17 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      if(widget.canPop)
+                        Row(
+                          children: [
+                            BackButton(),
+                          ],
+                        )
+                        else
                       SizedBox(height: Get.height * 0.065),
                       // Title
                       Text(
@@ -180,7 +186,7 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                             child: SubscriptionService.instance.isPurchasing.value
                                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                 : Text(
-                                    'Start My Journey',
+                              widget.canPop ? 'Subscribe' : 'Start My Journey',
                                     style: TextStyle(fontSize: Get.height * 0.02, fontWeight: FontWeight.w600),
                                   ),
                           ),

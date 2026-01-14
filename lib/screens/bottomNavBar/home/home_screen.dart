@@ -401,7 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final bool isActive = res['is_active'] ?? false;
     if (!isActive) {
       // _showExpiredPopup();
-      Get.to(() => SubsciptionPage());
+      Get.to(() => SubsciptionPage(canPop: false));
       print("Subscription not active");
       return;
     }
@@ -414,7 +414,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (subscriptionEnd != null && DateTime.now().isAfter(subscriptionEnd)) {
       // _showExpiredPopup();
       print("Subscription end date");
-      Get.to(() => SubsciptionPage());
+      Get.to(() => SubsciptionPage(canPop: false,));
       return;
     }
     // Otherwise user is active → do nothing
