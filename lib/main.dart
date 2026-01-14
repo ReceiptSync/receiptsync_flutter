@@ -5,8 +5,6 @@ import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:receipt_sync/firebase_options.dart';
-import 'package:receipt_sync/screens/auth/login_screen.dart';
-import 'package:receipt_sync/screens/onboarding_screens/onboarding_screens.dart';
 import 'package:receipt_sync/screens/onboarding_screens/slash_screen.dart';
 import 'package:receipt_sync/services/subsciption_service.dart';
 import 'package:receipt_sync/utils/global.dart';
@@ -49,9 +47,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark),
-    );
+    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark));
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Stack(
