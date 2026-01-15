@@ -68,7 +68,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Text(
                   'Create Account',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold,fontFamily: myFontFamily, color: AppColors.primary),
                 ),
                 const SizedBox(height: 32),
 
@@ -177,7 +177,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     child: const Text(
                       'Create Account',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600,fontFamily: myFontFamily, color: Colors.white),
                     ),
                   ),
                 ),

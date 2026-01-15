@@ -10,16 +10,33 @@ import '../bottomNavBar/bottom_nav_screen.dart';
 import '../bottomNavBar/settings/subscriptions.dart';
 
 class ConnectGoogleAccountScreen extends StatelessWidget {
-   ConnectGoogleAccountScreen({Key? key, this.from = "login"}) : super(key: key);
-final String from;
+  ConnectGoogleAccountScreen({Key? key, this.from = "login"}) : super(key: key);
+  final String from;
 
-final LoginController _loginController = Get.put(LoginController());
+  final LoginController _loginController = Get.put(LoginController());
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-      appBar: AppBar(elevation: 0),
+      appBar: AppBar(elevation: 0,
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 10.0),
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              padding: EdgeInsets.symmetric(horizontal: 15),
+              visualDensity: VisualDensity.compact
+            ),
+            onPressed: () {
+              Get.offAll((BottomNavScreen()));
+            },
+            child: const Text(
+              "Skip",
+              style: TextStyle(color: AppColors.primary,fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ),
+      ],),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -43,38 +60,31 @@ final LoginController _loginController = Get.put(LoginController());
                     const Text(
                       'Connect Your Google Account',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.primary),
                     ),
                     const SizedBox(height: 12),
 
                     // Description
                     const Text(
                       'We need access to Google Sheets to save your receipts. '
-                          'Your data stays private and secure.',
+                      'Your data stays private and secure.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 15,
-                        height: 1.4,
-                        color: Color(0xFF6E6E6E),
-                      ),
+                      style: TextStyle(fontSize: 15, height: 1.4, color: Color(0xFF6E6E6E)),
                     ),
 
                     const SizedBox(height: 100),
 
                     // Continue with Google button
-                    _GoogleButton(onPressed: () async {
-                      String? authCode = await  AuthService.instance.connectGoogleSheets();
+                    _GoogleButton(
+                      onPressed: () async {
+                        String? authCode = await AuthService.instance.connectGoogleSheets();
 
-                      if(authCode != null){
-                        _loginController.connectGoogleAccount(authCode: authCode, from: from);
-                      }
-                      // Get.to(()=> SubcriptionsScreen(from: from));
-
-                    }),
+                        if (authCode != null) {
+                          _loginController.connectGoogleAccount(authCode: authCode, from: from);
+                        }
+                        // Get.to(()=> SubcriptionsScreen(from: from));
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -85,10 +95,7 @@ final LoginController _loginController = Get.put(LoginController());
                 child: Text(
                   'We only access Google Sheets. No other data.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF9E9E9E),
-                  ),
+                  style: TextStyle(fontSize: 12, color: Color(0xFF9E9E9E)),
                 ),
               ),
               const SizedBox(height: 8),
@@ -107,7 +114,6 @@ class _GoogleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Material(
       elevation: 6,
       borderRadius: BorderRadius.circular(30),
@@ -118,10 +124,7 @@ class _GoogleButton extends StatelessWidget {
         child: Container(
           height: 54,
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
-          ),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -133,11 +136,7 @@ class _GoogleButton extends StatelessWidget {
               const SizedBox(width: 12),
               const Text(
                 'Continue with Google',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.primary),
               ),
             ],
           ),

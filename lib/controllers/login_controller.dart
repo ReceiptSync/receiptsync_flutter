@@ -59,12 +59,12 @@ class LoginController extends GetxController {
 
         // Navigate after success
 
-        bool oneDayFreeTrialUsed = false;
-        if (!oneDayFreeTrialUsed) {
-          Get.off(() => TryForScreen());
-          //   Get.off(() => TrialTimelinePage());
-          return;
-        }
+        // bool oneDayFreeTrialUsed = false;
+        // if (!oneDayFreeTrialUsed) {
+        //   Get.off(() => TryForScreen());
+        //   //   Get.off(() => TrialTimelinePage());
+        //   return;
+        // }
         if (user.value!.isGoogleConnected!) {
           Get.offAll(() => BottomNavScreen());
         } else {
@@ -246,14 +246,10 @@ class LoginController extends GetxController {
 
         // Navigate after success
 
-        bool oneDayFreeTrialUsed = false;
-        if (!oneDayFreeTrialUsed) {
-          Get.off(() => SocialProofScreen());
-          //   Get.off(() => TrialTimelinePage());
-          return;
-        }
-
-        if (user.value!.isGoogleConnected!) {
+        // bool oneDayFreeTrialUsed = false;
+        if (responseModel.msg.toString().contains("SignUp")) {
+          Get.offAll(() => SocialProofScreen());
+        } else if (user.value!.isGoogleConnected!) {
           Get.offAll(() => BottomNavScreen());
         } else {
           if (from == "scan") {

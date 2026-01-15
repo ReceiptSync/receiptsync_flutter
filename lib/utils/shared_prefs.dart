@@ -1,3 +1,4 @@
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MySharedPref {
@@ -94,6 +95,7 @@ class MySharedPref {
 
   static clearPreference() async {
     SharedPreferences preferences = await SharedPreferences.getInstance();
+    GoogleSignIn.instance.signOut();
     await preferences.clear();
     await preferences.reload();
   }

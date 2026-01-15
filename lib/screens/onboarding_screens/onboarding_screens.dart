@@ -505,7 +505,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: Text(
                     'Get Started',
                     // _currentIndex == _slides.length - 1 ? 'Get Started' : 'Continue',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600,fontFamily: myFontFamily, color: Colors.white),
                   ),
                 ),
               ),

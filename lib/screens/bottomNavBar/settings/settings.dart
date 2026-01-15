@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:receipt_sync/controllers/home_controller.dart';
 import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
@@ -284,7 +285,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
 
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 20),
 
                   // Sign out button
                   SizedBox(
@@ -302,9 +303,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       child: const Text(
                         'Sign Out',
-                        style: TextStyle(fontSize: 16, fontFamily: myFontFamily, fontWeight: FontWeight.w500, color: Colors.red),
+                        style: TextStyle(fontSize: 16, fontFamily: myFontFamily, fontWeight: FontWeight.w600, color: AppColors.primary),
                       ),
                     ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Sign out button
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      InkWell(
+                        onTap: _onDeleteAccount,
+                        borderRadius: BorderRadius.circular(30),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 3),
+                          child: const Text(
+                            'Delete Account',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 16, fontFamily: myFontFamily, fontWeight: FontWeight.w400,decoration: TextDecoration.underline,decorationColor: Colors.red, color: Colors.red),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
 
                   const SizedBox(height: 30),
@@ -334,6 +356,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Get.offAll(() => LoginScreen());
             },
             child: const Text('Sign Out', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _onDeleteAccount() {
+    // show confirmation or perform sign out
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Account'),
+        content: const Text('Are you sure you want to delete your account permanently? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () async {
+             bool result = await _homeController.deleteAccount();
+             if(result) {
+               MySharedPref.clearPreference();
+               Navigator.pop(ctx);
+               Get.offAll(() => LoginScreen());
+             }
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),

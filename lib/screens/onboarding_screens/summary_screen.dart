@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/utils/global.dart';
 
 import '../auth/register_via_social.dart';
 
@@ -22,7 +23,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
           onPressed: () => Get.offAll(() => RegisterViaSocialScreen()),
           child: Text(
             "Continue",
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500,fontFamily: myFontFamily, color: Colors.white),
           ),
         ),
       ),
@@ -106,7 +107,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   style: TextStyle(fontSize: Get.height * 0.021, fontWeight: FontWeight.bold, color: Colors.black),
                 ),
                 Text(
-                  " What would you do with that time?",
+                  "What would you do with that time?",
                   textAlign: TextAlign.start,
                   style: TextStyle(fontSize: Get.height * 0.021, fontWeight: FontWeight.w500, color: Colors.black),
                 ),

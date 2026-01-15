@@ -4,6 +4,7 @@ import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../models/repsonse/login_responseModel.dart';
 import '../models/repsonse/scan_receipt_data_responseModel.dart';
@@ -373,5 +374,28 @@ class HomeController extends GetxController {
       insightsLoading.value = false;
       insightsError = e.toString();
     }
+  }
+
+  Future<bool> deleteAccount() async {
+    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+
+    var param = {};
+    final res = await _api.requestPost(
+      url: Uri.parse(urlDeleteAccount),
+      parameters: jsonEncode(param),
+      context: Get.context!,
+      showLoader: true,
+      accessToken: token,
+    );
+
+    if (res != null) {
+      log(jsonEncode(res));
+
+      if (res['status'] == 200) {
+        showToast(res['msg']);
+        return true;
+      }
+    }
+    return false;
   }
 }

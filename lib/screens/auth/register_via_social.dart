@@ -185,7 +185,7 @@ class _RegisterViaSocialScreenState extends State<RegisterViaSocialScreen> {
                     ),
                     child: const Text(
                       'Use Email Instead',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, fontFamily: myFontFamily, color: Colors.white),
                     ),
                   ),
                 ),

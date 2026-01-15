@@ -26,3 +26,4 @@ const String urlForgotPassword = "${baseUrl}forgot_password/";
 const String urlSaveQuesAns = "${baseUrl}save_Q_and_A/";
 const String urlSaveSubscription = "${baseUrl}save_subscription/";
 const String urlgetSubscription = "${baseUrl}subscription_status/";
+const String urlDeleteAccount = "${baseUrl}delete_account/";

@@ -18,20 +18,6 @@ class QuesAnsPage extends StatefulWidget {
   State<QuesAnsPage> createState() => _QuesAnsPageState();
 }
 
-// -----------------------
-// Data model
-// -----------------------
-// class Question {
-//   final String id;
-//   final String title;
-//   final QuestionType type;
-//   final List<String> options;
-//   final int? max;
-//
-//   Question({required this.id, required this.title, required this.type, required this.options, this.max});
-// }
-//
-// enum QuestionType { single, multi }
 
 final List<QuestionsModel> questionnaire = [
   QuestionsModel(
@@ -160,39 +146,6 @@ final List<QuestionsModel> questionnaire = [
     ],
   ),
   QuestionsModel(id: 'q11', image: AppAssets.thankYouImg, title: "Thank you for trusting us", type: QuestionType.single, max: 1, options: []),
-  // Question(
-  //   id: 'q1',
-  //   title: 'What brings you here today?',
-  //   type: QuestionType.multi,
-  //   options: ['📊 Personal expense tracking', '💼 Freelance/self-employed taxes', '🏢 Small business bookkeeping', '💰 Reimbursement tracking', '🚀 Side hustle expenses', '👀 Just curious/exploring'],
-  // ),
-  // Question(
-  //   id: 'q2',
-  //   title: 'How do you currently track receipts?',
-  //   type: QuestionType.single,
-  //   options: ['📚 I don’t (they pile up)', '⌨️ Manually type into spreadsheets', '📸 Take photos and organize later', '📱 Use another app (not satisfied)', '📄 Paper filing system'],
-  // ),
-  // Question(
-  //   id: 'q3',
-  //   title: 'On average, how much time do you spend on receipt management per month?',
-  //   type: QuestionType.single,
-  //   options: ['⏱️ Less than 1 hour', '🧾 1–3 hours', '⏳ 3–5 hours', '⌛ 5–10 hours', '🆘 10+ hours (help me!)'],
-  // ),
-  // Question(
-  //   id: 'q5',
-  //   title: 'What matters most to you?\n(Pick up to 3)',
-  //   type: QuestionType.multi,
-  //   max: 3,
-  //   options: [
-  //     '⚡ Speed (3 seconds per receipt)',
-  //     '🤖 Accuracy (AI extraction)',
-  //     '📝 Google Sheets integration',
-  //     '🏷️ Automatic categorization',
-  //     '💼 Tax-ready organization',
-  //     '📱 Mobile accessibility',
-  //     '🔍 Receipt search/archive',
-  //   ],
-  // ),
 ];
 
 class _QuesAnsPageState extends State<QuesAnsPage> {
@@ -202,6 +155,10 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
   final Map<String, dynamic> answers = {}; // single: String, multi: List<String>
 
   QuestionsModel get current => questionnaire[_currentIndex];
+
+  bool isSkippableQuestion() {
+    return current.id == 'q1' || current.id == 'q2';
+  }
 
   void toggleOption(String option) {
     print(_currentIndex);
@@ -269,22 +226,39 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
     Get.offAll(() => SetupLoadingScreen());
   }
 
+
+  void _handleSkipQuestion() {
+    setState(() {
+      // Store empty answer
+      answers[current.id] = [""];
+    });
+
+    _carouselController.nextPage();
+  }
+
+
   void _handleContinue() async {
     if (_currentIndex == questionnaire.length - 1) {
       await _handleSkip();
       return;
     }
+
     final list = (answers[current.id] as List<String>?) ?? [];
-    if (list.isEmpty) {
-      MySnackBar.warningSnackBar(title: "", message: current.type == QuestionType.single ? 'Please select an option to continue.' : 'Please select at least one option to continue.');
+
+    // Only block if NOT skippable
+    if (list.isEmpty && !isSkippableQuestion()) {
+      MySnackBar.warningSnackBar(
+        title: "",
+        message: current.type == QuestionType.single
+            ? 'Please select an option to continue.'
+            : 'Please select at least one option to continue.',
+      );
       return;
     }
-    if (_currentIndex < questionnaire.length - 1) {
-      _carouselController.nextPage();
-    } else {
-      await _handleSkip();
-    }
+
+    _carouselController.nextPage();
   }
+
 
   void next() {
     if (page < questionnaire.length - 1) {
@@ -328,7 +302,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 28),
+            const SizedBox(height: 20),
             // Dots indicator
             SizedBox(
               width: Get.width,
@@ -343,7 +317,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 5),
             Text('${_currentIndex + 1} of ${questionnaire.length}', style: TextStyle(color: Colors.grey)),
             // Carousel
             Expanded(
@@ -370,9 +344,9 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(height: 6),
+                        SizedBox(height: 3),
                         if (current.image != null) Image.asset(current.image.toString(), width: Get.width * 0.4, fit: BoxFit.contain),
-                        SizedBox(height: 12),
+                        SizedBox(height: 8),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
@@ -381,7 +355,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                             style: TextStyle(fontSize: (index != questionnaire.length - 1) ? Get.height * 0.027 : Get.height * 0.024, fontWeight: FontWeight.bold),
                           ),
                         ),
-                        if (current.max != null) SizedBox(height: 8),
+                        if (current.max != null) SizedBox(height: 5),
                         if (current.max != null)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -398,9 +372,9 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(height: 6),
-                      if (current.image != null) Image.asset(current.image.toString(), width: Get.width * 0.36, fit: BoxFit.contain),
-                      SizedBox(height: 12),
+                      SizedBox(height: 5),
+                      if (current.image != null) Image.asset(current.image.toString(), width: Get.width * 0.32, fit: BoxFit.contain),
+                      SizedBox(height: 5),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Text(
@@ -538,7 +512,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                                               child: Text(
                                                 opt,
                                                 textAlign: current.alignCenter ? TextAlign.center : TextAlign.start,
-                                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: current.textBig ? Get.height * 0.022 : Get.height * 0.019),
+                                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: current.textBig ? Get.height * 0.018 : Get.height * 0.017),
                                               ),
                                             ),
                                     ],
@@ -571,6 +545,25 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                   ],
                 ),
               ),
+            if (isSkippableQuestion())
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10,left: 16,right: 16),
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: AppColors.primary),
+                    minimumSize: Size(Get.width, 45)
+                  ),
+                  onPressed: _handleSkipQuestion,
+                  child: Text(
+                    "Skip",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ),
             Container(
               width: double.infinity,
               height: 50,
@@ -579,7 +572,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
                 onPressed: _handleContinue,
                 child: Text(
                   _currentIndex == questionnaire.length - 1 ? 'Continue' : 'Next',
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500,fontFamily: myFontFamily, color: Colors.white),
                 ),
               ),
             ),
@@ -592,78 +585,6 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
   }
 }
 
-//
-// class _OnboardingSlide extends StatelessWidget {
-//   final Question current;
-//
-//   const _OnboardingSlide({Key? key, required this.current}) : super(key: key);
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Card(
-//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-//       elevation: 6,
-//       child: Padding(
-//         padding: const EdgeInsets.all(16.0),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Text(
-//               current.title,
-//               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-//             ),
-//             SizedBox(height: 12),
-//             Expanded(
-//               child: ListView.separated(
-//                 itemCount: current.options.length,
-//                 separatorBuilder: (_, __) => SizedBox(height: 10),
-//                 itemBuilder: (context, idx) {
-//                   final opt = current.options[idx];
-//                   final selected = isSelected(opt);
-//
-//
-//                   return GestureDetector(
-//                     onTap: () => toggleOption(opt),
-//                     child: Container(
-//                       decoration: BoxDecoration(
-//                         color: selected ? Colors.deepPurple.shade50 : Colors.white,
-//                         borderRadius: BorderRadius.circular(12),
-//                         border: Border.all(
-//                           color: selected ? Colors.deepPurple : Colors.grey.shade300,
-//                           width: selected ? 1.6 : 1.0,
-//                         ),
-//                         boxShadow: [
-//                           BoxShadow(
-//                             color: Colors.black12,
-//                             blurRadius: 4,
-//                             offset: Offset(0, 2),
-//                           )
-//                         ],
-//                       ),
-//                       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-//                       child: Row(
-//                         children: [
-//                           Icon(
-//                             current.type == QuestionType.single
-//                                 ? (selected ? Icons.radio_button_checked : Icons.radio_button_off)
-//                                 : (selected ? Icons.check_box : Icons.check_box_outline_blank),
-//                             color: selected ? Colors.deepPurple : Colors.grey,
-//                           ),
-//                           SizedBox(width: 12),
-//                           Expanded(child: Text(opt)),
-//                         ],
-//                       ),
-//                     ),
-//                   );
-//                 },
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
 
 class _Dot extends StatelessWidget {
   final bool active;

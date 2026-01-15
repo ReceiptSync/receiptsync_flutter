@@ -43,7 +43,6 @@ class SubscriptionController extends GetxController {
       if (res != null && res['status'] == 200) {
         return true;
       }
-
       // MySnackBar.errorSnackBar(title: "Error", message: res?['msg'] ?? "Subscription failed");
       return false;
     } catch (e) {
