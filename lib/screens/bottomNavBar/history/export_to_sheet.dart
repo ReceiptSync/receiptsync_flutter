@@ -4,6 +4,8 @@ import 'package:receipt_sync/screens/bottomNavBar/history/select_sheet.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import '../../../utils/screen_tracker.dart';
+
 class ExportToSheetsScreen extends StatefulWidget {
   const ExportToSheetsScreen({super.key});
 
@@ -16,6 +18,21 @@ class _ExportToSheetsScreenState extends State<ExportToSheetsScreen> {
   String selectedMonth = 'November 2025';
   int totalReceipts = 23;
   double totalAmount = 1247.89;
+
+
+  @override
+  void initState() {
+    ScreenTracker.start(Get.currentRoute);
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

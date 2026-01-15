@@ -5,6 +5,7 @@ import 'package:receipt_sync/services/auth_service.dart';
 
 import '../../utils/global.dart';
 import '../../utils/my_snackbars.dart';
+import '../../utils/screen_tracker.dart';
 import 'otp_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -312,8 +313,16 @@ class _AppTextFieldState extends State<_AppTextField> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     _obscure = widget.obscureText;
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override

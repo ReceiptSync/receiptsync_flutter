@@ -9,6 +9,7 @@ import 'package:receipt_sync/controllers/login_controller.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../../services/auth_service.dart';
+import '../../utils/screen_tracker.dart';
 import 'otp_screen.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -24,7 +25,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   bool _loading = false;
 
   @override
+  void initState() {
+    ScreenTracker.start(Get.currentRoute);
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
   void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
     txtEmailController.dispose();
     super.dispose();
   }

@@ -12,6 +12,7 @@ import 'package:receipt_sync/utils/global.dart';
 
 import '../../../models/repsonse/login_responseModel.dart';
 import '../../../utils/constants.dart';
+import '../../../utils/screen_tracker.dart';
 import '../../../utils/shared_prefs.dart';
 import '../../onboarding_screens/subsciption_page.dart';
 
@@ -33,11 +34,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     // TODO: implement initState
     getUserData();
     loadFromPrefs();
     super.initState();
   }
+
 
   Future<void> loadFromPrefs() async {
     final t = await MySharedPref.readStringValue(AppConstants.accessToken);
@@ -58,6 +61,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     selectedCurrency = user.value?.currency ?? "USD";
     notificationsOn = user.value?.isNotification ?? true;
     if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override

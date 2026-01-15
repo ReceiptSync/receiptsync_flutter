@@ -4,6 +4,7 @@ import 'package:receipt_sync/controllers/login_controller.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../../services/auth_service.dart';
+import '../../utils/screen_tracker.dart';
 
 
 
@@ -58,7 +59,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   }
 
   @override
+  void initState() {
+    ScreenTracker.start(Get.currentRoute);
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
   void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
     txtPasswordController.dispose();
     txtConfirmController.dispose();
     super.dispose();

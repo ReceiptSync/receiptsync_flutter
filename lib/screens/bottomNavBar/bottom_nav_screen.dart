@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:receipt_sync/screens/bottomNavBar/settings/settings.dart';
 import 'package:receipt_sync/utils/global.dart';
+import '../../utils/screen_tracker.dart';
 import '../onboarding_screens/subsciption_page.dart';
 import 'history/history_screen.dart';
 import 'home/home_screen.dart';
@@ -22,6 +24,7 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
   late List<Widget> _pages;
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     // TODO: implement initState
     getCurrencySymbol();
     _pages = [
@@ -38,6 +41,14 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
     ];
     super.initState();
   }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
+  }
+
 
   @override
   Widget build(BuildContext context) {

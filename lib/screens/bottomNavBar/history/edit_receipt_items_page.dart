@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:receipt_sync/screens/bottomNavBar/history/receipt_details.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import '../../../models/repsonse/scan_receipt_data_responseModel.dart';
+import '../../../utils/screen_tracker.dart';
 
 // EditItemsPage: styled to match provided screenshot UI
 class EditItemsPage extends StatefulWidget {
@@ -20,6 +22,7 @@ class _EditItemsPageState extends State<EditItemsPage> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     rows = widget.items.map((i) => ItemRowController.fromItem(i)).toList();
   }
@@ -52,6 +55,7 @@ class _EditItemsPageState extends State<EditItemsPage> {
 
   @override
   void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
     for (final r in rows) {
       r.dispose();
     }

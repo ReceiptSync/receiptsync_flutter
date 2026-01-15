@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../utils/screen_tracker.dart';
 import '../../widgets/glass_card.dart';
 import 'extacting_data_from_image_screen.dart' show ExtractingReceiptScreen;
 
@@ -242,6 +243,7 @@ class _AnimatedProcessingCardState extends State<AnimatedProcessingCard>
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     _ctr = AnimationController(vsync: this, duration: widget.duration);
     _anim = CurvedAnimation(parent: _ctr, curve: Curves.easeInOut);
@@ -260,6 +262,7 @@ class _AnimatedProcessingCardState extends State<AnimatedProcessingCard>
   @override
   void dispose() {
     _ctr.dispose();
+    ScreenTracker.stop(Get.currentRoute);
     super.dispose();
   }
 

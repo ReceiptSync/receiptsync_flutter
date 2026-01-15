@@ -9,6 +9,7 @@ import 'package:receipt_sync/utils/my_snackbars.dart';
 
 import '../../controllers/login_controller.dart';
 import '../../services/auth_service.dart';
+import '../../utils/screen_tracker.dart';
 import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -87,6 +88,20 @@ class _LoginScreenState extends State<LoginScreen> {
       //   Get.offAll(() => ConnectGoogleAccountScreen());
       // }
     }
+  }
+
+  @override
+  void initState() {
+    ScreenTracker.start(Get.currentRoute);
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override

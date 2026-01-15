@@ -6,6 +6,7 @@ import 'package:receipt_sync/utils/global.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import '../../../utils/assets.dart';
+import '../../../utils/screen_tracker.dart';
 
 // ----------------------------
 // Insight screen + API model
@@ -49,9 +50,19 @@ class _InsightScreenState extends State<InsightScreen> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     _homeController.fetchInsights(showLoader: true, month: monthLabel(), year: yearLabel());
     super.initState();
   }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
+  }
+
+
 
   Future<void> pickDate(BuildContext ctx, bool isFrom) async {
     final DateTime initial = isFrom ? (from ?? DateTime.now()) : (to ?? DateTime.now());

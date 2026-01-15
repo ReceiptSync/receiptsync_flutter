@@ -16,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../controllers/home_controller.dart';
 import '../../../network/api_constant.dart';
 import '../../../utils/constants.dart';
+import '../../../utils/screen_tracker.dart';
 import '../../../utils/shared_prefs.dart';
 import '../../scanner_pages/receipt_saved_screen.dart';
 import 'edit_receipt_details.dart';
@@ -51,9 +52,17 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     // TODO: implement initState
     print(jsonEncode(widget.receipt.toJson()));
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   void _onDeleteReceipt() {

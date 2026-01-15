@@ -9,6 +9,7 @@ import 'package:receipt_sync/screens/scanner_pages/stitching_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import '../../utils/screen_tracker.dart';
 import '../bottomNavBar/home/home_screen.dart';
 import 'extacting_data_from_image_screen.dart';
 
@@ -30,10 +31,16 @@ class _ReceiptSavedScreenState extends State<ReceiptSavedScreen> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     // TODO: implement initState
     super.initState();
   }
 
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

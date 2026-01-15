@@ -7,6 +7,7 @@ import 'package:receipt_sync/services/auth_service.dart';
 
 import '../../utils/assets.dart';
 import '../../utils/global.dart';
+import '../../utils/screen_tracker.dart';
 import 'register_screen.dart';
 
 class RegisterViaSocialScreen extends StatefulWidget {
@@ -64,6 +65,20 @@ class _RegisterViaSocialScreenState extends State<RegisterViaSocialScreen> {
       }
     } catch (e) {
     } finally {}
+  }
+
+  @override
+  void initState() {
+    ScreenTracker.start(Get.currentRoute);
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override

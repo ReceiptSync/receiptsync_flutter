@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'package:receipt_sync/screens/onboarding_screens/summary_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
 
+import '../../utils/screen_tracker.dart';
+
 class SetupLoadingScreen extends StatefulWidget {
   const SetupLoadingScreen({super.key});
 
@@ -22,6 +24,7 @@ class _SetupLoadingScreenState extends State<SetupLoadingScreen> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     _startProgress();
   }
@@ -57,6 +60,7 @@ class _SetupLoadingScreenState extends State<SetupLoadingScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    ScreenTracker.stop(Get.currentRoute);
     super.dispose();
   }
 

@@ -46,6 +46,7 @@
 //
 //   @override
 //   void initState() {
+
 //     super.initState();
 //     _controller = VideoPlayerController.asset(AppAssets.getStartedVid4)
 //       ..initialize().then((_) {
@@ -415,7 +416,9 @@ import 'package:receipt_sync/utils/global.dart';
 import 'package:video_player/video_player.dart';
 import '../../utils/assets.dart';
 import '../../utils/constants.dart';
+import '../../utils/screen_tracker.dart';
 import '../auth/login_screen.dart';
+import 'onboarding_screens.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({Key? key}) : super(key: key);
@@ -447,6 +450,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void initState() {
+   ScreenTracker.start(Get.currentRoute);
     super.initState();
     // _controller = VideoPlayerController.asset(AppAssets.getStartedVid4)
     //   ..initialize().then((_) {
@@ -460,6 +464,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void dispose() {
     // _controller.dispose();
+    ScreenTracker.stop(Get.currentRoute);
     super.dispose();
   }
 

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:receipt_sync/utils/global.dart';
+
+import '../../../utils/screen_tracker.dart';
 
 class SpreadsheetItem {
   final String id;
@@ -34,6 +37,7 @@ class _SelectSpreadsheetScreenState extends State<SelectSpreadsheetScreen> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     _filtered = List.of(_allSheets);
     _searchCtrl.addListener(_onSearchChanged);
@@ -52,6 +56,7 @@ class _SelectSpreadsheetScreenState extends State<SelectSpreadsheetScreen> {
 
   @override
   void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
     _searchCtrl.removeListener(_onSearchChanged);
     _searchCtrl.dispose();
     super.dispose();

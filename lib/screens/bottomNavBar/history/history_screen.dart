@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../utils/screen_tracker.dart' as st;
+
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -36,6 +38,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   void initState() {
+    st.ScreenTracker.start(Get.currentRoute);
     super.initState();
     getData();
     _homeController.fetchCategories();
@@ -63,6 +66,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _onRefresh() async {
     await _homeController.fetchHistory(category: category, from: from, to: to, page: page);
     setState(() {});
+  }
+
+  @override
+  void dispose() {
+    st.ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override

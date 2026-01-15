@@ -16,6 +16,7 @@ import '../../models/repsonse/scan_receipt_data_responseModel.dart';
 import '../../network/api_clients.dart';
 import '../../network/api_constant.dart';
 import '../../utils/constants.dart';
+import '../../utils/screen_tracker.dart';
 import '../../utils/shared_prefs.dart';
 import '../bottomNavBar/history/receipt_details.dart';
 import '../bottomNavBar/home/home_screen.dart';
@@ -38,8 +39,16 @@ class _ExtractingReceiptScreenState extends State<ExtractingReceiptScreen> {
   HomeController _homeController = Get.put(HomeController());
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     hitExtractData();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
 hitExtractData()async{

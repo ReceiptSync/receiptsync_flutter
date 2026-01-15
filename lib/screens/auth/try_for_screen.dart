@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:receipt_sync/services/subsciption_service.dart';
 
 import '../../utils/assets.dart';
+import '../../utils/screen_tracker.dart';
 import '../onboarding_screens/how_trial_works_page.dart';
 
 class TryForScreen extends StatefulWidget {
@@ -12,7 +13,25 @@ class TryForScreen extends StatefulWidget {
   State<TryForScreen> createState() => _TryForScreenState();
 }
 
+
+
 class _TryForScreenState extends State<TryForScreen> {
+
+
+  @override
+  void initState() {
+    ScreenTracker.start(Get.currentRoute);
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

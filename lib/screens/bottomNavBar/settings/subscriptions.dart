@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:receipt_sync/utils/global.dart';
 
 import '../../../utils/assets.dart';
+import '../../../utils/screen_tracker.dart';
 import '../bottom_nav_screen.dart';
 //
 // class SubcriptionsScreen extends StatefulWidget {
@@ -381,6 +382,20 @@ class _SubcriptionsScreenState extends State<SubcriptionsScreen> {
         ),
       ),
     );
+  }
+
+  @override
+  void initState() {
+    ScreenTracker.start(Get.currentRoute);
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override

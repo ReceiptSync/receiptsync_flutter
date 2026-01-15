@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:receipt_sync/models/repsonse/scan_receipt_data_responseModel.dart';
+
+import '../../../utils/screen_tracker.dart';
 
 
 
@@ -46,6 +49,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     _merchantController = TextEditingController(text: widget.initial.merchantName);
     _categoryController = TextEditingController(text: widget.initial.category);
@@ -67,6 +71,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
 
   @override
   void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
     _merchantController.dispose();
     _amountController.dispose();
     _categoryController.dispose();

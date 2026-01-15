@@ -3,14 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:receipt_sync/screens/onboarding_screens/onboarding_screens.dart';
-
 import '../../utils/assets.dart';
 import '../../utils/constants.dart';
 import '../../utils/global.dart';
+import '../../utils/screen_tracker.dart';
 import '../../utils/shared_prefs.dart';
-import '../auth/login_screen.dart';
 import '../bottomNavBar/bottom_nav_screen.dart';
-
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -27,18 +25,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
+    ScreenTracker.start(Get.currentRoute);
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    );
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000));
 
-    _scaleAnim = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
+    _scaleAnim = Tween<double>(begin: 0.5, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
 
     _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6, curve: Curves.easeIn)),
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.6, curve: Curves.easeIn),
+      ),
     );
 
     _controller.forward();
@@ -55,12 +52,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void dispose() {
     _controller.dispose();
+    ScreenTracker.stop(Get.currentRoute);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent));
     return Scaffold(
       backgroundColor: Colors.white,
@@ -74,52 +71,27 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               children: [
                 const Text(
                   'ReceiptSync',
-                  style: TextStyle(
-                    fontSize: 35,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
+                  style: TextStyle(fontSize: 35, fontWeight: FontWeight.w700, color: AppColors.primary),
                 ),
                 SizedBox(height: 30),
-                Image.asset(
-                  AppAssets.splash_logo,
-                  height: (Get.height * 0.4) ,
-                ),
+                Image.asset(AppAssets.splash_logo, height: (Get.height * 0.4)),
                 SizedBox(height: 30),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
                       'Scan',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal,
-                        color: AppColors.primary,
-                      ),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.normal, color: AppColors.primary),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Icon(Icons.arrow_forward_rounded,size: 16),
-                    ),
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward_rounded, size: 16)),
                     const Text(
                       'Google Sheets',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal,
-                        color: AppColors.primary,
-                      ),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.normal, color: AppColors.primary),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Icon(Icons.arrow_forward_rounded,size: 16),
-                    ),
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward_rounded, size: 16)),
                     const Text(
                       'Done',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal,
-                        color: AppColors.primary,
-                      ),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.normal, color: AppColors.primary),
                     ),
                   ],
                 ),
@@ -136,13 +108,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (token != null && token.isNotEmpty) {
       Get.offAll(() => BottomNavScreen());
     } else {
-      final box = await  GetStorage();
-      bool onBoarding =   box.read(AppConstants.onBoarding)??false;
+      final box = await GetStorage();
+      bool onBoarding = box.read(AppConstants.onBoarding) ?? false;
       //
       // if(onBoarding) {
       //   Get.offAll(() => BottomNavScreen());
       // }else{
-        Get.offAll(() => OnboardingScreen());
+      Get.offAll(() => OnboardingScreen());
       // }
     }
   }

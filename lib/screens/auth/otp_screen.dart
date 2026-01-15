@@ -8,6 +8,7 @@ import 'package:receipt_sync/screens/auth/reset_password_screen.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
 import '../../services/auth_service.dart';
+import '../../utils/screen_tracker.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
@@ -30,6 +31,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     _startResendCooldown();
   }
@@ -100,6 +102,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
     txtOtpController.dispose();
     super.dispose();
   }

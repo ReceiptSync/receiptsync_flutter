@@ -245,6 +245,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/subsciption_service.dart';
 import '../../utils/my_snackbars.dart';
+import '../../utils/screen_tracker.dart';
 
 class TrialTimelinePage extends StatefulWidget {
   const TrialTimelinePage({super.key});
@@ -258,9 +259,19 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
 
   @override
   void initState() {
+
+
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     itemSelected = "yearly";
     _loadProducts();
+  }
+
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   Future<void> _loadProducts() async {

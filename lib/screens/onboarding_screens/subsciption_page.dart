@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../services/subsciption_service.dart';
 import '../../utils/global.dart';
 import '../../utils/my_snackbars.dart';
+import '../../utils/screen_tracker.dart';
 
 class SubsciptionPage extends StatefulWidget {
   bool canPop;
@@ -20,6 +21,7 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
 
   @override
   void initState() {
+    ScreenTracker.start(Get.currentRoute);
     super.initState();
     itemSelected = "yearly";
     _loadProducts();
@@ -44,6 +46,12 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
     } catch (_) {
       return null;
     }
+  }
+  @override
+  void dispose() {
+    ScreenTracker.stop(Get.currentRoute);
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override
