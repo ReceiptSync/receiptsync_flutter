@@ -9,6 +9,9 @@ Uri getUrl(String url, Map<String, dynamic>? queryParameters) {
 
 ///AUTH
 const String urlLogin = "${baseUrl}login/";
+
+const String urlPrivacy = "${mediaBaseUrl}privacy_policy/";
+
 const String urlSocialLogin = "${baseUrl}social_login/";
 const String urlRegister = "${baseUrl}register/";
 const String urlGetProfile = "${baseUrl}get_profile/";

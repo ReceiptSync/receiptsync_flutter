@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../network/api_constant.dart';
 import '../../services/subsciption_service.dart';
 import '../../utils/global.dart';
 import '../../utils/my_snackbars.dart';
@@ -217,7 +218,7 @@ class _SubsciptionPageState extends State<SubsciptionPage> {
                           Text("By continuing, you agree to Apple’s Standard EULA and our ", style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
                           GestureDetector(
                             onTap: () {
-                              launchUrl(Uri.parse("http://67.217.247.72/privacy_policy/"));
+                              launchUrl(Uri.parse(urlPrivacy));
                             },
                             child: Text(
                               "Privacy Policy",

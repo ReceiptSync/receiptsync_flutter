@@ -1,11 +1,14 @@
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:receipt_sync/network/api_constant.dart';
 import 'package:receipt_sync/screens/auth/register_screen.dart';
 import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:receipt_sync/utils/my_snackbars.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../controllers/login_controller.dart';
 import '../../services/auth_service.dart';
@@ -347,24 +350,51 @@ class _LoginScreenState extends State<LoginScreen> {
                 // Terms text
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Text.rich(
-                    TextSpan(
-                      style: const TextStyle(fontSize: 11, color: Color(0xFF9A9AAF), height: 1.4),
-                      children: const [
-                        TextSpan(text: 'By continuing, you agree to our '),
+                  child: RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF9A9AAF),
+                        height: 1.4,
+                      ),
+                      children: [
+                        const TextSpan(text: 'By continuing, you agree to our '),
+
                         TextSpan(
                           text: 'Terms of Service',
-                          style: TextStyle(decoration: TextDecoration.underline),
+                          style: const TextStyle(
+                            decoration: TextDecoration.underline,
+                            color: Colors.blue,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () async {
+                              final url = Uri.parse(
+                                  "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+                              );
+                                await launchUrl(url, mode: LaunchMode.externalApplication);
+                            },
                         ),
-                        TextSpan(text: ' and '),
+
+                        const TextSpan(text: ' and '),
+
                         TextSpan(
                           text: 'Privacy Policy',
-                          style: TextStyle(decoration: TextDecoration.underline),
+                          style: const TextStyle(
+                            decoration: TextDecoration.underline,
+                            color: Colors.blue,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () async {
+                              final url = Uri.parse(urlPrivacy);
+
+                                await launchUrl(url, mode: LaunchMode.externalApplication);
+                            },
                         ),
-                        TextSpan(text: '.'),
+
+                        const TextSpan(text: '.'),
                       ],
                     ),
-                    textAlign: TextAlign.center,
                   ),
                 ),
               ],

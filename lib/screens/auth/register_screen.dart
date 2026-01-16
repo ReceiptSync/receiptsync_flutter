@@ -1,7 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/controllers/login_controller.dart';
+import 'package:receipt_sync/network/api_constant.dart';
 import 'package:receipt_sync/services/auth_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../utils/global.dart';
 import '../../utils/my_snackbars.dart';
@@ -106,24 +109,53 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text.rich(
-                        TextSpan(
+                      child: RichText(
+                        text: TextSpan(
                           text: 'I agree to ',
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(fontSize: 12, color: Colors.black),
                           children: [
                             TextSpan(
                               text: 'Terms of Service',
-                              style: const TextStyle(fontSize: 12, decoration: TextDecoration.underline, decorationColor: AppColors.primary, fontWeight: FontWeight.w600, color: AppColors.primary),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () async {
+                                  final url = Uri.parse(
+                                      "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+                                  );
+                                    await launchUrl(url, mode: LaunchMode.externalApplication);
+
+                                },
                             ),
-                            const TextSpan(text: ' and ', style: const TextStyle(fontSize: 12)),
+                            const TextSpan(text: ' and ', style: TextStyle(fontSize: 12)),
                             TextSpan(
                               text: 'Privacy Policy',
-                              style: const TextStyle(fontSize: 12, decoration: TextDecoration.underline, decorationColor: AppColors.primary, fontWeight: FontWeight.w600, color: AppColors.primary),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () async {
+                                  final url = Uri.parse(urlPrivacy);
+
+                                  if (await canLaunchUrl(url)) {
+                                    await launchUrl(url, mode: LaunchMode.externalApplication);
+                                  }
+                                },
                             ),
                           ],
                         ),
                       ),
                     ),
+
                   ],
                 ),
 

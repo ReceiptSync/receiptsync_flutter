@@ -9,8 +9,10 @@ import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
 import 'package:receipt_sync/screens/bottomNavBar/settings/subscriptions.dart';
 import 'package:receipt_sync/utils/global.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../models/repsonse/login_responseModel.dart';
+import '../../../network/api_constant.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/screen_tracker.dart';
 import '../../../utils/shared_prefs.dart';
@@ -291,7 +293,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _divider(),
                       _settingsTile(label: 'Contact Us', onTap: () {}),
                       _divider(),
-                      _settingsTile(label: 'Privacy Policy', onTap: () {}),
+                      _settingsTile(label: 'Privacy Policy', onTap: () {
+                        launchUrl(Uri.parse(urlPrivacy));
+                      }),
                     ],
                   ),
 

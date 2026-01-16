@@ -243,6 +243,7 @@ import 'package:receipt_sync/utils/assets.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../network/api_constant.dart';
 import '../../services/subsciption_service.dart';
 import '../../utils/my_snackbars.dart';
 import '../../utils/screen_tracker.dart';
@@ -458,7 +459,7 @@ class _TrialTimelinePageState extends State<TrialTimelinePage> {
                         Text("By continuing, you agree to Apple’s Standard EULA and our ", style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
                         GestureDetector(
                           onTap: () {
-                            launchUrl(Uri.parse("http://67.217.247.72/privacy_policy/"));
+                            launchUrl(Uri.parse(urlPrivacy));
                           },
                           child: Text(
                             "Privacy Policy",
