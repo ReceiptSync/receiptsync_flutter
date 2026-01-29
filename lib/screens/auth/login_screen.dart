@@ -110,7 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     const primaryColor = AppColors.primary; // Purple
-    // log(MediaQuery.of(context).viewInsets.bottom.toString());
+    // if (kDebugMode) log(MediaQuery.of(context).viewInsets.bottom.toString());
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -414,6 +414,6 @@ class _LoginScreenState extends State<LoginScreen> {
   //   } on PlatformException {
   //     scannedDocuments = 'Failed to get scanned documents.';
   //   }
-  //   print(scannedDocuments.toString());
+  //  if(kDebugMode)  print(scannedDocuments.toString());
   // }
 }

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/models/repsonse/scan_receipt_data_responseModel.dart';
@@ -54,7 +55,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   void initState() {
     ScreenTracker.start(Get.currentRoute);
     // TODO: implement initState
-    print(jsonEncode(widget.receipt.toJson()));
+   if(kDebugMode)  print(jsonEncode(widget.receipt.toJson()));
     super.initState();
   }
 
@@ -113,7 +114,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                     Center(
                       child: TextButton(
                         onPressed: () {
-                          // log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
+                          // if (kDebugMode) log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
                           if (widget.receipt.googleSheetUrl == null || widget.receipt.googleSheetUrl == "") {
                             showToast("No Google Sheet found");
                             return;
@@ -366,7 +367,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                     //   Center(
                     //     child: TextButton(
                     //       onPressed: () {
-                    //         // log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
+                    //         // if (kDebugMode) log("Google Sheet URL: ${widget.receipt.googleSheetUrl}");
                     //         if (widget.receipt.googleSheetUrl == null || widget.receipt.googleSheetUrl == "") {
                     //           showToast("No Google Sheet found");
                     //           return;

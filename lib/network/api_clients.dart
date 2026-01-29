@@ -60,14 +60,14 @@ class ApiClients {
         return null;
       }
 
-      log("AccessToken >>>>> $accessToken");
+      if (kDebugMode) log("AccessToken >>>>> $accessToken");
 
       final headers0 = accessToken == null
           ? {"Content-Type": "application/json"}
           : {"Content-Type": "application/json", "Authorization": "Bearer $accessToken"};
 
-      log("API URL: $url");
-      if (body != null) log("Request Body: $body");
+      if (kDebugMode) log("API URL: $url");
+      if (body != null) if (kDebugMode) log("Request Body: $body");
 
       late http.Response response;
       if (method == 'GET') {
@@ -79,7 +79,7 @@ class ApiClients {
       }
 
       if (showLoader && context != null) LoadingDialog.dismiss(context);
-      if (kDebugMode) log("Response: ${jsonEncode(jsonDecode(response.body))}");
+      if (kDebugMode) if (kDebugMode) log("Response: ${jsonEncode(jsonDecode(response.body))}");
 
       final result = await handleResponse(response);
 
@@ -102,7 +102,7 @@ class ApiClients {
       }
     } catch (e) {
       if (showLoader && context != null && e.toString().contains("ClientException")) LoadingDialog.dismiss(context);
-      log("Unexpected Error>>>>>>>>>>> $e");
+      if (kDebugMode) log("Unexpected Error>>>>>>>>>>> $e");
 
       showToast("Unexpected Error Occurred! Please try again later");
     }
@@ -115,11 +115,11 @@ class ApiClients {
     Map<String, dynamic>? data;
     //   if(encryptedBody.runtimeType == String) {
     //     final decryptedBody = FernetHelper.decrypt(encryptedBody);
-    //     if (kDebugMode) log("Decrypted Response Body: $decryptedBody");
+    //     if (kDebugMode) if (kDebugMode) log("Decrypted Response Body: $decryptedBody");
     //     data = json.decode(decryptedBody) as Map<String, dynamic>;
     //   }else {
     data = encryptedBody;
-    // if (kDebugMode) log("Decrypted Response Body: $data");
+    // if (kDebugMode) if (kDebugMode) log("Decrypted Response Body: $data");
     // }
 
     return data;
@@ -137,9 +137,9 @@ class ApiClients {
     context,
   }) async {
     if (showLoader && context != null) LoadingDialog.show(context);
-    log("THIS IS MULTIPART FORM_DATA");
-    log("API : $url");
-    log("RequestBody : ${json.encode(param)}");
+    if (kDebugMode) log("THIS IS MULTIPART FORM_DATA");
+    if (kDebugMode) log("API : $url");
+    if (kDebugMode) log("RequestBody : ${json.encode(param)}");
     bool? connected = await isInternetAvailable();
     if (connected == false) {
       if (showLoader && context != null) LoadingDialog.dismiss(context);
@@ -147,7 +147,7 @@ class ApiClients {
       return null;
     }
 
-    print("AccessToken >>>>> $accessToken");
+   if(kDebugMode)  print("AccessToken >>>>> $accessToken");
 
     try {
       var headers = accessToken == null
@@ -174,8 +174,8 @@ class ApiClients {
         }
       }
 
-      request.files.forEach((e) => log(e.toString()));
-      log(request.files.toString());
+      // request.files.forEach((e) => if (kDebugMode) log(e.toString()));
+      // if (kDebugMode) log(request.files.toString());
 
       // if (file2 != null && reqBodyFileName2 != null) {
       //   request.files.add(await http.MultipartFile.fromPath(reqBodyFileName2, file!.path));
@@ -187,23 +187,23 @@ class ApiClients {
 
       if (showLoader && context != null) LoadingDialog.dismiss(context);
 
-      log("Printing the status >>>>>> ${response.statusCode}");
+      if (kDebugMode) log("Printing the status >>>>>> ${response.statusCode}");
 
       if (response.statusCode == 200) {
         // progressDialog.close();
         var responseString = await response.stream.bytesToString();
         final decodedMap = json.decode(responseString);
-        log("Response JSON :${jsonEncode(decodedMap)}");
+        if (kDebugMode) log("Response JSON :${jsonEncode(decodedMap)}");
         return decodedMap;
       } else {
-        log("Response JSON :${jsonEncode(jsonDecode(await response.stream.bytesToString()))}");
+        if (kDebugMode) log("Response JSON :${jsonEncode(jsonDecode(await response.stream.bytesToString()))}");
         // progressDialog.close();
-        // log("Request API : null");
+        // if (kDebugMode) log("Request API : null");
         return null;
       }
     } catch (exception) {
       // if (showLoader && context != null) LoadingDialog.dismiss(context);
-      log("Request API Exception:  ${exception.toString()}");
+      if (kDebugMode) log("Request API Exception:  ${exception.toString()}");
       // progressDialog.close();
 
       return null;
@@ -221,8 +221,8 @@ class ApiClients {
 
     // Rename (actually move)
     final File newFile = await oldFile.rename(newPath);
-    log(path);
-    log(newFile.path);
+    if (kDebugMode) log(path);
+    if (kDebugMode) log(newFile.path);
     return newFile.path;
   }
 

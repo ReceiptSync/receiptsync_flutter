@@ -67,7 +67,7 @@
 //         _error = 'Error picking/processing image: \$e';
 //       });
 //       // ignore: avoid_print
-//       print(st);
+//      if(kDebugMode)  print(st);
 //     } finally {
 //       setState(() {
 //         _isProcessing = false;
@@ -124,7 +124,7 @@
 //         _error = 'Failed scanning document: \$e';
 //       });
 //       // ignore: avoid_print
-//       print(st);
+//      if(kDebugMode)  print(st);
 //     }
 //   }
 //

@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:receipt_sync/utils/global.dart';
@@ -34,7 +35,7 @@ class AuthService {
       final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
       return await _auth.signInWithCredential(credential);
     } catch (e) {
-      print(e);
+     if(kDebugMode)  print(e);
     } finally {
       LoadingDialog.dismiss(context);
     }
@@ -70,12 +71,12 @@ class AuthService {
 
       // Create an OAuth credential for Firebase
       final oauthCredential = OAuthProvider('apple.com').credential(idToken: appleCredential.identityToken, rawNonce: rawNonce, accessToken: appleCredential.authorizationCode);
-      // print((oauthCredential));
-      // print((appleCredential));
+      //if(kDebugMode)  print((oauthCredential));
+      //if(kDebugMode)  print((appleCredential));
       var cred = await _auth.signInWithCredential(oauthCredential);
-      // print((cred.user));
-      // print((cred.additionalUserInfo));
-      // print((cred.credential));
+      //if(kDebugMode)  print((cred.user));
+      //if(kDebugMode)  print((cred.additionalUserInfo));
+      //if(kDebugMode)  print((cred.credential));
       String? email = cred.user?.email;
       String? givenName = appleCredential.givenName;
       String? familyName = appleCredential.familyName;
@@ -89,10 +90,10 @@ class AuthService {
         fullName = familyName.trim();
       }
       // Final return with safe fallback
-      print(jsonEncode({"email": email ?? "", "name": fullName ?? ""}));
+     if(kDebugMode)  print(jsonEncode({"email": email ?? "", "name": fullName ?? ""}));
       return {"email": email ?? "", "name": fullName ?? ""};
     } catch (e) {
-      print(e);
+     if(kDebugMode)  print(e);
     } finally {
       LoadingDialog.dismiss(context);
     }
@@ -115,7 +116,7 @@ class AuthService {
 
       // Interactive sign-in / authenticate user
       final account = await GoogleSignIn.instance.authenticate();
-      dev.log(account.authentication.idToken.toString());
+      if (kDebugMode) dev.log(account.authentication.idToken.toString());
 
       // Request server auth code for sheets scope
       final serverAuth = await account.authorizationClient.authorizeServer([
@@ -128,7 +129,7 @@ class AuthService {
         showToast('Permission not granted.');
       }
 
-      dev.log("this is auh code : ${serverAuthCode}");
+      if (kDebugMode) dev.log("this is auh code : ${serverAuthCode}");
       return serverAuthCode;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {}

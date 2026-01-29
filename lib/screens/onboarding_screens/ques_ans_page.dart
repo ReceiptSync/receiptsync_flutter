@@ -1,4 +1,5 @@
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide CarouselController;
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -161,7 +162,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
   }
 
   void toggleOption(String option) {
-    print(_currentIndex);
+   if(kDebugMode)  print(_currentIndex);
     setState(() {
       if (current.type == QuestionType.single) {
         answers[current.id] = [option] as List<String>;
@@ -185,7 +186,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
         }
       }
     });
-    print(answers[current.id]);
+   if(kDebugMode)  print(answers[current.id]);
   }
 
   bool isSelected(String option) {
@@ -220,7 +221,7 @@ class _QuesAnsPageState extends State<QuesAnsPage> {
     await box.write(AppConstants.quesAns, dataList);
     box.write(AppConstants.onBoarding, true);
 
-    print("Saved ${dataList.length} answers to storage.");
+   if(kDebugMode)  print("Saved ${dataList.length} answers to storage.");
 
     // MySharedPref.saveBooleanValue(AppConstants.onBoarding, true);
     Get.offAll(() => SetupLoadingScreen());

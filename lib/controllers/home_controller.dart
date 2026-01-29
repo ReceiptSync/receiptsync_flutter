@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:currency_picker/currency_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -60,7 +61,7 @@ class HomeController extends GetxController {
     );
 
     if (res != null) {
-      log(jsonEncode(res));
+      if (kDebugMode) log(jsonEncode(res));
       ScanDataResponseModel responseModel = ScanDataResponseModel.fromJson(res);
       // if (responseModel.status == 200) {
       //
@@ -84,7 +85,7 @@ class HomeController extends GetxController {
     );
 
     if (res != null) {
-      log(jsonEncode(res));
+      if (kDebugMode) log(jsonEncode(res));
 
       if (res['status'] == 200) {
         return true;
@@ -109,7 +110,7 @@ class HomeController extends GetxController {
     );
 
     if (res != null) {
-      log(jsonEncode(res));
+      if (kDebugMode) log(jsonEncode(res));
 
       if (res['status'] == 200) {
         return true;
@@ -134,7 +135,7 @@ class HomeController extends GetxController {
     );
 
     if (res != null) {
-      log(jsonEncode(res));
+      if (kDebugMode) log(jsonEncode(res));
 
       if (res['status'] == 200) {
         return true;
@@ -181,7 +182,7 @@ class HomeController extends GetxController {
               scannedReceipts.add(ScanData.fromJson(itemJson));
             } catch (e) {
               // ignore malformed item but log
-              // print('Failed to parse receipt item: $e');
+              //if(kDebugMode)  print('Failed to parse receipt item: $e');
             }
           }
 
@@ -219,7 +220,7 @@ class HomeController extends GetxController {
     );
 
     if (res != null) {
-      log(jsonEncode(res));
+      if (kDebugMode) log(jsonEncode(res));
       Get.back();
 
       if (res['status'] == 200) {
@@ -256,7 +257,7 @@ class HomeController extends GetxController {
         final status = res['status'];
         if (status == 200) {
           categories = (res["categories"] as List).whereType<String>().where((e) => e.isNotEmpty).toList();
-          log(categories.toString());
+          if (kDebugMode) log(categories.toString());
         }
       }
     } catch (e) {
@@ -389,10 +390,35 @@ class HomeController extends GetxController {
     );
 
     if (res != null) {
-      log(jsonEncode(res));
+      if (kDebugMode) log(jsonEncode(res));
 
       if (res['status'] == 200) {
         showToast(res['msg']);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<bool> helpCenterApi(String message) async {
+    String? token = await MySharedPref.readStringValue(AppConstants.accessToken);
+
+    var param = {
+      "message": message,
+    };
+
+    final res = await _api.requestPost(
+      url: Uri.parse(urlHelpCenter),
+      parameters: jsonEncode(param),
+      context: Get.context!,
+      showLoader: true,
+      accessToken: token,
+    );
+
+    if (res != null) {
+      if (kDebugMode) log(jsonEncode(res));
+
+      if (res['status'] == 200) {
         return true;
       }
     }

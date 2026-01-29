@@ -40,7 +40,7 @@
 // //   Future<void> initialize() async {
 // //     final bool available = await _iap.isAvailable();
 // //     if (!available) {
-// //       print('In-App Purchase is NOT available on this device.');
+// //      if(kDebugMode)  print('In-App Purchase is NOT available on this device.');
 // //       return;
 // //     }
 // //
@@ -53,22 +53,22 @@
 // //   Future<void> _loadProducts() async {
 // //     final ProductDetailsResponse response = await _iap.queryProductDetails(_productIds);
 // //
-// //     print('Requested Product IDs: $_productIds');
-// //     print('Found Products: ${response.productDetails.length}');
-// //     print('Not Found IDs: ${response.notFoundIDs}');
+// //    if(kDebugMode)  print('Requested Product IDs: $_productIds');
+// //    if(kDebugMode)  print('Found Products: ${response.productDetails.length}');
+// //    if(kDebugMode)  print('Not Found IDs: ${response.notFoundIDs}');
 // //
 // //     if (response.error != null) {
-// //       print('Error fetching products: ${response.error!.message}');
+// //      if(kDebugMode)  print('Error fetching products: ${response.error!.message}');
 // //     }
 // //
 // //     if (response.productDetails.isEmpty) {
-// //       print('No products found. Check Play Console / App Store setup.');
+// //      if(kDebugMode)  print('No products found. Check Play Console / App Store setup.');
 // //     }
 // //
 // //     products = response.productDetails;
 // //
 // //     for (var p in products) {
-// //       print('Loaded product: ${p.id} | ${p.title} | ${p.price}');
+// //      if(kDebugMode)  print('Loaded product: ${p.id} | ${p.title} | ${p.price}');
 // //     }
 // //   }
 // //
@@ -88,7 +88,7 @@
 // //         }
 // //       },
 // //       onError: (error) {
-// //         print('Purchase Stream Error: $error');
+// //        if(kDebugMode)  print('Purchase Stream Error: $error');
 // //       },
 // //     );
 // //   }
@@ -104,9 +104,9 @@
 // //   //       await _iap.completePurchase(purchase);
 // //   //     }
 // //   //
-// //   //     print('Purchase successful: ${purchase.productID}');
+// //   //    if(kDebugMode)  print('Purchase successful: ${purchase.productID}');
 // //   //   } else if (purchase.status == PurchaseStatus.error) {
-// //   //     print('Purchase error: ${purchase.error}');
+// //   //    if(kDebugMode)  print('Purchase error: ${purchase.error}');
 // //   //   }
 // //   // }
 // //   Future<void> _handlePurchase(PurchaseDetails purchase) async {
@@ -119,12 +119,12 @@
 // //         await _iap.completePurchase(purchase);
 // //       }
 // //
-// //       print('Purchase successful: ${purchase.productID}');
+// //      if(kDebugMode)  print('Purchase successful: ${purchase.productID}');
 // //
 // //       // Navigate to BottomNavScreen after successful purchase
 // //       Get.offAll(() => BottomNavScreen());
 // //     } else if (purchase.status == PurchaseStatus.error || purchase.status == PurchaseStatus.canceled) {
-// //       print('Purchase error: ${purchase.error ?? 'User canceled'}');
+// //      if(kDebugMode)  print('Purchase error: ${purchase.error ?? 'User canceled'}');
 // //
 // //       MySnackBar.errorSnackBar(title: "Purchase Failed", message: purchase.error?.message ?? "You did not complete the purchase");
 // //     }
@@ -144,6 +144,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
@@ -178,11 +179,11 @@ class SubscriptionService {
 
     _sub = _iap.purchaseStream.listen(
       (purchases) {
-        print("📦 iOS PURCHASE CALLBACK RECEIVED: ${purchases.length}");
+       if(kDebugMode)  print("📦 iOS PURCHASE CALLBACK RECEIVED: ${purchases.length}");
         _handlePurchase(purchases);
       },
       onError: (error) {
-        print("❌ Purchase stream error: $error");
+       if(kDebugMode)  print("❌ Purchase stream error: $error");
         isPurchasing.value = false;
       },
     );
@@ -206,7 +207,7 @@ class SubscriptionService {
     // 🔥 Failsafe: reset loader if Apple sheet is closed silently
     Future.delayed(const Duration(seconds: 5), () {
       if (isPurchasing.value) {
-        print("⚠️ StoreKit timeout — resetting loader");
+       if(kDebugMode)  print("⚠️ StoreKit timeout — resetting loader");
         isPurchasing.value = false;
       }
     });
@@ -214,10 +215,10 @@ class SubscriptionService {
 
   // 🔥 Purchase handler
   Future<void> _handlePurchase(List<PurchaseDetails> purchases) async {
-    print("handle purchase called");
-    print(purchases.length);
+   if(kDebugMode)  print("handle purchase called");
+   if(kDebugMode)  print(purchases.length);
     for (final purchase in purchases) {
-      print(purchase.status);
+     if(kDebugMode)  print(purchase.status);
       if (purchase.status == PurchaseStatus.pending) continue;
 
       if (purchase.status == PurchaseStatus.error || purchase.status == PurchaseStatus.canceled) {

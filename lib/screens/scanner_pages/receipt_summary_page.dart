@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:receipt_sync/screens/scanner_pages/receipt_saved_screen.dart';
@@ -25,7 +26,7 @@ class ReceiptReviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-log(imageAsset.first);
+if (kDebugMode) log(imageAsset.first);
     return Scaffold(
     appBar: AppBar(),
       body: SafeArea(

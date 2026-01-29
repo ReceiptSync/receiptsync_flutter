@@ -1,6 +1,6 @@
-const String baseUrl = "http://67.217.247.72/api/"; //  DEVELOPMENT
+const String baseUrl = "http://receiptsync.org/api/"; //  DEVELOPMENT
 // const String baseUrl = "http://147.93.155.26:8050/api/"; //  DEVELOPMENT
-const String mediaBaseUrl = "http://67.217.247.72/"; //  DEVELOPMENT
+const String mediaBaseUrl = "http://receiptsync.org/"; //  DEVELOPMENT
 
 // Dynamic URL generator
 Uri getUrl(String url, Map<String, dynamic>? queryParameters) {
@@ -30,3 +30,4 @@ const String urlSaveQuesAns = "${baseUrl}save_Q_and_A/";
 const String urlSaveSubscription = "${baseUrl}save_subscription/";
 const String urlgetSubscription = "${baseUrl}subscription_status/";
 const String urlDeleteAccount = "${baseUrl}delete_account/";
+const String urlHelpCenter = "${baseUrl}send_support_mail/";

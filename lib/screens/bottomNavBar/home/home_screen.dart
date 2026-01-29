@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
@@ -67,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!isActive) {
       // _showExpiredPopup();
       Get.to(() => SubsciptionPage(canPop: false));
-      print("Subscription not active");
+     if(kDebugMode)  print("Subscription not active");
       return;
     }
 
@@ -78,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // If subscription end date passed → block
     if (subscriptionEnd != null && DateTime.now().isAfter(subscriptionEnd)) {
       // _showExpiredPopup();
-      print("Subscription end date");
+     if(kDebugMode)  print("Subscription end date");
       Get.to(() => SubsciptionPage(canPop: false,));
       return;
     }
@@ -367,9 +368,9 @@ Future<List<String>?> scanDocument() async {
     for (var i in scannedDocuments) {
       tempList.add(i.toString());
     }
-    print(tempList.runtimeType);
+   if(kDebugMode)  print(tempList.runtimeType);
     // List<String> list = scannedDocuments.map((e) => e.toString()).toList();
-    // print(list.runtimeType);
+    //if(kDebugMode)  print(list.runtimeType);
     return tempList;
   } else {
     return null;

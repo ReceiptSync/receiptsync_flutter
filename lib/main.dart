@@ -42,7 +42,7 @@ class _MyAppState extends State<MyApp> {
     // try {
     //   initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     // } catch (e) {
-    //   print(e);
+    //  if(kDebugMode)  print(e);
     // }
     setState(() {});
   }

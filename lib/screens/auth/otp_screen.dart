@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
@@ -201,8 +202,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       // errorAnimationController: getXController.errorController,
                       onCompleted: (v) {
                         // getXController.enteredOtp.value = v;
-                        log('OtpVerification Value : $v');
-                        // log('OtpVerification EnteredOtp : ${getXController.enteredOtp.value}');
+                        if (kDebugMode) log('OtpVerification Value : $v');
+                        // if (kDebugMode) log('OtpVerification EnteredOtp : ${getXController.enteredOtp.value}');
                       },
                       onChanged: (value) {
                         if (!mounted) {

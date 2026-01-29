@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:currency_picker/currency_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -32,7 +33,8 @@ class LoginController extends GetxController {
     required BuildContext context,
     bool showLoader = true,
     String from = "login",
-  }) async {
+  }) async
+  {
     final payload = jsonEncode({"email": email, "password": password});
 
     try {
@@ -89,7 +91,8 @@ class LoginController extends GetxController {
     required BuildContext context,
     bool showLoader = true,
     String from = "login",
-  }) async {
+  }) async
+  {
     final body = jsonEncode({"full_name": fullName, "email": email, "password": password});
 
     try {
@@ -159,7 +162,8 @@ class LoginController extends GetxController {
               answers[0] = removeEmojis(answers[0].toString());
             }
 
-            print(jsonEncode(answers));
+            if(kDebugMode)
+           if(kDebugMode)  print(jsonEncode(answers));
           });
 
           _bodyList.addAll(quesAnsList);
@@ -167,7 +171,7 @@ class LoginController extends GetxController {
         }
       } catch (e) {
         // TODO
-        print("Q n ans >>>>>>>>>>> ");
+       if(kDebugMode)  print("Q n ans >>>>>>>>>>> ");
         Get.offAll(() => TryForScreen());
         return;
       }
@@ -191,11 +195,11 @@ class LoginController extends GetxController {
         return;
       }
 
-      log(res.toString());
+      if (kDebugMode) log(res.toString());
 
       // LoginApiResponseModel responseModel = LoginApiResponseModel.fromJson(res);
       if (res["status"] == 200) {
-        print("Q n ans >>>>>>>>>>> ");
+       if(kDebugMode)  print("Q n ans >>>>>>>>>>> ");
         Get.offAll(() => TryForScreen());
         return;
       } else {
@@ -203,7 +207,7 @@ class LoginController extends GetxController {
         return;
       }
     } catch (e) {
-      print(e);
+     if(kDebugMode)  print(e);
     } finally {}
   }
 
@@ -215,7 +219,8 @@ class LoginController extends GetxController {
     required BuildContext context,
     bool showLoader = true,
     String from = "login",
-  }) async {
+  }) async
+  {
     final payload = jsonEncode({"email": email, "login_type": provider.toUpperCase(), if (fullName != null) "full_name": fullName});
 
     try {

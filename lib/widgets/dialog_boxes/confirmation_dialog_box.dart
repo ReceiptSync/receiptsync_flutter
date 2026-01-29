@@ -58,7 +58,7 @@ class _ConfirmationDialogBoxState extends State<ConfirmationDialogBox> {
             ),
           ],
         ),
-        // child: Dialog(backgroundColor: Colors.transparent, elevation: 0, insetPadding: const EdgeInsets.symmetric(horizontal: 24.0), child: _dialogContent()),
+        // child: Diaif (kDebugMode) log(backgroundColor: Colors.transparent, elevation: 0, insetPadding: const EdgeInsets.symmetric(horizontal: 24.0), child: _dialogContent()),
       ),
     );
   }
@@ -95,7 +95,7 @@ class _ConfirmationDialogBoxState extends State<ConfirmationDialogBox> {
 //   Widget build(BuildContext context) {
 //     return BackdropFilter(
 //       filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-//       child: Dialog(backgroundColor: Colors.transparent, elevation: 0, insetPadding: const EdgeInsets.symmetric(horizontal: 24.0), child: _dialogContent()),
+//       child: Diaif (kDebugMode) log(backgroundColor: Colors.transparent, elevation: 0, insetPadding: const EdgeInsets.symmetric(horizontal: 24.0), child: _dialogContent()),
 //     );
 //   }
 //

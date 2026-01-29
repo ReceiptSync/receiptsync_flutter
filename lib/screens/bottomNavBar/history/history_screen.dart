@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../utils/screen_tracker.dart' as st;
@@ -104,14 +105,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         final DateTime? to = result['to'] as DateTime?;
                         final String? category = result['category'] as String?;
                         // Apply the filters to your list / update state / call API
-                        print('Applied filter from=\$from to=\$to category=\$category');
+                       if(kDebugMode)  print('Applied filter from=\$from to=\$to category=\$category');
                         this.from = from;
                         this.to = to;
                         this.category = category;
                         await _homeController.fetchHistory(category: category, from: from, to: to, page: page);
                         setState(() {});
                       } else {
-                        print('Filter cancelled or reset');
+                       if(kDebugMode)  print('Filter cancelled or reset');
                       }
                     },
                     borderRadius: BorderRadius.circular(12),

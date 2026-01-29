@@ -24,6 +24,5 @@ class ScreenTracker {
         "time": formattedTime, // e.g. 2:05
       },
     );
-
   }
 }

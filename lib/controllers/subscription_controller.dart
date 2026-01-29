@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../network/api_clients.dart';
 import '../network/api_constant.dart';
@@ -46,7 +47,7 @@ class SubscriptionController extends GetxController {
       // MySnackBar.errorSnackBar(title: "Error", message: res?['msg'] ?? "Subscription failed");
       return false;
     } catch (e) {
-      log("Subscription Error: $e");
+      if (kDebugMode) log("Subscription Error: $e");
       return false;
     }
   }
@@ -63,7 +64,7 @@ class SubscriptionController extends GetxController {
         return res;
       }
     } catch (e) {
-      log("Fetch subscription error: $e");
+      if (kDebugMode) log("Fetch subscription error: $e");
     }
 
     return null;

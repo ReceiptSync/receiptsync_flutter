@@ -7,6 +7,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:receipt_sync/controllers/home_controller.dart';
 import 'package:receipt_sync/screens/auth/connect_google_account_page.dart';
 import 'package:receipt_sync/screens/auth/login_screen.dart';
+import 'package:receipt_sync/screens/bottomNavBar/settings/help_center.dart';
 import 'package:receipt_sync/screens/bottomNavBar/settings/subscriptions.dart';
 import 'package:receipt_sync/utils/global.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -42,7 +43,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     loadFromPrefs();
     super.initState();
   }
-
 
   Future<void> loadFromPrefs() async {
     final t = await MySharedPref.readStringValue(AppConstants.accessToken);
@@ -155,7 +155,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             child: const Icon(Icons.person, color: Colors.white),
                           ),
                           title: Text(user.value?.fullName ?? "", style: TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(user.value?.email ?? ""),
+                          subtitle: Text(
+                            (user.value != null && user.value!.email != null)
+                                ? user.value!.email.toString().contains("privaterelay.appleid.com")
+                                      ? "Apple User"
+                                      : user.value!.email.toString()
+                                : "",
+                          ),
                         ),
                         const Divider(height: 0.5, thickness: 0.5),
                         ListTile(
@@ -173,7 +179,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   children: [
                                     Text(user.value!.isGoogleConnected! ? 'Connected' : 'Not Connected', style: TextStyle(color: Colors.black87)),
                                     SizedBox(width: 5),
-                                    Icon(user.value!.isGoogleConnected! ? Icons.check_circle : Icons.cancel, color: user.value!.isGoogleConnected! ? Colors.green : Colors.red, size: 22),
+                                    Icon(
+                                      user.value!.isGoogleConnected! ? Icons.check_circle : Icons.cancel,
+                                      color: user.value!.isGoogleConnected! ? Colors.green : Colors.red,
+                                      size: 22,
+                                    ),
                                     SizedBox(width: 5),
                                     Icon(Icons.chevron_right, color: Colors.black38),
                                   ],
@@ -201,7 +211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _settingsTile(
                         label: 'Subscriptions',
                         onTap: () {
-                          Get.to(() => SubsciptionPage(canPop: true,));
+                          Get.to(() => SubsciptionPage(canPop: true));
                         },
                       ),
                       // _divider(),
@@ -230,7 +240,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               _homeController.saveCurrency(c.code);
                               setState(() {});
 
-                              // print('Select currency: ${currency.name}');
+                              //if(kDebugMode)  print('Select currency: ${currency.name}');
                             },
                           );
                         },
@@ -289,13 +299,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   // Support card
                   _sectionCard(
                     children: [
-                      _settingsTile(label: 'Help Center', onTap: () {}),
-                      _divider(),
-                      _settingsTile(label: 'Contact Us', onTap: () {}),
-                      _divider(),
-                      _settingsTile(label: 'Privacy Policy', onTap: () {
-                        launchUrl(Uri.parse(urlPrivacy));
+                      _settingsTile(label: 'Help Center', onTap: () {
+                        Get.to(()=> HelpCenterScreen());
                       }),
+                      // _divider(),
+                      // _settingsTile(label: 'Support', onTap: () {
+                      //   launchUrl(Uri.parse("mailto:support@receiptsyncs.com"));
+                      // }),
+                      _divider(),
+                      _settingsTile(
+                        label: 'Privacy Policy',
+                        onTap: () {
+                          launchUrl(Uri.parse(urlPrivacy));
+                        },
+                      ),
                     ],
                   ),
 
@@ -332,11 +349,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: _onDeleteAccount,
                         borderRadius: BorderRadius.circular(30),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 3),
                           child: const Text(
                             'Delete Account',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 16, fontFamily: myFontFamily, fontWeight: FontWeight.w400,decoration: TextDecoration.underline,decorationColor: Colors.red, color: Colors.red),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: myFontFamily,
+                              fontWeight: FontWeight.w400,
+                              decoration: TextDecoration.underline,
+                              decorationColor: Colors.red,
+                              color: Colors.red,
+                            ),
                           ),
                         ),
                       ),
@@ -387,12 +411,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           TextButton(
             onPressed: () async {
-             bool result = await _homeController.deleteAccount();
-             if(result) {
-               MySharedPref.clearPreference();
-               Navigator.pop(ctx);
-               Get.offAll(() => LoginScreen());
-             }
+              bool result = await _homeController.deleteAccount();
+              if (result) {
+                MySharedPref.clearPreference();
+                Navigator.pop(ctx);
+                Get.offAll(() => LoginScreen());
+              }
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
