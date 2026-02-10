@@ -120,7 +120,8 @@ class AuthService {
 
       // Request server auth code for sheets scope
       final serverAuth = await account.authorizationClient.authorizeServer([
-        'https://www.googleapis.com/auth/spreadsheets',
+        // 'https://www.googleapis.com/auth/spreadsheets',
+        'https://www.googleapis.com/auth/drive.file',
         // 'https://www.googleapis.com/auth/drive.metadata.readonly',
       ]);
 
