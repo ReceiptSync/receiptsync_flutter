@@ -54,6 +54,7 @@ class AuthService {
     final bytes = utf8.encode(input);
     final digest = sha256.convert(bytes);
     return digest.toString();
+
   }
 
   Future<Map<String, dynamic>?> signInWithApple(BuildContext context) async {
@@ -89,6 +90,7 @@ class AuthService {
       } else if (familyName != null) {
         fullName = familyName.trim();
       }
+
       // Final return with safe fallback
      if(kDebugMode)  print(jsonEncode({"email": email ?? "", "name": fullName ?? ""}));
       return {"email": email ?? "", "name": fullName ?? ""};
@@ -122,7 +124,6 @@ class AuthService {
       final serverAuth = await account.authorizationClient.authorizeServer([
         // 'https://www.googleapis.com/auth/spreadsheets',
         'https://www.googleapis.com/auth/drive.file',
-        // 'https://www.googleapis.com/auth/drive.metadata.readonly',
       ]);
 
       final serverAuthCode = serverAuth?.serverAuthCode;
